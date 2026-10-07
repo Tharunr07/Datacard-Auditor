@@ -1,0 +1,15 @@
+{
+  "avihayamor/US_flight-delay-2024": {
+    "data_files": "flight_data_2024_sample.csv",
+    "reason": "A plain load_dataset(repo_id) resolves the repository's five PNG images and produces 5 rows of a single image column instead of a table. Naming the CSV selects the actual tabular payload: 10,000 rows x 35 columns of 2024 US domestic flight records. The published file is named *_sample.csv, so it is a 10,000-row sample of the full year, not the complete series."
+  },
+  "DElmazi/Student_Performance": {
+    "builder": "csv",
+    "delimiter": ";",
+    "data_files": [
+      "student-mat.csv",
+      "student-por.csv"
+    ],
+    "reason": "The CSVs are semicolon-delimited. Sniffing defaults to comma, which collapses the whole header into one column name and yields 1,044 rows x 1 string column. Forcing delimiter=';' through the csv builder recovers the real shape: 1,044 rows x 33 columns. Both UCI files are listed explicitly (student-mat 395 rows, student-por 649 rows); the default load concatenates them into a single train split."
+  }
+}
