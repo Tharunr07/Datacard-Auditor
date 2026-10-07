@@ -164,6 +164,22 @@ Credentials are never committed. `.env` files are gitignored, and results record
 of the credential variable, never its value. The provider adapter is tested against an explicit
 test asserting no secret reaches `repr()`, log output, or a result file.
 
+### Provider selection
+
+The provider is chosen entirely by environment configuration; no provider name appears in the
+code. Any OpenAI-compatible endpoint works:
+
+```bash
+export DATACARD_LLM_API_KEY="..."                    # provider credential
+export DATACARD_LLM_MODEL="..."                      # a model id you have verified
+export DATACARD_LLM_BASE_URL="https://host/v1"       # OpenAI-compatible endpoint
+```
+
+The request dialect is inferred from the configured host. OpenAI-compatible is the default and
+Anthropic's Messages API is the exception, so a newly configured provider needs no code change.
+Set `DATACARD_LLM_API_STYLE=anthropic` if a proxy requires the Messages API explicitly. If a
+provider uses a differently named credential variable, point `DATACARD_LLM_API_KEY_ENV` at it.
+
 ## Evaluation methodology
 
 LLM extraction quality is measured against 125 human-annotated gold claims
