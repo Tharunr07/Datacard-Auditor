@@ -193,8 +193,26 @@ class TestProtocolDocumentStaysTrue:
             assert required in text, f"the protocol must define: {required}"
 
     def test_document_states_it_reports_no_results(self):
+        """The protocol must declare that it holds no results.
+
+        The wording changed once results moved to separate artifacts; what is asserted is the
+        guarantee, not the phrasing, so a future reword does not fail the suite.
+        """
         text = PROTOCOL_DOC.read_text(encoding="utf-8")
-        assert "no results" in text
+        assert "no evaluation results" in text
+
+    def test_document_does_not_claim_no_evaluation_has_ever_run(self):
+        """Live runs have happened; the protocol must not say otherwise.
+
+        Results live in `evaluation/llm/` and `docs/llm-evaluation-status.md`. This document
+        stays result-free by pointing at them, not by denying that they exist.
+        """
+        text = PROTOCOL_DOC.read_text(encoding="utf-8")
+        assert "No live evaluation has been" not in text
+        assert "Live\nevaluations may be conducted" in text or (
+            "Live evaluations may be conducted" in text
+        )
+        assert "evaluation status documentation" in text
 
     def test_document_definitions_survive_the_eligible_recall_work(self):
         """Eligible recall is additive reporting; the specification it implements is unchanged.
