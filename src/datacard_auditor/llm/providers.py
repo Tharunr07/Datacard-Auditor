@@ -76,10 +76,18 @@ GENERATION_CONFIG_VERSION = "gen-v1"
 API_STYLE_ANTHROPIC = "anthropic"
 API_STYLE_OPENAI = "openai"
 
-# Hosts that speak the OpenAI-compatible dialect. Only consulted when DATACARD_LLM_API_STYLE is
-# unset, and it selects a request shape for the host the operator configured, never a different
-# host: no fallback to another provider or model can happen here.
-OPENAI_COMPATIBLE_HOSTS = ("api.groq.com", "api.openai.com", "openrouter.ai")
+# Hosts known to speak the Anthropic Messages dialect. Anything else is treated as
+# OpenAI-compatible, which is the de facto standard for hosted inference endpoints.
+#
+# The default was inverted deliberately. An allowlist of OpenAI-compatible hosts meant any newly
+# configured provider fell through to the Anthropic dialect and produced a request that could not
+# succeed, so switching providers required a code change. Treating the *Anthropic* dialect as the
+# exception instead means an unrecognised OpenAI-compatible endpoint works as configured, while an
+# operator who genuinely needs the Messages API can still say so via DATACARD_LLM_API_STYLE.
+#
+# This selects a request shape for the host the operator configured, never a different host: no
+# fallback to another provider or model can happen here.
+ANTHROPIC_HOSTS = ("api.anthropic.com",)
 
 
 class ConfigurationError(ExtractionError):
@@ -113,23 +121,37 @@ class LlmConfig:
 
     @property
     def endpoint(self) -> str:
+        base = self.base_url.rstrip("/")
         if self.api_style == API_STYLE_OPENAI:
-            # OpenAI-compatible hosts expose the version segment in the base URL
-            # (https://api.groq.com/openai/v1), so only the path is appended.
-            return f"{self.base_url.rstrip('/')}/chat/completions"
-        return f"{self.base_url.rstrip('/')}/v1/messages"
+            # OpenAI-compatible hosts publish the version segment in the base URL
+            # (https://api.groq.com/openai/v1, https://host/v1), so only the path is appended.
+            # An operator who supplies the full path already gets no duplicate segment.
+            if base.endswith("/chat/completions"):
+                return base
+            return f"{base}/chat/completions"
+        if base.endswith("/messages"):
+            return base
+        return f"{base}/v1/messages"
 
     @property
     def provider(self) -> str:
-        """Provider label recorded in results, derived from the configured host."""
-        host = self.base_url.split("//", 1)[-1].split("/", 1)[0].lower()
-        if "groq" in host:
-            return "groq"
-        if "anthropic" in host:
-            return "anthropic"
-        if "openai" in host:
-            return "openai"
-        return host or "unknown"
+        """Provider label recorded in results, derived from the configured host.
+
+        A label, not routing: nothing switches behaviour on it. Falling back to the host keeps a
+        newly configured provider correctly identified in metadata without a code change.
+        """
+        host = _host_of(self.base_url)
+        for needle, label in (
+            ("groq", "groq"),
+            ("anthropic", "anthropic"),
+            ("openai", "openai"),
+        ):
+            if needle in host:
+                return label
+        # Strip a leading "api." so metadata reads "together" rather than "api.together.xyz".
+        bare = host[4:] if host.startswith("api.") else host
+        bare = bare.split(".", 1)[0]
+        return bare or "unknown"
 
     @classmethod
     def from_env(cls, environ: dict[str, str] | None = None) -> LlmConfig:
@@ -144,9 +166,10 @@ class LlmConfig:
         model = (env.get(ENV_MODEL) or "").strip()
         if not model:
             raise ConfigurationError(
-                f"{ENV_MODEL} is not set. Set it to a model id you have verified, for "
-                "example a current Claude model. It is deliberately not defaulted so a "
-                "request is never sent with an unverified identifier."
+                f"{ENV_MODEL} is not set. Set it to a model id you have verified against your "
+                "provider, for example an OpenAI-compatible or Anthropic model. It is "
+                "deliberately not defaulted so a request is never sent with an unverified "
+                "identifier."
             )
 
         api_key_env = (env.get("DATACARD_LLM_API_KEY_ENV") or ENV_API_KEY).strip()
@@ -188,6 +211,20 @@ class LlmConfig:
             ) from exc
         if min_request_interval < 0:
             raise ConfigurationError(f"{ENV_MIN_REQUEST_INTERVAL} must not be negative")
+
+        if api_style not in (API_STYLE_ANTHROPIC, API_STYLE_OPENAI):
+            raise ConfigurationError(
+                f"{ENV_API_STYLE} must be {API_STYLE_ANTHROPIC!r} or {API_STYLE_OPENAI!r}, "
+                f"got {api_style!r}"
+            )
+
+        scheme, _, remainder = base_url.partition("://")
+        if not remainder:
+            raise ConfigurationError(
+                f"{ENV_BASE_URL} must be an absolute URL including https://, got {base_url!r}"
+            )
+        if scheme.lower() not in ("http", "https"):
+            raise ConfigurationError(f"{ENV_BASE_URL} must use http or https, got {base_url!r}")
 
         return cls(
             model=model,
@@ -247,17 +284,24 @@ class LlmConfig:
             raise ConfigurationError("min_request_interval must not be negative")
 
 
+def _host_of(base_url: str) -> str:
+    """Extract the bare host from a base URL, lowercased."""
+    return base_url.split("//", 1)[-1].split("/", 1)[0].lower()
+
+
 def _infer_api_style(base_url: str) -> str:
     """Choose a request dialect for the host the operator configured.
 
-    This picks a wire format, never a destination: an unrecognised host keeps the Anthropic
-    dialect rather than being rewritten to a known provider, so a typo in ``DATACARD_LLM_BASE_URL``
-    surfaces as a connection error instead of a silent run against someone else's endpoint.
+    Picks a wire format, never a destination. An unrecognised host is assumed OpenAI-compatible,
+    so a newly configured provider works without a code change; ``DATACARD_LLM_API_STYLE``
+    overrides this for anything unusual. The destination is always exactly what was configured,
+    so a typo in ``DATACARD_LLM_BASE_URL`` still surfaces as a connection error rather than a
+    silent request to somebody else's endpoint.
     """
-    host = base_url.split("//", 1)[-1].split("/", 1)[0].lower()
-    if any(host == known or host.endswith(f".{known}") for known in OPENAI_COMPATIBLE_HOSTS):
-        return API_STYLE_OPENAI
-    return API_STYLE_ANTHROPIC
+    host = _host_of(base_url)
+    if any(host == known or host.endswith(f".{known}") for known in ANTHROPIC_HOSTS):
+        return API_STYLE_ANTHROPIC
+    return API_STYLE_OPENAI
 
 
 Transport = Callable[[str, dict, dict, float], dict]
@@ -534,6 +578,7 @@ def build_client(environ: dict[str, str] | None = None, **kwargs) -> AnthropicCl
 
 
 __all__ = [
+    "ANTHROPIC_HOSTS",
     "ANTHROPIC_VERSION",
     "API_STYLE_ANTHROPIC",
     "API_STYLE_OPENAI",
@@ -548,7 +593,6 @@ __all__ = [
     "ENV_MODEL",
     "ENV_TIMEOUT",
     "GENERATION_CONFIG_VERSION",
-    "OPENAI_COMPATIBLE_HOSTS",
     "TRANSPORT_CONFIG_VERSION",
     "USER_AGENT",
     "AnthropicClient",
