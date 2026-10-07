@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Tharunr07/Datacard-Auditor/schemas/claim.schema.json",
+  "title": "DataCard Auditor claim, taxonomy v1",
+  "description": "One atomic factual assertion taken from a dataset's documentation. A claim carries no verdict; verdicts are separate records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim_id",
+    "dataset",
+    "claim_type",
+    "quote",
+    "doc_location",
+    "testability",
+    "applicable_checker",
+    "expected_value"
+  ],
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "pattern": "^CLM-[0-9]{4}$",
+      "description": "Unique identifier within the pilot."
+    },
+    "dataset": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Registry dataset_name."
+    },
+    "claim_type": {
+      "type": "string",
+      "enum": [
+        "row count",
+        "column presence/types",
+        "missing values",
+        "date range",
+        "class/group balance",
+        "duplicates",
+        "value range",
+        "synthetic or generated data",
+        "provenance or attribution",
+        "documentation presence",
+        "documentation integrity",
+        "derived value formula"
+      ]
+    },
+    "quote": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Verbatim text from the documentation. Never a paraphrase."
+    },
+    "doc_location": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where in the documentation the quote appears."
+    },
+    "testability": {
+      "type": "string",
+      "enum": ["testable", "ambiguous", "cannot-verify"],
+      "description": "Annotation-time judgement, recorded before any verification."
+    },
+    "applicable_checker": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Checker that would adjudicate this claim. Named, not necessarily implemented."
+    },
+    "referenced_column": {
+      "type": "string",
+      "description": "Column(s) the claim concerns. Empty for dataset-wide claims."
+    },
+    "config": {
+      "type": "string",
+      "description": "Repository configuration the claim refers to. Never inferred: stays empty when the documentation does not establish it. A claim naming an unavailable config must be left INCONCLUSIVE rather than checked against the wrong data."
+    },
+    "split": {
+      "type": "string",
+      "description": "Dataset split the claim refers to, for per-split counts. Never inferred."
+    },
+    "expected_value": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The expectation exactly as the documentation states it."
+    },
+    "notes": {"type": "string"},
+    "dataset_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "documentation_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "count_unit": {
+      "type": ["string", "null"],
+      "enum": ["rows", "files", "records", "documents", "examples", null],
+      "description": "Required for 'row count': Phase 1 found '5752' describing JSON files, not rows."
+    },
+    "approximation": {
+      "type": "string",
+      "enum": ["exact", "approximate"],
+      "default": "exact"
+    },
+    "duplicate_expectation": {
+      "type": ["string", "null"],
+      "enum": ["none", "present by design", "count", null],
+      "description": "Required for 'duplicates': Phase 1 found a publisher declaring duplicates intentional."
+    },
+    "taxonomy_version": {"type": "string", "default": "1.0"},
+    "verifier": {"type": "string", "default": ""},
+    "source_row_claim_type": {
+      "type": "string",
+      "description": "Phase 1 legacy claim_type, preserved for provenance."
+    },
+    "parameters_inferred": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when parameters were derived by migration rather than stated."
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"claim_type": {"const": "row count"}}},
+      "then": {"required": ["count_unit"], "properties": {"count_unit": {"type": "string"}}}
+    },
+    {
+      "if": {"properties": {"claim_type": {"const": "duplicates"}}},
+      "then": {
+        "required": ["duplicate_expectation"],
+        "properties": {"duplicate_expectation": {"type": "string"}}
+      }
+    },
+    {
+      "if": {"properties": {"claim_type": {"const": "derived value formula"}}},
+      "then": {
+        "properties": {
+          "expected_value": {"pattern": "[=*/+\\-]"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claim_type": {"const": "synthetic or generated data"},
+          "testability": {"const": "testable"}
+        },
+        "required": ["claim_type", "testability"]
+      },
+      "then": {
+        "not": {},
+        "description": "Prohibited: synthetic data cannot be confirmed or contradicted deterministically."
+      }
+    }
+  ]
+}

@@ -6,14 +6,28 @@ repos:
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
+
+      # Whitespace and line-ending hooks are excluded from pilot/ because that tree holds
+      # verbatim transcriptions of publisher documentation. Rewriting trailing whitespace or
+      # CRLF inside those files would silently alter the quoted source and break the
+      # byte-for-byte guarantee the cards claim. Do not remove these excludes.
       - id: end-of-file-fixer
+        exclude: ^pilot/(cards|annotations)/
       - id: mixed-line-ending
         args: [--fix=lf]
+        exclude: ^pilot/(cards|annotations)/
       - id: trailing-whitespace
+        exclude: ^pilot/(cards|annotations)/
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.6.9
+    # Exact tag, kept in step with the ruff pin in pyproject.toml. When bumping, change
+    # both together or the two formatters will disagree about what "formatted" means.
+    rev: v0.16.10
     hooks:
+      # pilot/ is pilot data, not source. Ruff must not reformat code blocks embedded in
+      # transcribed documentation.
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix]
+        exclude: ^pilot/
       - id: ruff-format
+        exclude: ^pilot/

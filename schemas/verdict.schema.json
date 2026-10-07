@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Tharunr07/Datacard-Auditor/schemas/verdict.schema.json",
+  "title": "DataCard Auditor verdict",
+  "description": "What a checker concluded about one claim at one dataset revision. Exactly four outcomes are permitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim_id",
+    "verdict",
+    "evaluated_at",
+    "checker",
+    "dataset_revision",
+    "expected_value",
+    "reason"
+  ],
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "pattern": "^CLM-[0-9]{4}$"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["CONFIRMED", "CONTRADICTED", "AMBIGUOUS", "CANNOT_VERIFY"]
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "checker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checker_id"],
+      "properties": {
+        "checker_id": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "default": "0.0.0"},
+        "implemented": {
+          "type": "boolean",
+          "default": false,
+          "description": "False while checkers are unimplemented. CONFIRMED and CONTRADICTED require true."
+        }
+      }
+    },
+    "dataset_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "expected_value": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Echo of the claim, so a verdict is self-contained."
+    },
+    "observed_value": {
+      "type": ["string", "null"],
+      "description": "What was found. Required for CONFIRMED and CONTRADICTED."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why this verdict rather than an adjacent one."
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_url", "retrieved_on"],
+        "properties": {
+          "source_url": {
+          "type": "string",
+          "pattern": "^(https?://|urn:)",
+          "description": "A retrieved web source, or a urn: identifier for a non-retrievable source such as a deterministic checker."
+        },
+          "retrieved_on": {"type": "string", "format": "date"},
+          "quote": {"type": "string"}
+        }
+      }
+    },
+    "rule_version": {"type": "string", "default": "1.0"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"verdict": {"enum": ["CONFIRMED", "CONTRADICTED"]}},
+        "required": ["verdict"]
+      },
+      "then": {
+        "required": ["observed_value", "evidence"],
+        "properties": {
+          "observed_value": {"type": "string", "minLength": 1},
+          "evidence": {"minItems": 1},
+          "checker": {
+            "properties": {"implemented": {"const": true}}
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"verdict": {"const": "CANNOT_VERIFY"}}, "required": ["verdict"]},
+      "then": {
+        "required": ["reason"],
+        "properties": {"reason": {"minLength": 10}}
+      }
+    }
+  ]
+}

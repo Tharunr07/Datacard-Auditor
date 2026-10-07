@@ -1,0 +1,3128 @@
+{
+  "outcome_counts": {
+    "contradicted": 20,
+    "dataset_not_downloaded": 15,
+    "inconclusive": 23,
+    "no_checker": 19,
+    "not-applicable": 12,
+    "supported": 36
+  },
+  "records": [
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0074",
+      "claim_type": "row count",
+      "dataset": "AYUSHKHAIRE/indian-stocks-comprehensive-fundamentals-dataset",
+      "dataset_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "documentation_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "evidence": [],
+      "expected_value": "5752",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "5752 files",
+      "scan_scope": null
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0075",
+      "claim_type": "row count",
+      "dataset": "AYUSHKHAIRE/indian-stocks-comprehensive-fundamentals-dataset",
+      "dataset_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "documentation_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "evidence": [],
+      "expected_value": "5752",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "5752 files",
+      "scan_scope": null
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0076",
+      "claim_type": "column presence/types",
+      "dataset": "AYUSHKHAIRE/indian-stocks-comprehensive-fundamentals-dataset",
+      "dataset_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "documentation_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "evidence": [],
+      "expected_value": "7 keys",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "7 JSON keys",
+      "scan_scope": null
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0077",
+      "claim_type": "class/group balance",
+      "dataset": "AYUSHKHAIRE/indian-stocks-comprehensive-fundamentals-dataset",
+      "dataset_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "documentation_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "evidence": [],
+      "expected_value": "5 classes",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "share_holding_pattern",
+      "scan_scope": null
+    },
+    {
+      "checker": "missing_values_check",
+      "claim_id": "CLM-0078",
+      "claim_type": "missing values",
+      "dataset": "AYUSHKHAIRE/indian-stocks-comprehensive-fundamentals-dataset",
+      "dataset_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "documentation_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "evidence": [],
+      "expected_value": "may be empty",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "peers",
+      "scan_scope": null
+    },
+    {
+      "checker": "missing_values_check",
+      "claim_id": "CLM-0079",
+      "claim_type": "missing values",
+      "dataset": "AYUSHKHAIRE/indian-stocks-comprehensive-fundamentals-dataset",
+      "dataset_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "documentation_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "evidence": [],
+      "expected_value": "may be absent",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "all",
+      "scan_scope": null
+    },
+    {
+      "checker": "date_range_check",
+      "claim_id": "CLM-0080",
+      "claim_type": "date range",
+      "dataset": "AYUSHKHAIRE/indian-stocks-comprehensive-fundamentals-dataset",
+      "dataset_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "documentation_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "evidence": [],
+      "expected_value": "2026-10-04",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0081",
+      "claim_type": "provenance or attribution",
+      "dataset": "AYUSHKHAIRE/indian-stocks-comprehensive-fundamentals-dataset",
+      "dataset_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "documentation_revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0058",
+      "claim_type": "row count",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "row_count: rows in AkshayKarthick/india-weather-air-quality | observed=123450 | expected='123450'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+      ],
+      "expected_value": "123450",
+      "notes": [],
+      "observed_value": 123450,
+      "outcome": "supported",
+      "reason": "row count matches: 123450",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0059",
+      "claim_type": "row count",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "row_count: rows in AkshayKarthick/india-weather-air-quality | observed=123450 | expected='76100'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+      ],
+      "expected_value": "76100",
+      "notes": [],
+      "observed_value": 123450,
+      "outcome": "contradicted",
+      "reason": "row count differs: stated 76100, observed 123450",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0060",
+      "claim_type": "row count",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "row_count: rows in AkshayKarthick/india-weather-air-quality | observed=123450 | expected='50'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+      ],
+      "expected_value": "50",
+      "notes": [],
+      "observed_value": 123450,
+      "outcome": "contradicted",
+      "reason": "row count differs: stated 50, observed 123450",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0061",
+      "claim_type": "class/group balance",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "column: city: physical=string semantic=text | observed='string'",
+        "observed_distribution: 50 distinct value(s) across 123450 rows | observed=50 | sample=['Agartala=2469', 'Agra=2469', 'Ahmedabad=2469', 'Amritsar=2469', 'Bengaluru=2469', 'Bhopal=2469', 'Bhubaneswar=2469', 'Chandigarh=2469']"
+      ],
+      "expected_value": "50 distinct cities",
+      "notes": [],
+      "observed_value": 50,
+      "outcome": "supported",
+      "reason": "distinct count matches: 50",
+      "referenced_column": "city",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "date_range_check",
+      "claim_id": "CLM-0062",
+      "claim_type": "date range",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "column: date: physical=string semantic=temporal | observed='string'",
+        "parsed: 123450 of 123450 values parsed as dates | observed=123450",
+        "observed_range: min=2020-01-01 max=2026-10-04 | observed=('2020-01-01', '2026-10-04')"
+      ],
+      "expected_value": "2020-01-01..2026-10-04",
+      "notes": [],
+      "observed_value": "[\"2020-01-01\", \"2026-10-04\"]",
+      "outcome": "supported",
+      "reason": "observed range sits inside the stated interval 2020-01-01..2026-10-04",
+      "referenced_column": "date",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "date_range_check",
+      "claim_id": "CLM-0063",
+      "claim_type": "date range",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "column: date: physical=string semantic=temporal | observed='string'",
+        "parsed: 123450 of 123450 values parsed as dates | observed=123450",
+        "observed_range: min=2020-01-01 max=2026-10-04 | observed=('2020-01-01', '2026-10-04')"
+      ],
+      "expected_value": "2022-08-05..2026-10-04",
+      "notes": [],
+      "observed_value": "[\"2020-01-01\", \"2026-10-04\"]",
+      "outcome": "contradicted",
+      "reason": "observed range 2020-01-01..2026-10-04 escapes the stated interval 2022-08-05..2026-10-04",
+      "referenced_column": "date",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0064",
+      "claim_type": "class/group balance",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "columns: date, city, temperature_2m_max, temperature_2m_min, temperature_2m_mean, apparent_temperature_max, precipitation_sum, precipitation_hours, relative_humidity_2m_mean, wind_speed_10m_max, wind_direction_10m_dominant, shortwave_radiation_sum, et0_fao_evapotranspiration, weather_code"
+      ],
+      "expected_value": "named cities with stated mean AQI",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "no category column identified for a balance claim",
+      "referenced_column": "city; pm2_5_mean",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0065",
+      "claim_type": "column presence/types",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "schema: date: physical=string semantic=temporal | observed='string'",
+        "schema: city: physical=string semantic=text | observed='string'",
+        "schema: temperature_2m_max: physical=float64 semantic=measure | observed='float64'",
+        "schema: temperature_2m_min: physical=float64 semantic=measure | observed='float64'",
+        "schema: temperature_2m_mean: physical=float64 semantic=measure | observed='float64'",
+        "schema: apparent_temperature_max: physical=float64 semantic=measure | observed='float64'",
+        "schema: precipitation_sum: physical=float64 semantic=measure | observed='float64'",
+        "schema: precipitation_hours: physical=float64 semantic=measure | observed='float64'",
+        "schema: relative_humidity_2m_mean: physical=int64 semantic=measure | observed='int64'",
+        "schema: wind_speed_10m_max: physical=float64 semantic=measure | observed='float64'",
+        "schema: wind_direction_10m_dominant: physical=int64 semantic=measure | observed='int64'",
+        "schema: shortwave_radiation_sum: physical=float64 semantic=measure | observed='float64'",
+        "schema: et0_fao_evapotranspiration: physical=float64 semantic=measure | observed='float64'",
+        "schema: weather_code: physical=int64 semantic=measure | observed='int64'",
+        "missing_column: 14 columns not present in AkshayKarthick/india-weather-air-quality | expected='14 columns'"
+      ],
+      "expected_value": "14 columns",
+      "notes": [],
+      "observed_value": "[\"date\", \"city\", \"temperature_2m_max\", \"temperature_2m_min\", \"temperature_2m_mean\", \"apparent_temperature_max\", \"precipitation_sum\", \"precipitation_hours\", \"relative_humidity_2m_mean\", \"wind_speed_10m_max\", \"wind_direction_10m_dominant\", \"shortwave_radiation_sum\", \"et0_fao_evapotranspiration\", \"weather_code\"]",
+      "outcome": "contradicted",
+      "reason": "referenced columns absent: ['14 columns']",
+      "referenced_column": "14 columns",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0066",
+      "claim_type": "column presence/types",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "schema: date: physical=string semantic=temporal | observed='string'",
+        "schema: city: physical=string semantic=text | observed='string'",
+        "schema: temperature_2m_max: physical=float64 semantic=measure | observed='float64'",
+        "schema: temperature_2m_min: physical=float64 semantic=measure | observed='float64'",
+        "schema: temperature_2m_mean: physical=float64 semantic=measure | observed='float64'",
+        "schema: apparent_temperature_max: physical=float64 semantic=measure | observed='float64'",
+        "schema: precipitation_sum: physical=float64 semantic=measure | observed='float64'",
+        "schema: precipitation_hours: physical=float64 semantic=measure | observed='float64'",
+        "schema: relative_humidity_2m_mean: physical=int64 semantic=measure | observed='int64'",
+        "schema: wind_speed_10m_max: physical=float64 semantic=measure | observed='float64'",
+        "schema: wind_direction_10m_dominant: physical=int64 semantic=measure | observed='int64'",
+        "schema: shortwave_radiation_sum: physical=float64 semantic=measure | observed='float64'",
+        "schema: et0_fao_evapotranspiration: physical=float64 semantic=measure | observed='float64'",
+        "schema: weather_code: physical=int64 semantic=measure | observed='int64'",
+        "missing_column: 19 columns not present in AkshayKarthick/india-weather-air-quality | expected='19 columns'"
+      ],
+      "expected_value": "19 columns",
+      "notes": [],
+      "observed_value": "[\"date\", \"city\", \"temperature_2m_max\", \"temperature_2m_min\", \"temperature_2m_mean\", \"apparent_temperature_max\", \"precipitation_sum\", \"precipitation_hours\", \"relative_humidity_2m_mean\", \"wind_speed_10m_max\", \"wind_direction_10m_dominant\", \"shortwave_radiation_sum\", \"et0_fao_evapotranspiration\", \"weather_code\"]",
+      "outcome": "contradicted",
+      "reason": "referenced columns absent: ['19 columns']",
+      "referenced_column": "19 columns",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0067",
+      "claim_type": "column presence/types",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "schema: date: physical=string semantic=temporal | observed='string'",
+        "schema: city: physical=string semantic=text | observed='string'",
+        "schema: temperature_2m_max: physical=float64 semantic=measure | observed='float64'",
+        "schema: temperature_2m_min: physical=float64 semantic=measure | observed='float64'",
+        "schema: temperature_2m_mean: physical=float64 semantic=measure | observed='float64'",
+        "schema: apparent_temperature_max: physical=float64 semantic=measure | observed='float64'",
+        "schema: precipitation_sum: physical=float64 semantic=measure | observed='float64'",
+        "schema: precipitation_hours: physical=float64 semantic=measure | observed='float64'",
+        "schema: relative_humidity_2m_mean: physical=int64 semantic=measure | observed='int64'",
+        "schema: wind_speed_10m_max: physical=float64 semantic=measure | observed='float64'",
+        "schema: wind_direction_10m_dominant: physical=int64 semantic=measure | observed='int64'",
+        "schema: shortwave_radiation_sum: physical=float64 semantic=measure | observed='float64'",
+        "schema: et0_fao_evapotranspiration: physical=float64 semantic=measure | observed='float64'",
+        "schema: weather_code: physical=int64 semantic=measure | observed='int64'",
+        "missing_column: 6 columns not present in AkshayKarthick/india-weather-air-quality | expected='6 columns'"
+      ],
+      "expected_value": "6 columns",
+      "notes": [],
+      "observed_value": "[\"date\", \"city\", \"temperature_2m_max\", \"temperature_2m_min\", \"temperature_2m_mean\", \"apparent_temperature_max\", \"precipitation_sum\", \"precipitation_hours\", \"relative_humidity_2m_mean\", \"wind_speed_10m_max\", \"wind_direction_10m_dominant\", \"shortwave_radiation_sum\", \"et0_fao_evapotranspiration\", \"weather_code\"]",
+      "outcome": "contradicted",
+      "reason": "referenced columns absent: ['6 columns']",
+      "referenced_column": "6 columns",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0068",
+      "claim_type": "value range",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "columns: date, city, temperature_2m_max, temperature_2m_min, temperature_2m_mean, apparent_temperature_max, precipitation_sum, precipitation_hours, relative_humidity_2m_mean, wind_speed_10m_max, wind_direction_10m_dominant, shortwave_radiation_sum, et0_fao_evapotranspiration, weather_code"
+      ],
+      "expected_value": "<= 500",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "no column identified for a value range claim",
+      "referenced_column": "india_aqi; india_aqi_pm",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0069",
+      "claim_type": "value range",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "columns: date, city, temperature_2m_max, temperature_2m_min, temperature_2m_mean, apparent_temperature_max, precipitation_sum, precipitation_hours, relative_humidity_2m_mean, wind_speed_10m_max, wind_direction_10m_dominant, shortwave_radiation_sum, et0_fao_evapotranspiration, weather_code"
+      ],
+      "expected_value": "6 categories",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "no column identified for a value range claim",
+      "referenced_column": "india_aqi_category",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0070",
+      "claim_type": "value range",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "columns: date, city, temperature_2m_max, temperature_2m_min, temperature_2m_mean, apparent_temperature_max, precipitation_sum, precipitation_hours, relative_humidity_2m_mean, wind_speed_10m_max, wind_direction_10m_dominant, shortwave_radiation_sum, et0_fao_evapotranspiration, weather_code"
+      ],
+      "expected_value": ">= 18",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "no column identified for a value range claim",
+      "referenced_column": "hours_available",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0071",
+      "claim_type": "class/group balance",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "columns: date, city, temperature_2m_max, temperature_2m_min, temperature_2m_mean, apparent_temperature_max, precipitation_sum, precipitation_hours, relative_humidity_2m_mean, wind_speed_10m_max, wind_direction_10m_dominant, shortwave_radiation_sum, et0_fao_evapotranspiration, weather_code"
+      ],
+      "expected_value": "O3 on 90.1% of days",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "no category column identified for a balance claim",
+      "referenced_column": "dominant_pollutant",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "missing_values_check",
+      "claim_id": "CLM-0072",
+      "claim_type": "missing values",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [
+        "missing_column: india_aqi | expected='india_aqi'"
+      ],
+      "expected_value": ">= 3 pollutants incl. PM",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "referenced columns absent: ['india_aqi']",
+      "referenced_column": "india_aqi",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 123450,
+        "rows_total": 123450
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0073",
+      "claim_type": "provenance or attribution",
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "dataset_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "documentation_revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "date",
+      "scan_scope": null
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0125",
+      "claim_type": "provenance or attribution",
+      "dataset": "DElmazi/Student_Performance",
+      "dataset_revision": "85a4fba73197d748e4cfd445a5e9c2ed35ca4a21",
+      "documentation_revision": "85a4fba73197d748e4cfd445a5e9c2ed35ca4a21",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0088",
+      "claim_type": "row count",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "row_count: rows in SAMPOQ/supply-chain-10k | observed=33305 | expected='16106'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+      ],
+      "expected_value": "16106",
+      "notes": [],
+      "observed_value": 33305,
+      "outcome": "contradicted",
+      "reason": "row count differs: stated 16106, observed 33305",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0089",
+      "claim_type": "class/group balance",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "column: source_cik: physical=string semantic=text | observed='string'",
+        "observed_distribution: 2832 distinct value(s) across 33305 rows | observed=2832 | sample=['0001782430=276', '0000046129=180', '0001300514=172', '0000063754=170', '0001132105=162', '0001514991=125', '0000038725=120', '0001308547=114']"
+      ],
+      "expected_value": "2643 filers; 3560 resolved",
+      "notes": [],
+      "observed_value": 2832,
+      "outcome": "contradicted",
+      "reason": "distinct count differs: stated 2643, observed 2832",
+      "referenced_column": "source_cik; related_ticker",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "date_range_check",
+      "claim_id": "CLM-0090",
+      "claim_type": "date range",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "column: filing_date: physical=Timestamp semantic=temporal | observed='Timestamp'",
+        "parsed: 33305 of 33305 values parsed as dates | observed=33305",
+        "observed_range: min=2004-03-29 max=2026-08-31 | observed=('2004-03-29', '2026-08-31')"
+      ],
+      "expected_value": "<= 2026-08-31",
+      "notes": [],
+      "observed_value": "[\"2004-03-29\", \"2026-08-31\"]",
+      "outcome": "supported",
+      "reason": "every observed date satisfies <= 2026-08-31",
+      "referenced_column": "filing_date",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0091",
+      "claim_type": "column presence/types",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "schema: source_ticker: physical=string semantic=text | observed='string'",
+        "schema: source_cik: physical=string semantic=text | observed='string'",
+        "schema: source_name: physical=string semantic=text | observed='string'",
+        "schema: relation_type: physical=string semantic=text | observed='string'",
+        "schema: related_name: physical=string semantic=text | observed='string'",
+        "schema: related_ticker: physical=string semantic=text | observed='string'",
+        "schema: filing_date: physical=Timestamp semantic=temporal | observed='Timestamp'",
+        "schema: filing_accession: physical=string semantic=text | observed='string'",
+        "schema: collected_at: physical=string semantic=text | observed='string'",
+        "missing_column: 9 columns not present in SAMPOQ/supply-chain-10k | expected='9 columns'"
+      ],
+      "expected_value": "9 columns with declared types",
+      "notes": [],
+      "observed_value": "[\"source_ticker\", \"source_cik\", \"source_name\", \"relation_type\", \"related_name\", \"related_ticker\", \"filing_date\", \"filing_accession\", \"collected_at\"]",
+      "outcome": "contradicted",
+      "reason": "referenced columns absent: ['9 columns']",
+      "referenced_column": "9 columns",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0092",
+      "claim_type": "value range",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "column: source_cik: physical=string semantic=text | observed='string'",
+        "observed_values: 2832 distinct present value(s) | observed=2832 | sample=['0001782430', '0000046129', '0001300514', '0000063754', '0001132105', '0001514991', '0000038725', '0001308547']"
+      ],
+      "expected_value": "10 chars, zero-padded",
+      "notes": [],
+      "observed_value": 2832,
+      "outcome": "inconclusive",
+      "reason": "expected value is a bare number with no operator, set, or interval",
+      "referenced_column": "source_cik",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0093",
+      "claim_type": "value range",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "column: relation_type: physical=string semantic=text | observed='string'",
+        "observed_values: 2 distinct present value(s) | observed=2 | sample=['customer', 'supplier']"
+      ],
+      "expected_value": "{customer, supplier}",
+      "notes": [],
+      "observed_value": "[\"customer\", \"supplier\"]",
+      "outcome": "supported",
+      "reason": "every observed value is within the stated set",
+      "referenced_column": "relation_type",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "missing_values_check",
+      "claim_id": "CLM-0094",
+      "claim_type": "missing values",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "missing: filing_date: null=0 nan=0 empty_string=0 | observed=0",
+        "total: total missing across 1 column(s) | observed=0"
+      ],
+      "expected_value": "0 missing",
+      "notes": [],
+      "observed_value": 0,
+      "outcome": "supported",
+      "reason": "missing value count matches: 0",
+      "referenced_column": "filing_date",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "missing_values_check",
+      "claim_id": "CLM-0095",
+      "claim_type": "missing values",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "missing: related_ticker: null=0 nan=0 empty_string=26418 | observed=26418",
+        "total: total missing across 1 column(s) | observed=26418"
+      ],
+      "expected_value": "partially empty by design",
+      "notes": [],
+      "observed_value": 26418,
+      "outcome": "inconclusive",
+      "reason": "expected value is not a parseable count of missing values",
+      "referenced_column": "related_ticker",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "duplicates_check",
+      "claim_id": "CLM-0096",
+      "claim_type": "duplicates",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "duplicates: 16021 duplicate row(s) over 2 column(s) (source_cik, related_name) | observed=16021 | sample=['0001824403', 'Proper']",
+        "distinct: 17284 distinct row(s) of 33305 | observed=17284"
+      ],
+      "expected_value": "duplicates expected",
+      "notes": [
+        "duplicate rows observed and permitted; duplicates_check must not report these as a defect"
+      ],
+      "observed_value": 16021,
+      "outcome": "inconclusive",
+      "reason": "duplicates are declared present by design; the data cannot establish intent, so this claim is neither confirmed nor refuted here",
+      "referenced_column": "source_cik; related_name",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0097",
+      "claim_type": "class/group balance",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "column: related_name: physical=string semantic=text | observed='string'",
+        "observed_distribution: 12989 distinct value(s) across 33305 rows | observed=12989 | sample=['Walmart=560', 'Taiwan Semiconductor Manufacturing Company=444', 'Amazon=194', 'Microsoft=121', 'Google=104', 'Apple=71', 'Amazon Web Services=70', 'Target=68']"
+      ],
+      "expected_value": "11573 distinct of 16106",
+      "notes": [],
+      "observed_value": 12989,
+      "outcome": "contradicted",
+      "reason": "distinct count differs: stated 11573, observed 12989",
+      "referenced_column": "related_name",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "date_range_check",
+      "claim_id": "CLM-0098",
+      "claim_type": "date range",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [
+        "column: filing_date: physical=Timestamp semantic=temporal | observed='Timestamp'",
+        "parsed: 33305 of 33305 values parsed as dates | observed=33305",
+        "observed_range: min=2004-03-29 max=2026-08-31 | observed=('2004-03-29', '2026-08-31')"
+      ],
+      "expected_value": "15822 rows within 2 years",
+      "notes": [],
+      "observed_value": "[\"2004-03-29\", \"2026-08-31\"]",
+      "outcome": "inconclusive",
+      "reason": "expected value is not a parseable date interval or bound",
+      "referenced_column": "filing_date",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 33305,
+        "rows_total": 33305
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0099",
+      "claim_type": "provenance or attribution",
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "dataset_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "documentation_revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0116",
+      "claim_type": "column presence/types",
+      "dataset": "affnanation/medical-insurance-charges-dataset",
+      "dataset_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "documentation_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "evidence": [
+        "schema: age: physical=int64 semantic=measure | observed='int64'",
+        "schema: sex: physical=string semantic=text | observed='string'",
+        "schema: bmi: physical=float64 semantic=measure | observed='float64'",
+        "schema: children: physical=int64 semantic=measure | observed='int64'",
+        "schema: smoker: physical=string semantic=text | observed='string'",
+        "schema: region: physical=string semantic=text | observed='string'",
+        "schema: charges: physical=float64 semantic=measure | observed='float64'",
+        "resolved: age present, physical=int64, semantic=measure | observed='int64' | expected=<SemanticRole.MEASURE: 'measure'>"
+      ],
+      "expected_value": "numeric",
+      "notes": [],
+      "observed_value": "[\"age\"]",
+      "outcome": "supported",
+      "reason": "all 1 referenced columns present",
+      "referenced_column": "age",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 2772,
+        "rows_total": 2772
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0117",
+      "claim_type": "value range",
+      "dataset": "affnanation/medical-insurance-charges-dataset",
+      "dataset_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "documentation_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "evidence": [
+        "column: sex: physical=string semantic=text | observed='string'",
+        "observed_values: 2 distinct present value(s) | observed=2 | sample=['male', 'female']"
+      ],
+      "expected_value": "{male, female}",
+      "notes": [],
+      "observed_value": "[\"female\", \"male\"]",
+      "outcome": "supported",
+      "reason": "every observed value is within the stated set",
+      "referenced_column": "sex",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 2772,
+        "rows_total": 2772
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0118",
+      "claim_type": "value range",
+      "dataset": "affnanation/medical-insurance-charges-dataset",
+      "dataset_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "documentation_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "evidence": [
+        "column: smoker: physical=string semantic=text | observed='string'",
+        "observed_values: 2 distinct present value(s) | observed=2 | sample=['no', 'yes']"
+      ],
+      "expected_value": "{yes, no}",
+      "notes": [],
+      "observed_value": "[\"no\", \"yes\"]",
+      "outcome": "supported",
+      "reason": "every observed value is within the stated set",
+      "referenced_column": "smoker",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 2772,
+        "rows_total": 2772
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0119",
+      "claim_type": "value range",
+      "dataset": "affnanation/medical-insurance-charges-dataset",
+      "dataset_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "documentation_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "evidence": [
+        "column: region: physical=string semantic=text | observed='string'",
+        "observed_values: 4 distinct present value(s) | observed=4 | sample=['southeast', 'southwest', 'northwest', 'northeast']"
+      ],
+      "expected_value": "4 values",
+      "notes": [],
+      "observed_value": 4,
+      "outcome": "supported",
+      "reason": "distinct value count matches: 4",
+      "referenced_column": "region",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 2772,
+        "rows_total": 2772
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0120",
+      "claim_type": "column presence/types",
+      "dataset": "affnanation/medical-insurance-charges-dataset",
+      "dataset_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "documentation_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "evidence": [
+        "schema: age: physical=int64 semantic=measure | observed='int64'",
+        "schema: sex: physical=string semantic=text | observed='string'",
+        "schema: bmi: physical=float64 semantic=measure | observed='float64'",
+        "schema: children: physical=int64 semantic=measure | observed='int64'",
+        "schema: smoker: physical=string semantic=text | observed='string'",
+        "schema: region: physical=string semantic=text | observed='string'",
+        "schema: charges: physical=float64 semantic=measure | observed='float64'",
+        "resolved: bmi present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: children present, physical=int64, semantic=measure | observed='int64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: charges present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>"
+      ],
+      "expected_value": "numeric",
+      "notes": [],
+      "observed_value": "[\"bmi\", \"children\", \"charges\"]",
+      "outcome": "supported",
+      "reason": "all 3 referenced columns present",
+      "referenced_column": "bmi; children; charges",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 2772,
+        "rows_total": 2772
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0121",
+      "claim_type": "provenance or attribution",
+      "dataset": "affnanation/medical-insurance-charges-dataset",
+      "dataset_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "documentation_revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0023",
+      "claim_type": "row count",
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "dataset_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "documentation_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "evidence": [
+        "row_count: rows in avihayamor/US_flight-delay-2024 | observed=10000 | expected='100000 rows; 35 columns'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+      ],
+      "expected_value": "100000 rows; 35 columns",
+      "notes": [],
+      "observed_value": 10000,
+      "outcome": "contradicted",
+      "reason": "row count differs: stated 100000, observed 10000",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 10000,
+        "rows_total": 10000
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0024",
+      "claim_type": "column presence/types",
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "dataset_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "documentation_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "evidence": [
+        "schema: year: physical=int64 semantic=temporal | observed='int64'",
+        "schema: month: physical=int64 semantic=temporal | observed='int64'",
+        "schema: day_of_month: physical=int64 semantic=temporal | observed='int64'",
+        "schema: day_of_week: physical=int64 semantic=temporal | observed='int64'",
+        "schema: fl_date: physical=string semantic=temporal | observed='string'",
+        "schema: op_unique_carrier: physical=string semantic=text | observed='string'",
+        "schema: op_carrier_fl_num: physical=float64 semantic=measure | observed='float64'",
+        "schema: origin: physical=string semantic=text | observed='string'",
+        "schema: origin_city_name: physical=string semantic=text | observed='string'",
+        "schema: origin_state_nm: physical=string semantic=text | observed='string'",
+        "schema: dest: physical=string semantic=text | observed='string'",
+        "schema: dest_city_name: physical=string semantic=text | observed='string'",
+        "schema: dest_state_nm: physical=string semantic=text | observed='string'",
+        "schema: crs_dep_time: physical=int64 semantic=temporal | observed='int64'",
+        "schema: dep_time: physical=float64 semantic=temporal | observed='float64'",
+        "schema: dep_delay: physical=float64 semantic=measure | observed='float64'",
+        "schema: taxi_out: physical=float64 semantic=measure | observed='float64'",
+        "schema: wheels_off: physical=float64 semantic=measure | observed='float64'",
+        "schema: wheels_on: physical=float64 semantic=measure | observed='float64'",
+        "schema: taxi_in: physical=float64 semantic=measure | observed='float64'",
+        "schema: crs_arr_time: physical=int64 semantic=temporal | observed='int64'",
+        "schema: arr_time: physical=float64 semantic=temporal | observed='float64'",
+        "schema: arr_delay: physical=float64 semantic=measure | observed='float64'",
+        "schema: cancelled: physical=int64 semantic=measure | observed='int64'",
+        "schema: cancellation_code: physical=mixed semantic=text | observed='mixed'",
+        "schema: diverted: physical=int64 semantic=measure | observed='int64'",
+        "schema: crs_elapsed_time: physical=float64 semantic=temporal | observed='float64'",
+        "schema: actual_elapsed_time: physical=float64 semantic=temporal | observed='float64'",
+        "schema: air_time: physical=float64 semantic=temporal | observed='float64'",
+        "schema: distance: physical=float64 semantic=measure | observed='float64'",
+        "schema: carrier_delay: physical=int64 semantic=measure | observed='int64'",
+        "schema: weather_delay: physical=int64 semantic=measure | observed='int64'",
+        "schema: nas_delay: physical=int64 semantic=measure | observed='int64'",
+        "schema: security_delay: physical=int64 semantic=measure | observed='int64'",
+        "schema: late_aircraft_delay: physical=int64 semantic=measure | observed='int64'",
+        "missing_column: 35 named columns not present in avihayamor/US_flight-delay-2024 | expected='35 named columns'"
+      ],
+      "expected_value": "35 columns",
+      "notes": [],
+      "observed_value": "[\"year\", \"month\", \"day_of_month\", \"day_of_week\", \"fl_date\", \"op_unique_carrier\", \"op_carrier_fl_num\", \"origin\", \"origin_city_name\", \"origin_state_nm\", \"dest\", \"dest_city_name\", \"dest_state_nm\", \"crs_dep_time\", \"dep_time\", \"dep_delay\", \"taxi_out\", \"wheels_off\", \"wheels_on\", \"taxi_in\", \"crs_arr_time\", \"arr_time\", \"arr_delay\", \"cancelled\", \"cancellation_code\", \"diverted\", \"crs_elapsed_time\", \"actual_elapsed_time\", \"air_time\", \"distance\", \"carrier_delay\", \"weather_delay\", \"nas_delay\", \"security_delay\", \"late_aircraft_delay\"]",
+      "outcome": "contradicted",
+      "reason": "referenced columns absent: ['35 named columns']",
+      "referenced_column": "35 named columns",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 10000,
+        "rows_total": 10000
+      }
+    },
+    {
+      "checker": "missing_values_check",
+      "claim_id": "CLM-0025",
+      "claim_type": "missing values",
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "dataset_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "documentation_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "evidence": [
+        "missing: arr_delay: null=0 nan=164 empty_string=0 | observed=164",
+        "total: total missing across 1 column(s) | observed=164"
+      ],
+      "expected_value": "0 missing",
+      "notes": [],
+      "observed_value": 164,
+      "outcome": "contradicted",
+      "reason": "missing value count differs: stated 0, observed 164",
+      "referenced_column": "arr_delay",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 10000,
+        "rows_total": 10000
+      }
+    },
+    {
+      "checker": "duplicates_check",
+      "claim_id": "CLM-0026",
+      "claim_type": "duplicates",
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "dataset_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "documentation_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "evidence": [
+        "missing_column: all rows | expected='all rows'"
+      ],
+      "expected_value": "0 duplicate rows",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "referenced columns absent: ['all rows']",
+      "referenced_column": "all rows",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 10000,
+        "rows_total": 10000
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0027",
+      "claim_type": "value range",
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "dataset_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "documentation_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "evidence": [
+        "column: arr_delay: physical=float64 semantic=measure | observed='float64'",
+        "observed_values: 333 distinct present value(s) | observed=333 | sample=['-10.0', '-15.0', '-13.0', '-9.0', '-8.0', '-11.0', '-14.0', '-7.0']",
+        "excluded_missing: 164 missing value(s) excluded from the comparison | observed=164"
+      ],
+      "expected_value": "-100 <= arr_delay <= 300",
+      "notes": [],
+      "observed_value": 333,
+      "outcome": "inconclusive",
+      "reason": "expected value is a bare number with no operator, set, or interval",
+      "referenced_column": "arr_delay",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 10000,
+        "rows_total": 10000
+      }
+    },
+    {
+      "checker": "missing_values_check",
+      "claim_id": "CLM-0028",
+      "claim_type": "missing values",
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "dataset_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "documentation_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "evidence": [
+        "missing: cancelled: null=0 nan=0 empty_string=0 | observed=0",
+        "total: total missing across 1 column(s) | observed=0"
+      ],
+      "expected_value": "unclear",
+      "notes": [],
+      "observed_value": 0,
+      "outcome": "inconclusive",
+      "reason": "expected value is not a parseable count of missing values",
+      "referenced_column": "cancelled",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 10000,
+        "rows_total": 10000
+      }
+    },
+    {
+      "checker": "date_range_check",
+      "claim_id": "CLM-0029",
+      "claim_type": "date range",
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "dataset_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "documentation_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "evidence": [
+        "column: fl_date: physical=string semantic=temporal | observed='string'",
+        "parsed: 10000 of 10000 values parsed as dates | observed=10000",
+        "observed_range: min=2024-01-01 max=2024-12-31 | observed=('2024-01-01', '2024-12-31')"
+      ],
+      "expected_value": "2024-01-01..2024-12-31",
+      "notes": [],
+      "observed_value": "[\"2024-01-01\", \"2024-12-31\"]",
+      "outcome": "supported",
+      "reason": "observed range sits inside the stated interval 2024-01-01..2024-12-31",
+      "referenced_column": "fl_date",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 10000,
+        "rows_total": 10000
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0030",
+      "claim_type": "class/group balance",
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "dataset_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "documentation_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "evidence": [
+        "column: origin_state_nm: physical=string semantic=text | observed='string'",
+        "observed_distribution: 52 distinct value(s) across 10000 rows | observed=52 | sample=['California=1068', 'Texas=1067', 'Florida=941', 'New York=560', 'Illinois=539', 'Georgia=528', 'Colorado=467', 'North Carolina=454']"
+      ],
+      "expected_value": "FL highest mean arr_delay",
+      "notes": [
+        "aggregate claims such as per-group means need an aggregation specification that this checker does not implement"
+      ],
+      "observed_value": "{\"California\": 1068, \"Texas\": 1067, \"Florida\": 941, \"New York\": 560, \"Illinois\": 539, \"Georgia\": 528, \"Colorado\": 467, \"North Carolina\": 454}",
+      "outcome": "inconclusive",
+      "reason": "claim states neither a set, a distribution, nor a cardinality",
+      "referenced_column": "origin_state_nm",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 10000,
+        "rows_total": 10000
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0031",
+      "claim_type": "class/group balance",
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "dataset_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "documentation_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "evidence": [
+        "column: op_unique_carrier: physical=string semantic=text | observed='string'",
+        "observed_distribution: 15 distinct value(s) across 10000 rows | observed=15 | sample=['WN=2022', 'DL=1459', 'AA=1385', 'OO=1080', 'UA=1033', 'YX=434', 'MQ=406', 'NK=361']"
+      ],
+      "expected_value": "B6, NK highest mean arr_delay",
+      "notes": [
+        "aggregate claims such as per-group means need an aggregation specification that this checker does not implement"
+      ],
+      "observed_value": "{\"WN\": 2022, \"DL\": 1459, \"AA\": 1385, \"OO\": 1080, \"UA\": 1033, \"YX\": 434, \"MQ\": 406, \"NK\": 361}",
+      "outcome": "inconclusive",
+      "reason": "claim states neither a set, a distribution, nor a cardinality",
+      "referenced_column": "op_unique_carrier",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 10000,
+        "rows_total": 10000
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0032",
+      "claim_type": "provenance or attribution",
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "dataset_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "documentation_revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "evidence": [],
+      "expected_value": "0.90 correlation",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "dep_delay",
+      "scan_scope": null
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0087",
+      "claim_type": "provenance or attribution",
+      "dataset": "clement520/LoanDefault-zh",
+      "dataset_revision": "1bb35f2c8ceebc3007a63274dea7dfc222feaab5",
+      "documentation_revision": "1bb35f2c8ceebc3007a63274dea7dfc222feaab5",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0010",
+      "claim_type": "row count",
+      "dataset": "codesignal/wine-quality",
+      "dataset_revision": "a90690dd91e947252ac664b495fb043ca545da23",
+      "documentation_revision": "a90690dd91e947252ac664b495fb043ca545da23",
+      "evidence": [
+        "row_count: rows in codesignal/wine-quality | observed=6497 | expected='1599'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'",
+        "split_counts: {'red': 1599, 'white': 4898}"
+      ],
+      "expected_value": "1599",
+      "notes": [
+        "declaring `split` on the claim would resolve this; the claim does not state one, so it is not inferred"
+      ],
+      "observed_value": 6497,
+      "outcome": "inconclusive",
+      "reason": "stated 1599 matches split(s) ['red'] but not the total 6497; the claim does not say which split it means",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 6497,
+        "rows_total": 6497
+      }
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0011",
+      "claim_type": "row count",
+      "dataset": "codesignal/wine-quality",
+      "dataset_revision": "a90690dd91e947252ac664b495fb043ca545da23",
+      "documentation_revision": "a90690dd91e947252ac664b495fb043ca545da23",
+      "evidence": [
+        "row_count: rows in codesignal/wine-quality | observed=6497 | expected='4898'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'",
+        "split_counts: {'red': 1599, 'white': 4898}"
+      ],
+      "expected_value": "4898",
+      "notes": [
+        "declaring `split` on the claim would resolve this; the claim does not state one, so it is not inferred"
+      ],
+      "observed_value": 6497,
+      "outcome": "inconclusive",
+      "reason": "stated 4898 matches split(s) ['white'] but not the total 6497; the claim does not say which split it means",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 6497,
+        "rows_total": 6497
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0012",
+      "claim_type": "column presence/types",
+      "dataset": "codesignal/wine-quality",
+      "dataset_revision": "a90690dd91e947252ac664b495fb043ca545da23",
+      "documentation_revision": "a90690dd91e947252ac664b495fb043ca545da23",
+      "evidence": [
+        "schema: fixed acidity: physical=float64 semantic=measure | observed='float64'",
+        "schema: volatile acidity: physical=float64 semantic=measure | observed='float64'",
+        "schema: citric acid: physical=float64 semantic=identifier | observed='float64'",
+        "schema: residual sugar: physical=float64 semantic=measure | observed='float64'",
+        "schema: chlorides: physical=float64 semantic=measure | observed='float64'",
+        "schema: free sulfur dioxide: physical=float64 semantic=measure | observed='float64'",
+        "schema: total sulfur dioxide: physical=float64 semantic=measure | observed='float64'",
+        "schema: density: physical=float64 semantic=measure | observed='float64'",
+        "schema: pH: physical=float64 semantic=measure | observed='float64'",
+        "schema: sulphates: physical=float64 semantic=measure | observed='float64'",
+        "schema: alcohol: physical=float64 semantic=measure | observed='float64'",
+        "schema: quality: physical=int64 semantic=measure | observed='int64'",
+        "missing_column: 12 features not present in codesignal/wine-quality | expected='12 features'"
+      ],
+      "expected_value": "12 columns",
+      "notes": [],
+      "observed_value": "[\"fixed acidity\", \"volatile acidity\", \"citric acid\", \"residual sugar\", \"chlorides\", \"free sulfur dioxide\", \"total sulfur dioxide\", \"density\", \"pH\", \"sulphates\", \"alcohol\", \"quality\"]",
+      "outcome": "contradicted",
+      "reason": "referenced columns absent: ['12 features']",
+      "referenced_column": "12 features",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 6497,
+        "rows_total": 6497
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0034",
+      "claim_type": "provenance or attribution",
+      "dataset": "d0r1h/customer_churn",
+      "dataset_revision": "7dad1ae753d14498544c4dc1e48e41e7bd633d56",
+      "documentation_revision": "7dad1ae753d14498544c4dc1e48e41e7bd633d56",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0100",
+      "claim_type": "column presence/types",
+      "dataset": "ddzyx/european-football-matches-top5",
+      "dataset_revision": "cf73f78d246b1e3f2b79674e9e2f90618db05897",
+      "documentation_revision": "cf73f78d246b1e3f2b79674e9e2f90618db05897",
+      "evidence": [
+        "schema: fixture_id: physical=int64 semantic=identifier | observed='int64'",
+        "schema: date: physical=string semantic=temporal | observed='string'",
+        "schema: season: physical=int64 semantic=measure | observed='int64'",
+        "schema: league: physical=string semantic=text | observed='string'",
+        "schema: home_team: physical=string semantic=text | observed='string'",
+        "schema: away_team: physical=string semantic=text | observed='string'",
+        "schema: fulltime_home_goals: physical=int64 semantic=temporal | observed='int64'",
+        "schema: fulltime_away_goals: physical=int64 semantic=temporal | observed='int64'",
+        "schema: halftime_home_goals: physical=int64 semantic=temporal | observed='int64'",
+        "schema: halftime_away_goals: physical=int64 semantic=temporal | observed='int64'",
+        "schema: result: physical=string semantic=text | observed='string'",
+        "schema: referee: physical=mixed semantic=text | observed='mixed'",
+        "schema: data_source: physical=string semantic=text | observed='string'",
+        "missing_column: 13 columns not present in ddzyx/european-football-matches-top5 | expected='13 columns'"
+      ],
+      "expected_value": "13 columns",
+      "notes": [],
+      "observed_value": "[\"fixture_id\", \"date\", \"season\", \"league\", \"home_team\", \"away_team\", \"fulltime_home_goals\", \"fulltime_away_goals\", \"halftime_home_goals\", \"halftime_away_goals\", \"result\", \"referee\", \"data_source\"]",
+      "outcome": "contradicted",
+      "reason": "referenced columns absent: ['13 columns']",
+      "referenced_column": "13 columns",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 200,
+        "rows_total": 200
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0101",
+      "claim_type": "value range",
+      "dataset": "ddzyx/european-football-matches-top5",
+      "dataset_revision": "cf73f78d246b1e3f2b79674e9e2f90618db05897",
+      "documentation_revision": "cf73f78d246b1e3f2b79674e9e2f90618db05897",
+      "evidence": [
+        "column: result: physical=string semantic=text | observed='string'",
+        "observed_values: 3 distinct present value(s) | observed=3 | sample=['H', 'A', 'D']"
+      ],
+      "expected_value": "{H, D, A}",
+      "notes": [],
+      "observed_value": "[\"A\", \"D\", \"H\"]",
+      "outcome": "supported",
+      "reason": "every observed value is within the stated set",
+      "referenced_column": "result",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 200,
+        "rows_total": 200
+      }
+    },
+    {
+      "checker": "date_range_check",
+      "claim_id": "CLM-0102",
+      "claim_type": "date range",
+      "dataset": "ddzyx/european-football-matches-top5",
+      "dataset_revision": "cf73f78d246b1e3f2b79674e9e2f90618db05897",
+      "documentation_revision": "cf73f78d246b1e3f2b79674e9e2f90618db05897",
+      "evidence": [
+        "column: date: physical=string semantic=temporal | observed='string'",
+        "parsed: 200 of 200 values parsed as dates | observed=200",
+        "observed_range: min=2026-05-10 max=2026-09-06 | observed=('2026-05-10', '2026-09-06')"
+      ],
+      "expected_value": "ISO 8601 UTC",
+      "notes": [],
+      "observed_value": "[\"2026-05-10\", \"2026-09-06\"]",
+      "outcome": "inconclusive",
+      "reason": "expected value is not a parseable date interval or bound",
+      "referenced_column": "date",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 200,
+        "rows_total": 200
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0103",
+      "claim_type": "provenance or attribution",
+      "dataset": "ddzyx/european-football-matches-top5",
+      "dataset_revision": "cf73f78d246b1e3f2b79674e9e2f90618db05897",
+      "documentation_revision": "cf73f78d246b1e3f2b79674e9e2f90618db05897",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0045",
+      "claim_type": "row count",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "row_count: rows in dhyann2815/india-crop-yield-prediction | observed=21750 | expected='21750'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+      ],
+      "expected_value": "21750",
+      "notes": [],
+      "observed_value": 21750,
+      "outcome": "supported",
+      "reason": "row count matches: 21750",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0046",
+      "claim_type": "row count",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "row_count: rows in dhyann2815/india-crop-yield-prediction | observed=21750 | expected='17400'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'",
+        "split_counts: {'train': 17400, 'test': 4350}"
+      ],
+      "expected_value": "17400",
+      "notes": [
+        "declaring `split` on the claim would resolve this; the claim does not state one, so it is not inferred"
+      ],
+      "observed_value": 21750,
+      "outcome": "inconclusive",
+      "reason": "stated 17400 matches split(s) ['train'] but not the total 21750; the claim does not say which split it means",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0047",
+      "claim_type": "row count",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "row_count: rows in dhyann2815/india-crop-yield-prediction | observed=21750 | expected='4350'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'",
+        "split_counts: {'train': 17400, 'test': 4350}"
+      ],
+      "expected_value": "4350",
+      "notes": [
+        "declaring `split` on the claim would resolve this; the claim does not state one, so it is not inferred"
+      ],
+      "observed_value": 21750,
+      "outcome": "inconclusive",
+      "reason": "stated 4350 matches split(s) ['test'] but not the total 21750; the claim does not say which split it means",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "date_range_check",
+      "claim_id": "CLM-0048",
+      "claim_type": "date range",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "column: Year: physical=int64 semantic=temporal | observed='int64'",
+        "parsed: 21750 of 21750 values parsed as dates | observed=21750",
+        "observed_range: min=2000-01-01 max=2026-01-01 | observed=('2000-01-01', '2026-01-01')"
+      ],
+      "expected_value": "2000..2026",
+      "notes": [],
+      "observed_value": "[\"2000-01-01\", \"2026-01-01\"]",
+      "outcome": "supported",
+      "reason": "observed range sits inside the stated interval 2000-01-01..2026-01-01",
+      "referenced_column": "Year",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0049",
+      "claim_type": "class/group balance",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "column: State: physical=string semantic=text | observed='string'",
+        "observed_distribution: 31 distinct value(s) across 21750 rows | observed=31 | sample=['Karnataka=1200', 'Andhra Pradesh=1106', 'West Bengal=1096', 'Chhattisgarh=1078', 'Madhya Pradesh=1020', 'Bihar=1004', 'Tamil Nadu=924', 'Uttar Pradesh=913']"
+      ],
+      "expected_value": "31 distinct",
+      "notes": [],
+      "observed_value": 31,
+      "outcome": "supported",
+      "reason": "distinct count matches: 31",
+      "referenced_column": "State",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0050",
+      "claim_type": "class/group balance",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "column: Crop: physical=string semantic=text | observed='string'",
+        "observed_distribution: 62 distinct value(s) across 21750 rows | observed=62 | sample=['Rice=796', 'Maize=756', 'Sugarcane=754', 'Wheat=682', 'Sesamum=657', 'Potato=629', 'Arhar/Tur=625', 'Groundnut=623']"
+      ],
+      "expected_value": "62 distinct",
+      "notes": [],
+      "observed_value": 62,
+      "outcome": "supported",
+      "reason": "distinct count matches: 62",
+      "referenced_column": "Crop",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "missing_values_check",
+      "claim_id": "CLM-0051",
+      "claim_type": "missing values",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "missing_column: all columns | expected='all columns'"
+      ],
+      "expected_value": "0 missing",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "referenced columns absent: ['all columns']",
+      "referenced_column": "all columns",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0052",
+      "claim_type": "column presence/types",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "schema: Year: physical=int64 semantic=temporal | observed='int64'",
+        "schema: State: physical=string semantic=text | observed='string'",
+        "schema: Crop: physical=string semantic=text | observed='string'",
+        "schema: Season: physical=string semantic=text | observed='string'",
+        "schema: Area: physical=float64 semantic=measure | observed='float64'",
+        "schema: Production: physical=float64 semantic=measure | observed='float64'",
+        "schema: Annual_Rainfall: physical=float64 semantic=measure | observed='float64'",
+        "schema: Fertilizer: physical=float64 semantic=measure | observed='float64'",
+        "schema: Pesticide: physical=float64 semantic=measure | observed='float64'",
+        "schema: Yield: physical=float64 semantic=measure | observed='float64'",
+        "resolved: Year present, physical=int64, semantic=temporal | observed='int64' | expected=<SemanticRole.TEMPORAL: 'temporal'>",
+        "resolved: State present, physical=string, semantic=text | observed='string' | expected=<SemanticRole.TEXT: 'text'>",
+        "resolved: Crop present, physical=string, semantic=text | observed='string' | expected=<SemanticRole.TEXT: 'text'>",
+        "resolved: Season present, physical=string, semantic=text | observed='string' | expected=<SemanticRole.TEXT: 'text'>",
+        "resolved: Area present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: Production present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: Annual_Rainfall present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: Fertilizer present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: Pesticide present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: Yield present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>"
+      ],
+      "expected_value": "10 columns with declared dtypes",
+      "notes": [],
+      "observed_value": "[\"Year\", \"State\", \"Crop\", \"Season\", \"Area\", \"Production\", \"Annual_Rainfall\", \"Fertilizer\", \"Pesticide\", \"Yield\"]",
+      "outcome": "supported",
+      "reason": "all 10 referenced columns present",
+      "referenced_column": "Year; State; Crop; Season; Area; Production; Annual_Rainfall; Fertilizer; Pesticide; Yield",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0053",
+      "claim_type": "class/group balance",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "column: Season: physical=string semantic=text | observed='string'",
+        "observed_distribution: 6 distinct value(s) across 21750 rows | observed=6 | sample=['Kharif=10879', 'Rabi=5258', 'Whole Year=4911', 'Autumn=476', 'Summer=155', 'Winter=71']"
+      ],
+      "expected_value": "6 seasons with stated counts",
+      "notes": [],
+      "observed_value": 6,
+      "outcome": "supported",
+      "reason": "distinct count matches: 6",
+      "referenced_column": "Season",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0054",
+      "claim_type": "value range",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "column: Season: physical=string semantic=text | observed='string'",
+        "observed_values: 6 distinct present value(s) | observed=6 | sample=['Kharif', 'Rabi', 'Whole Year', 'Autumn', 'Summer', 'Winter']"
+      ],
+      "expected_value": "6 values",
+      "notes": [],
+      "observed_value": 6,
+      "outcome": "supported",
+      "reason": "distinct value count matches: 6",
+      "referenced_column": "Season",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0055",
+      "claim_type": "value range",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [
+        "column: State: physical=string semantic=text | observed='string'",
+        "observed_values: 31 distinct present value(s) | observed=31 | sample=['Karnataka', 'Andhra Pradesh', 'West Bengal', 'Chhattisgarh', 'Madhya Pradesh', 'Bihar', 'Tamil Nadu', 'Uttar Pradesh']"
+      ],
+      "expected_value": "31 named values",
+      "notes": [],
+      "observed_value": 31,
+      "outcome": "supported",
+      "reason": "distinct value count matches: 31",
+      "referenced_column": "State",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 21750,
+        "rows_total": 21750
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0056",
+      "claim_type": "provenance or attribution",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "Year >= 2021",
+      "scan_scope": null
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0057",
+      "claim_type": "provenance or attribution",
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "dataset_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "documentation_revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0082",
+      "claim_type": "column presence/types",
+      "dataset": "inGeniia/german-credit-risk_credit-scoring_mlp",
+      "dataset_revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "documentation_revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "evidence": [
+        "schema: Unnamed: 0: physical=int64 semantic=identifier | observed='int64'",
+        "schema: Age: physical=int64 semantic=measure | observed='int64'",
+        "schema: Sex: physical=string semantic=text | observed='string'",
+        "schema: Job: physical=int64 semantic=measure | observed='int64'",
+        "schema: Housing: physical=string semantic=text | observed='string'",
+        "schema: Saving accounts: physical=mixed semantic=text | observed='mixed'",
+        "schema: Checking account: physical=mixed semantic=text | observed='mixed'",
+        "schema: Credit amount: physical=int64 semantic=measure | observed='int64'",
+        "schema: Duration: physical=int64 semantic=measure | observed='int64'",
+        "schema: Purpose: physical=string semantic=text | observed='string'",
+        "schema: Risk: physical=string semantic=text | observed='string'",
+        "missing_column: 10 columns not present in inGeniia/german-credit-risk_credit-scoring_mlp | expected='10 columns'"
+      ],
+      "expected_value": "10 columns",
+      "notes": [],
+      "observed_value": "[\"Unnamed: 0\", \"Age\", \"Sex\", \"Job\", \"Housing\", \"Saving accounts\", \"Checking account\", \"Credit amount\", \"Duration\", \"Purpose\", \"Risk\"]",
+      "outcome": "contradicted",
+      "reason": "referenced columns absent: ['10 columns']",
+      "referenced_column": "10 columns",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 1000,
+        "rows_total": 1000
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0083",
+      "claim_type": "value range",
+      "dataset": "inGeniia/german-credit-risk_credit-scoring_mlp",
+      "dataset_revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "documentation_revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "evidence": [
+        "column: Job: physical=int64 semantic=measure | observed='int64'",
+        "observed_values: 4 distinct present value(s) | observed=4 | sample=['2', '1', '3', '0']",
+        "numeric_summary: 1000 numeric value(s), 0 non-numeric | observed=(0.0, 3.0)"
+      ],
+      "expected_value": "0..3",
+      "notes": [],
+      "observed_value": "[0.0, 3.0]",
+      "outcome": "supported",
+      "reason": "all 1000 numeric value(s) fall inside 0.0..3.0",
+      "referenced_column": "Job",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 1000,
+        "rows_total": 1000
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0084",
+      "claim_type": "class/group balance",
+      "dataset": "inGeniia/german-credit-risk_credit-scoring_mlp",
+      "dataset_revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "documentation_revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "evidence": [
+        "column: Risk: physical=string semantic=text | observed='string'",
+        "observed_distribution: 2 distinct value(s) across 1000 rows | observed=2 | sample=['good=700', 'bad=300']"
+      ],
+      "expected_value": "2 classes",
+      "notes": [],
+      "observed_value": 2,
+      "outcome": "supported",
+      "reason": "distinct count matches: 2",
+      "referenced_column": "Risk",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 1000,
+        "rows_total": 1000
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0085",
+      "claim_type": "column presence/types",
+      "dataset": "inGeniia/german-credit-risk_credit-scoring_mlp",
+      "dataset_revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "documentation_revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "evidence": [
+        "schema: Unnamed: 0: physical=int64 semantic=identifier | observed='int64'",
+        "schema: Age: physical=int64 semantic=measure | observed='int64'",
+        "schema: Sex: physical=string semantic=text | observed='string'",
+        "schema: Job: physical=int64 semantic=measure | observed='int64'",
+        "schema: Housing: physical=string semantic=text | observed='string'",
+        "schema: Saving accounts: physical=mixed semantic=text | observed='mixed'",
+        "schema: Checking account: physical=mixed semantic=text | observed='mixed'",
+        "schema: Credit amount: physical=int64 semantic=measure | observed='int64'",
+        "schema: Duration: physical=int64 semantic=measure | observed='int64'",
+        "schema: Purpose: physical=string semantic=text | observed='string'",
+        "schema: Risk: physical=string semantic=text | observed='string'",
+        "resolved: Age present, physical=int64, semantic=measure | observed='int64' | expected=<SemanticRole.MEASURE: 'measure'>"
+      ],
+      "expected_value": "numeric",
+      "notes": [],
+      "observed_value": "[\"Age\"]",
+      "outcome": "supported",
+      "reason": "all 1 referenced columns present",
+      "referenced_column": "Age",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 1000,
+        "rows_total": 1000
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0086",
+      "claim_type": "provenance or attribution",
+      "dataset": "inGeniia/german-credit-risk_credit-scoring_mlp",
+      "dataset_revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "documentation_revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0122",
+      "claim_type": "row count",
+      "dataset": "khoaguin/pima-indians-diabetes-database",
+      "dataset_revision": "3515e6998654696a82b011e9fd2d58f8cda0cbc3",
+      "documentation_revision": "3515e6998654696a82b011e9fd2d58f8cda0cbc3",
+      "evidence": [
+        "row_count: rows in khoaguin/pima-indians-diabetes-database | observed=768 | expected='10 train + 10 test'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+      ],
+      "expected_value": "10 train + 10 test",
+      "notes": [],
+      "observed_value": 768,
+      "outcome": "contradicted",
+      "reason": "row count differs: stated 10, observed 768",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 768,
+        "rows_total": 768
+      }
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0123",
+      "claim_type": "row count",
+      "dataset": "khoaguin/pima-indians-diabetes-database",
+      "dataset_revision": "3515e6998654696a82b011e9fd2d58f8cda0cbc3",
+      "documentation_revision": "3515e6998654696a82b011e9fd2d58f8cda0cbc3",
+      "evidence": [
+        "row_count: rows in khoaguin/pima-indians-diabetes-database | observed=768 | expected='123-125 train; 32-33 test'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+      ],
+      "expected_value": "123-125 train; 32-33 test",
+      "notes": [
+        "observed 768 against stated 123-125 train; 32-33 test"
+      ],
+      "observed_value": 768,
+      "outcome": "inconclusive",
+      "reason": "claim is approximate (123-125 train; 32-33 test); no tolerance stated, so agreement and disagreement are both unestablished",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 768,
+        "rows_total": 768
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0124",
+      "claim_type": "provenance or attribution",
+      "dataset": "khoaguin/pima-indians-diabetes-database",
+      "dataset_revision": "3515e6998654696a82b011e9fd2d58f8cda0cbc3",
+      "documentation_revision": "3515e6998654696a82b011e9fd2d58f8cda0cbc3",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0013",
+      "claim_type": "column presence/types",
+      "dataset": "moritzrengert1/wildfire_global",
+      "dataset_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "documentation_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "evidence": [],
+      "expected_value": "11 fields",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "11 fields",
+      "scan_scope": null
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0014",
+      "claim_type": "class/group balance",
+      "dataset": "moritzrengert1/wildfire_global",
+      "dataset_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "documentation_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "evidence": [],
+      "expected_value": "6 continents, 5 ecosystems, balanced",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "continent; ecosystem_group",
+      "scan_scope": null
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0015",
+      "claim_type": "value range",
+      "dataset": "moritzrengert1/wildfire_global",
+      "dataset_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "documentation_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "evidence": [],
+      "expected_value": "{burn, neg}",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "kind",
+      "scan_scope": null
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0016",
+      "claim_type": "value range",
+      "dataset": "moritzrengert1/wildfire_global",
+      "dataset_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "documentation_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "evidence": [],
+      "expected_value": "{0,1,2}",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "severity3_label",
+      "scan_scope": null
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0017",
+      "claim_type": "value range",
+      "dataset": "moritzrengert1/wildfire_global",
+      "dataset_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "documentation_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "evidence": [],
+      "expected_value": "5 values",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "ecosystem_group",
+      "scan_scope": null
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0018",
+      "claim_type": "value range",
+      "dataset": "moritzrengert1/wildfire_global",
+      "dataset_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "documentation_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "evidence": [],
+      "expected_value": "4 values",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "latitude_band",
+      "scan_scope": null
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0019",
+      "claim_type": "class/group balance",
+      "dataset": "moritzrengert1/wildfire_global",
+      "dataset_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "documentation_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "evidence": [],
+      "expected_value": "70/15/15",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "split",
+      "scan_scope": null
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0020",
+      "claim_type": "value range",
+      "dataset": "moritzrengert1/wildfire_global",
+      "dataset_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "documentation_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "evidence": [],
+      "expected_value": "dNBR >= 0.15; burn fraction >= 10%",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "dataset_not_downloaded",
+      "reason": "dataset was not downloaded, so it cannot be examined",
+      "referenced_column": "dnbr_mean",
+      "scan_scope": null
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0021",
+      "claim_type": "provenance or attribution",
+      "dataset": "moritzrengert1/wildfire_global",
+      "dataset_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "documentation_revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "evidence": [],
+      "expected_value": "5-25 days",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0104",
+      "claim_type": "row count",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "row_count: rows in nezahatkorkmaz/heart-disease-dataset | observed=303 | expected='~300'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+      ],
+      "expected_value": "~300",
+      "notes": [
+        "observed 303 against stated ~300"
+      ],
+      "observed_value": 303,
+      "outcome": "inconclusive",
+      "reason": "claim is approximate (~300); no tolerance stated, so agreement and disagreement are both unestablished",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0105",
+      "claim_type": "column presence/types",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "schema: age: physical=int64 semantic=measure | observed='int64'",
+        "schema: sex: physical=int64 semantic=measure | observed='int64'",
+        "schema: cp: physical=int64 semantic=measure | observed='int64'",
+        "schema: trestbps: physical=int64 semantic=measure | observed='int64'",
+        "schema: chol: physical=int64 semantic=measure | observed='int64'",
+        "schema: fbs: physical=int64 semantic=measure | observed='int64'",
+        "schema: restecg: physical=int64 semantic=measure | observed='int64'",
+        "schema: thalach: physical=int64 semantic=measure | observed='int64'",
+        "schema: exang: physical=int64 semantic=measure | observed='int64'",
+        "schema: oldpeak: physical=float64 semantic=measure | observed='float64'",
+        "schema: slope: physical=int64 semantic=measure | observed='int64'",
+        "schema: ca: physical=float64 semantic=measure | observed='float64'",
+        "schema: thal: physical=float64 semantic=measure | observed='float64'",
+        "schema: num: physical=int64 semantic=measure | observed='int64'",
+        "schema: age_group: physical=mixed semantic=text | observed='mixed'",
+        "schema: cholesterol_level: physical=mixed semantic=text | observed='mixed'",
+        "schema: bp_level: physical=mixed semantic=text | observed='mixed'",
+        "schema: risk_score: physical=float64 semantic=measure | observed='float64'",
+        "schema: symptom_severity: physical=float64 semantic=measure | observed='float64'",
+        "schema: log_chol: physical=float64 semantic=measure | observed='float64'",
+        "schema: log_trestbps: physical=float64 semantic=measure | observed='float64'",
+        "schema: age_squared: physical=int64 semantic=measure | observed='int64'",
+        "schema: chol_squared: physical=int64 semantic=measure | observed='int64'",
+        "schema: age_thalach_ratio: physical=float64 semantic=measure | observed='float64'",
+        "schema: risk_factor: physical=float64 semantic=measure | observed='float64'",
+        "schema: missing_values: physical=int64 semantic=measure | observed='int64'",
+        "schema: chol_trestbps_ratio: physical=float64 semantic=measure | observed='float64'",
+        "schema: log_thalach_chol: physical=float64 semantic=measure | observed='float64'",
+        "schema: symptom_zscore: physical=float64 semantic=measure | observed='float64'",
+        "schema: avg_chol_by_age_group: physical=float64 semantic=measure | observed='float64'",
+        "schema: thalach_chol_diff: physical=int64 semantic=measure | observed='int64'",
+        "schema: symptom_severity_diff: physical=float64 semantic=measure | observed='float64'",
+        "schema: age_chol_effect: physical=int64 semantic=measure | observed='int64'",
+        "schema: thalach_risk_effect: physical=float64 semantic=measure | observed='float64'",
+        "schema: age_trestbps_effect: physical=int64 semantic=measure | observed='int64'",
+        "schema: chol_risk_ratio: physical=float64 semantic=measure | observed='float64'",
+        "missing_column: 14 columns not present in nezahatkorkmaz/heart-disease-dataset | expected='14 columns'"
+      ],
+      "expected_value": "14 columns",
+      "notes": [],
+      "observed_value": "[\"age\", \"sex\", \"cp\", \"trestbps\", \"chol\", \"fbs\", \"restecg\", \"thalach\", \"exang\", \"oldpeak\", \"slope\", \"ca\", \"thal\", \"num\", \"age_group\", \"cholesterol_level\", \"bp_level\", \"risk_score\", \"symptom_severity\", \"log_chol\", \"log_trestbps\", \"age_squared\", \"chol_squared\", \"age_thalach_ratio\", \"risk_factor\", \"missing_values\", \"chol_trestbps_ratio\", \"log_thalach_chol\", \"symptom_zscore\", \"avg_chol_by_age_group\", \"thalach_chol_diff\", \"symptom_severity_diff\", \"age_chol_effect\", \"thalach_risk_effect\", \"age_trestbps_effect\", \"chol_risk_ratio\"]",
+      "outcome": "contradicted",
+      "reason": "referenced columns absent: ['14 columns']",
+      "referenced_column": "14 columns",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0106",
+      "claim_type": "column presence/types",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "schema: age: physical=int64 semantic=measure | observed='int64'",
+        "schema: sex: physical=int64 semantic=measure | observed='int64'",
+        "schema: cp: physical=int64 semantic=measure | observed='int64'",
+        "schema: trestbps: physical=int64 semantic=measure | observed='int64'",
+        "schema: chol: physical=int64 semantic=measure | observed='int64'",
+        "schema: fbs: physical=int64 semantic=measure | observed='int64'",
+        "schema: restecg: physical=int64 semantic=measure | observed='int64'",
+        "schema: thalach: physical=int64 semantic=measure | observed='int64'",
+        "schema: exang: physical=int64 semantic=measure | observed='int64'",
+        "schema: oldpeak: physical=float64 semantic=measure | observed='float64'",
+        "schema: slope: physical=int64 semantic=measure | observed='int64'",
+        "schema: ca: physical=float64 semantic=measure | observed='float64'",
+        "schema: thal: physical=float64 semantic=measure | observed='float64'",
+        "schema: num: physical=int64 semantic=measure | observed='int64'",
+        "schema: age_group: physical=mixed semantic=text | observed='mixed'",
+        "schema: cholesterol_level: physical=mixed semantic=text | observed='mixed'",
+        "schema: bp_level: physical=mixed semantic=text | observed='mixed'",
+        "schema: risk_score: physical=float64 semantic=measure | observed='float64'",
+        "schema: symptom_severity: physical=float64 semantic=measure | observed='float64'",
+        "schema: log_chol: physical=float64 semantic=measure | observed='float64'",
+        "schema: log_trestbps: physical=float64 semantic=measure | observed='float64'",
+        "schema: age_squared: physical=int64 semantic=measure | observed='int64'",
+        "schema: chol_squared: physical=int64 semantic=measure | observed='int64'",
+        "schema: age_thalach_ratio: physical=float64 semantic=measure | observed='float64'",
+        "schema: risk_factor: physical=float64 semantic=measure | observed='float64'",
+        "schema: missing_values: physical=int64 semantic=measure | observed='int64'",
+        "schema: chol_trestbps_ratio: physical=float64 semantic=measure | observed='float64'",
+        "schema: log_thalach_chol: physical=float64 semantic=measure | observed='float64'",
+        "schema: symptom_zscore: physical=float64 semantic=measure | observed='float64'",
+        "schema: avg_chol_by_age_group: physical=float64 semantic=measure | observed='float64'",
+        "schema: thalach_chol_diff: physical=int64 semantic=measure | observed='int64'",
+        "schema: symptom_severity_diff: physical=float64 semantic=measure | observed='float64'",
+        "schema: age_chol_effect: physical=int64 semantic=measure | observed='int64'",
+        "schema: thalach_risk_effect: physical=float64 semantic=measure | observed='float64'",
+        "schema: age_trestbps_effect: physical=int64 semantic=measure | observed='int64'",
+        "schema: chol_risk_ratio: physical=float64 semantic=measure | observed='float64'",
+        "missing_column: 22 columns not present in nezahatkorkmaz/heart-disease-dataset | expected='22 columns'"
+      ],
+      "expected_value": "22 columns",
+      "notes": [],
+      "observed_value": "[\"age\", \"sex\", \"cp\", \"trestbps\", \"chol\", \"fbs\", \"restecg\", \"thalach\", \"exang\", \"oldpeak\", \"slope\", \"ca\", \"thal\", \"num\", \"age_group\", \"cholesterol_level\", \"bp_level\", \"risk_score\", \"symptom_severity\", \"log_chol\", \"log_trestbps\", \"age_squared\", \"chol_squared\", \"age_thalach_ratio\", \"risk_factor\", \"missing_values\", \"chol_trestbps_ratio\", \"log_thalach_chol\", \"symptom_zscore\", \"avg_chol_by_age_group\", \"thalach_chol_diff\", \"symptom_severity_diff\", \"age_chol_effect\", \"thalach_risk_effect\", \"age_trestbps_effect\", \"chol_risk_ratio\"]",
+      "outcome": "contradicted",
+      "reason": "referenced columns absent: ['22 columns']",
+      "referenced_column": "22 columns",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0107",
+      "claim_type": "value range",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "column: risk_score: physical=float64 semantic=measure | observed='float64'",
+        "observed_values: 298 distinct present value(s) | observed=298 | sample=['12.15', '14.97', '11.552', '8.32', '9.978', '16.129', '20.762', '16.543']"
+      ],
+      "expected_value": "risk_score == age*chol/1000 + trestbps/100",
+      "notes": [],
+      "observed_value": 298,
+      "outcome": "inconclusive",
+      "reason": "expected value is a bare number with no operator, set, or interval",
+      "referenced_column": "risk_score",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0108",
+      "claim_type": "value range",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "column: symptom_severity: physical=float64 semantic=measure | observed='float64'",
+        "observed_values: 69 distinct present value(s) | observed=69 | sample=['0.0', '4.8', '4.0', '0.8', '0.4', '4.800000000000001', '6.0', '1.6']"
+      ],
+      "expected_value": "symptom_severity == cp*oldpeak",
+      "notes": [],
+      "observed_value": 69,
+      "outcome": "inconclusive",
+      "reason": "expected value is not a set, interval, bound, or cardinality",
+      "referenced_column": "symptom_severity",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0109",
+      "claim_type": "value range",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "column: risk_factor: physical=float64 semantic=measure | observed='float64'",
+        "observed_values: 96 distinct present value(s) | observed=96 | sample=['0.0', '33.6', '14.4', '10.8', '5.4', '28.0', '1.2000000000000002', '72.8']",
+        "excluded_missing: 2 missing value(s) excluded from the comparison | observed=2"
+      ],
+      "expected_value": "risk_factor == cp*oldpeak*thal",
+      "notes": [],
+      "observed_value": 96,
+      "outcome": "inconclusive",
+      "reason": "expected value is not a set, interval, bound, or cardinality",
+      "referenced_column": "risk_factor",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "missing_values_check",
+      "claim_id": "CLM-0110",
+      "claim_type": "missing values",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "missing: missing_values: null=0 nan=0 empty_string=0 | observed=0",
+        "total: total missing across 1 column(s) | observed=0"
+      ],
+      "expected_value": "count of null ca/thal",
+      "notes": [],
+      "observed_value": 0,
+      "outcome": "inconclusive",
+      "reason": "expected value is not a parseable count of missing values",
+      "referenced_column": "missing_values",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0111",
+      "claim_type": "value range",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "column: ca: physical=float64 semantic=measure | observed='float64'",
+        "observed_values: 4 distinct present value(s) | observed=4 | sample=['0.0', '1.0', '2.0', '3.0']",
+        "excluded_missing: 4 missing value(s) excluded from the comparison | observed=4",
+        "numeric_summary: 299 numeric value(s), 4 non-numeric | observed=(0.0, 3.0)",
+        "skipped: 4 value(s) were not numeric and were not compared | observed=4"
+      ],
+      "expected_value": "0..3",
+      "notes": [],
+      "observed_value": "[0.0, 3.0]",
+      "outcome": "supported",
+      "reason": "all 299 numeric value(s) fall inside 0.0..3.0",
+      "referenced_column": "ca",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0112",
+      "claim_type": "class/group balance",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "column: num: physical=int64 semantic=measure | observed='int64'",
+        "observed_distribution: 5 distinct value(s) across 303 rows | observed=5 | sample=['0=164', '1=55', '2=36', '3=35', '4=13']"
+      ],
+      "expected_value": "5 classes {0,1,2,3,4}",
+      "notes": [],
+      "observed_value": "[\"0\", \"1\", \"2\", \"3\", \"4\"]",
+      "outcome": "supported",
+      "reason": "every observed value is within the stated set",
+      "referenced_column": "num",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0113",
+      "claim_type": "value range",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "column: cholesterol_level: physical=mixed semantic=text | observed='mixed'",
+        "observed_values: 3 distinct present value(s) | observed=3 | sample=['high', 'normal', 'low']",
+        "excluded_missing: 1 missing value(s) excluded from the comparison | observed=1"
+      ],
+      "expected_value": "3 values",
+      "notes": [],
+      "observed_value": 3,
+      "outcome": "supported",
+      "reason": "distinct value count matches: 3",
+      "referenced_column": "cholesterol_level",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0114",
+      "claim_type": "value range",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [
+        "column: age_group: physical=mixed semantic=text | observed='mixed'",
+        "observed_values: 5 distinct present value(s) | observed=5 | sample=['50s', '60s', '40s', '30s', '70s']",
+        "excluded_missing: 1 missing value(s) excluded from the comparison | observed=1"
+      ],
+      "expected_value": "4 values",
+      "notes": [
+        "o",
+        "b",
+        "s",
+        "e",
+        "r",
+        "v",
+        "e",
+        "d",
+        " ",
+        "v",
+        "a",
+        "l",
+        "u",
+        "e",
+        "s",
+        ":",
+        " ",
+        "[",
+        "'",
+        "3",
+        "0",
+        "s",
+        "'",
+        ",",
+        " ",
+        "'",
+        "4",
+        "0",
+        "s",
+        "'",
+        ",",
+        " ",
+        "'",
+        "5",
+        "0",
+        "s",
+        "'",
+        ",",
+        " ",
+        "'",
+        "6",
+        "0",
+        "s",
+        "'",
+        ",",
+        " ",
+        "'",
+        "7",
+        "0",
+        "s",
+        "'",
+        "]",
+        ";",
+        " ",
+        "m",
+        "i",
+        "s",
+        "s",
+        "i",
+        "n",
+        "g",
+        " ",
+        "v",
+        "a",
+        "l",
+        "u",
+        "e",
+        "s",
+        " ",
+        "w",
+        "e",
+        "r",
+        "e",
+        " ",
+        "e",
+        "x",
+        "c",
+        "l",
+        "u",
+        "d",
+        "e",
+        "d",
+        " ",
+        "f",
+        "r",
+        "o",
+        "m",
+        " ",
+        "t",
+        "h",
+        "i",
+        "s",
+        " ",
+        "c",
+        "o",
+        "u",
+        "n",
+        "t"
+      ],
+      "observed_value": "[\"30s\", \"40s\", \"50s\", \"60s\", \"70s\"]",
+      "outcome": "contradicted",
+      "reason": "distinct value count differs: stated 4, observed 5",
+      "referenced_column": "age_group",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0115",
+      "claim_type": "provenance or attribution",
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "dataset_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "documentation_revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0033",
+      "claim_type": "provenance or attribution",
+      "dataset": "sanjaycusat/telco-customer-churn3",
+      "dataset_revision": "bb7eaae85c2701bc230ddc9d796f73ca5c8545a7",
+      "documentation_revision": "bb7eaae85c2701bc230ddc9d796f73ca5c8545a7",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0001",
+      "claim_type": "value range",
+      "dataset": "scikit-learn/adult-census-income",
+      "dataset_revision": "fbeef6ec0e6fd88a5028b94683144000a6b380d5",
+      "documentation_revision": "fbeef6ec0e6fd88a5028b94683144000a6b380d5",
+      "evidence": [
+        "column: age: physical=int64 semantic=measure | observed='int64'",
+        "observed_values: 73 distinct present value(s) | observed=73 | sample=['36', '31', '34', '23', '35', '33', '28', '30']"
+      ],
+      "expected_value": "age>16 and fnlwgt>1",
+      "notes": [],
+      "observed_value": 73,
+      "outcome": "inconclusive",
+      "reason": "expected value is a bare number with no operator, set, or interval",
+      "referenced_column": "age; fnlwgt",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 32561,
+        "rows_total": 32561
+      }
+    },
+    {
+      "checker": "date_range_check",
+      "claim_id": "CLM-0002",
+      "claim_type": "date range",
+      "dataset": "scikit-learn/adult-census-income",
+      "dataset_revision": "fbeef6ec0e6fd88a5028b94683144000a6b380d5",
+      "documentation_revision": "fbeef6ec0e6fd88a5028b94683144000a6b380d5",
+      "evidence": [
+        "available_columns: age, workclass, fnlwgt, education, education.num, marital.status, occupation, relationship, race, sex, capital.gain, capital.loss, hours.per.week, native.country, income"
+      ],
+      "expected_value": "1994",
+      "notes": [
+        "refusing to substitute another column as a proxy"
+      ],
+      "observed_value": null,
+      "outcome": "inconclusive",
+      "reason": "no per-row date column identified. Phase 1 recorded claims that describe a collection window rather than a value in a record; a collection period must not be checked against min/max of an unrelated column",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 32561,
+        "rows_total": 32561
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0003",
+      "claim_type": "class/group balance",
+      "dataset": "scikit-learn/adult-census-income",
+      "dataset_revision": "fbeef6ec0e6fd88a5028b94683144000a6b380d5",
+      "documentation_revision": "fbeef6ec0e6fd88a5028b94683144000a6b380d5",
+      "evidence": [
+        "columns: age, workclass, fnlwgt, education, education.num, marital.status, occupation, relationship, race, sex, capital.gain, capital.loss, hours.per.week, native.country, income"
+      ],
+      "expected_value": ">50000 USD",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "no category column identified for a balance claim",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 32561,
+        "rows_total": 32561
+      }
+    },
+    {
+      "checker": "row_count_check",
+      "claim_id": "CLM-0004",
+      "claim_type": "row count",
+      "dataset": "scikit-learn/iris",
+      "dataset_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "documentation_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "evidence": [
+        "row_count: rows in scikit-learn/iris | observed=150 | expected='150'",
+        "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+      ],
+      "expected_value": "150",
+      "notes": [],
+      "observed_value": 150,
+      "outcome": "supported",
+      "reason": "row count matches: 150",
+      "referenced_column": "",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 150,
+        "rows_total": 150
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0005",
+      "claim_type": "class/group balance",
+      "dataset": "scikit-learn/iris",
+      "dataset_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "documentation_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "evidence": [
+        "columns: Id, SepalLengthCm, SepalWidthCm, PetalLengthCm, PetalWidthCm, Species"
+      ],
+      "expected_value": "3 classes x 50 rows",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "no category column identified for a balance claim",
+      "referenced_column": "class",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 150,
+        "rows_total": 150
+      }
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0006",
+      "claim_type": "column presence/types",
+      "dataset": "scikit-learn/iris",
+      "dataset_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "documentation_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "evidence": [
+        "schema: Id: physical=int64 semantic=identifier | observed='int64'",
+        "schema: SepalLengthCm: physical=float64 semantic=measure | observed='float64'",
+        "schema: SepalWidthCm: physical=float64 semantic=measure | observed='float64'",
+        "schema: PetalLengthCm: physical=float64 semantic=measure | observed='float64'",
+        "schema: PetalWidthCm: physical=float64 semantic=measure | observed='float64'",
+        "schema: Species: physical=string semantic=text | observed='string'",
+        "resolved: SepalLengthCm present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: SepalWidthCm present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: PetalLengthCm present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: PetalWidthCm present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>",
+        "resolved: Species present, physical=string, semantic=text | observed='string' | expected=<SemanticRole.TEXT: 'text'>"
+      ],
+      "expected_value": "5 features",
+      "notes": [],
+      "observed_value": "[\"SepalLengthCm\", \"SepalWidthCm\", \"PetalLengthCm\", \"PetalWidthCm\", \"Species\"]",
+      "outcome": "supported",
+      "reason": "all 5 referenced columns present",
+      "referenced_column": "SepalLengthCm; SepalWidthCm; PetalLengthCm; PetalWidthCm; Species",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 150,
+        "rows_total": 150
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0007",
+      "claim_type": "value range",
+      "dataset": "scikit-learn/iris",
+      "dataset_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "documentation_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "evidence": [
+        "columns: Id, SepalLengthCm, SepalWidthCm, PetalLengthCm, PetalWidthCm, Species"
+      ],
+      "expected_value": "4.9,3.1,1.5,0.2,Iris-setosa",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "no column identified for a value range claim",
+      "referenced_column": "row 35 (all features)",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 150,
+        "rows_total": 150
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0008",
+      "claim_type": "value range",
+      "dataset": "scikit-learn/iris",
+      "dataset_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "documentation_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "evidence": [
+        "columns: Id, SepalLengthCm, SepalWidthCm, PetalLengthCm, PetalWidthCm, Species"
+      ],
+      "expected_value": "4.9,3.6,1.4,0.1,Iris-setosa",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "not-applicable",
+      "reason": "no column identified for a value range claim",
+      "referenced_column": "row 38 (all features)",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 150,
+        "rows_total": 150
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0009",
+      "claim_type": "provenance or attribution",
+      "dataset": "scikit-learn/iris",
+      "dataset_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "documentation_revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "column_schema_check",
+      "claim_id": "CLM-0035",
+      "claim_type": "column presence/types",
+      "dataset": "skrishna/heart_disease_uci",
+      "dataset_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "documentation_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "evidence": [
+        "schema: age: physical=float64 semantic=measure | observed='float64'",
+        "schema: sex: physical=float64 semantic=measure | observed='float64'",
+        "schema: cp: physical=float64 semantic=measure | observed='float64'",
+        "schema: trestbps: physical=float64 semantic=measure | observed='float64'",
+        "schema: chol: physical=float64 semantic=measure | observed='float64'",
+        "schema: fbs: physical=float64 semantic=measure | observed='float64'",
+        "schema: restecg: physical=float64 semantic=measure | observed='float64'",
+        "schema: thalach: physical=float64 semantic=measure | observed='float64'",
+        "schema: exang: physical=float64 semantic=measure | observed='float64'",
+        "schema: oldpeak: physical=float64 semantic=measure | observed='float64'",
+        "schema: slope: physical=float64 semantic=measure | observed='float64'",
+        "schema: ca: physical=string semantic=text | observed='string'",
+        "schema: thal: physical=string semantic=text | observed='string'",
+        "schema: target: physical=int64 semantic=measure | observed='int64'",
+        "resolved: age present, physical=float64, semantic=measure | observed='float64' | expected=<SemanticRole.MEASURE: 'measure'>"
+      ],
+      "expected_value": "numeric years",
+      "notes": [],
+      "observed_value": "[\"age\"]",
+      "outcome": "supported",
+      "reason": "all 1 referenced columns present",
+      "referenced_column": "age",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0036",
+      "claim_type": "value range",
+      "dataset": "skrishna/heart_disease_uci",
+      "dataset_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "documentation_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "evidence": [
+        "column: sex: physical=float64 semantic=measure | observed='float64'",
+        "observed_values: 2 distinct present value(s) | observed=2 | sample=['1.0', '0.0']"
+      ],
+      "expected_value": "{0,1}",
+      "notes": [],
+      "observed_value": "[\"0.0\", \"1.0\"]",
+      "outcome": "supported",
+      "reason": "every observed value is within the stated set",
+      "referenced_column": "sex",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0037",
+      "claim_type": "value range",
+      "dataset": "skrishna/heart_disease_uci",
+      "dataset_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "documentation_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "evidence": [
+        "column: cp: physical=float64 semantic=measure | observed='float64'",
+        "observed_values: 4 distinct present value(s) | observed=4 | sample=['4.0', '3.0', '2.0', '1.0']"
+      ],
+      "expected_value": "{1,2,3,4}",
+      "notes": [],
+      "observed_value": "[\"1.0\", \"2.0\", \"3.0\", \"4.0\"]",
+      "outcome": "supported",
+      "reason": "every observed value is within the stated set",
+      "referenced_column": "cp",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0038",
+      "claim_type": "value range",
+      "dataset": "skrishna/heart_disease_uci",
+      "dataset_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "documentation_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "evidence": [
+        "column: fbs: physical=float64 semantic=measure | observed='float64'",
+        "observed_values: 2 distinct present value(s) | observed=2 | sample=['0.0', '1.0']"
+      ],
+      "expected_value": "{0,1}",
+      "notes": [],
+      "observed_value": "[\"0.0\", \"1.0\"]",
+      "outcome": "supported",
+      "reason": "every observed value is within the stated set",
+      "referenced_column": "fbs",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0039",
+      "claim_type": "value range",
+      "dataset": "skrishna/heart_disease_uci",
+      "dataset_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "documentation_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "evidence": [
+        "column: restecg: physical=float64 semantic=measure | observed='float64'",
+        "observed_values: 3 distinct present value(s) | observed=3 | sample=['0.0', '2.0', '1.0']"
+      ],
+      "expected_value": "{0,1,2}",
+      "notes": [],
+      "observed_value": "[\"0.0\", \"1.0\", \"2.0\"]",
+      "outcome": "supported",
+      "reason": "every observed value is within the stated set",
+      "referenced_column": "restecg",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0040",
+      "claim_type": "value range",
+      "dataset": "skrishna/heart_disease_uci",
+      "dataset_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "documentation_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "evidence": [
+        "column: slope: physical=float64 semantic=measure | observed='float64'",
+        "observed_values: 3 distinct present value(s) | observed=3 | sample=['1.0', '2.0', '3.0']"
+      ],
+      "expected_value": "{1,2,3}",
+      "notes": [],
+      "observed_value": "[\"1.0\", \"2.0\", \"3.0\"]",
+      "outcome": "supported",
+      "reason": "every observed value is within the stated set",
+      "referenced_column": "slope",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0041",
+      "claim_type": "value range",
+      "dataset": "skrishna/heart_disease_uci",
+      "dataset_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "documentation_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "evidence": [
+        "column: ca: physical=string semantic=text | observed='string'",
+        "observed_values: 5 distinct present value(s) | observed=5 | sample=['0.0', '1.0', '2.0', '3.0', '?']"
+      ],
+      "expected_value": "0..3",
+      "notes": [
+        "physical dtype and semantic role disagree with the expectation"
+      ],
+      "observed_value": "string",
+      "outcome": "inconclusive",
+      "reason": "ca holds no numeric values; an interval cannot apply",
+      "referenced_column": "ca",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "value_range_check",
+      "claim_id": "CLM-0042",
+      "claim_type": "value range",
+      "dataset": "skrishna/heart_disease_uci",
+      "dataset_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "documentation_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "evidence": [
+        "column: thal: physical=string semantic=text | observed='string'",
+        "observed_values: 4 distinct present value(s) | observed=4 | sample=['3.0', '7.0', '6.0', '?']"
+      ],
+      "expected_value": "{3,6,7}",
+      "notes": [
+        "physical dtype string, inferred role text; the claim may describe a different encoding"
+      ],
+      "observed_value": "string",
+      "outcome": "inconclusive",
+      "reason": "expectation is numeric but thal holds non-numeric values",
+      "referenced_column": "thal",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "class_balance_check",
+      "claim_id": "CLM-0043",
+      "claim_type": "class/group balance",
+      "dataset": "skrishna/heart_disease_uci",
+      "dataset_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "documentation_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "evidence": [
+        "column: target: physical=int64 semantic=measure | observed='int64'",
+        "observed_distribution: 2 distinct value(s) across 303 rows | observed=2 | sample=['0=164', '1=139']"
+      ],
+      "expected_value": "2 classes",
+      "notes": [],
+      "observed_value": 2,
+      "outcome": "supported",
+      "reason": "distinct count matches: 2",
+      "referenced_column": "target",
+      "scan_scope": {
+        "complete": true,
+        "mode": "full",
+        "rows_scanned": 303,
+        "rows_total": 303
+      }
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0044",
+      "claim_type": "provenance or attribution",
+      "dataset": "skrishna/heart_disease_uci",
+      "dataset_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "documentation_revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    },
+    {
+      "checker": "",
+      "claim_id": "CLM-0022",
+      "claim_type": "provenance or attribution",
+      "dataset": "supersam7/bike_sharing",
+      "dataset_revision": "20979349d5ca16c8124c34308394ff21f0f12909",
+      "documentation_revision": "20979349d5ca16c8124c34308394ff21f0f12909",
+      "evidence": [],
+      "expected_value": "n/a",
+      "notes": [],
+      "observed_value": null,
+      "outcome": "no_checker",
+      "reason": "claim type provenance or attribution has no deterministic checker in this phase",
+      "referenced_column": "",
+      "scan_scope": null
+    }
+  ],
+  "run": {
+    "claims_examined": 125,
+    "claims_modified": false,
+    "creates_findings": false,
+    "invocation": "python -m datacard_auditor.checkers.<module> is not a CLI; this run is driven by iterating load_claims() over registry.csv and calling datacard_auditor.checkers.run(claim, table, ScanPolicy())",
+    "produces_verdicts": false,
+    "purpose": "integration/validation run of deterministic checkers",
+    "registry_modified": false,
+    "run_at": "2026-10-06T15:47:49+00:00",
+    "scan_policy": "full"
+  }
+}
