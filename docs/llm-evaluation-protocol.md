@@ -3,9 +3,10 @@
 Version **1.0**. This document defines how LLM claim extraction is measured against the
 Phase 1 gold annotations, so that a reported figure can be reproduced or challenged.
 
-It defines *what is measured and how*. **It contains no results.** No live evaluation has been
-run: no provider credential is configured in this repository's development environment, and
-this protocol forbids reporting a number that was not produced by a real model call.
+It defines *what is measured and how*. **This protocol contains no evaluation results.** Live
+evaluations may be conducted using this protocol; their results are recorded separately in
+evaluation artifacts and the evaluation status documentation. This protocol forbids reporting a
+number that was not produced by a real model call.
 
 ## Contents
 
