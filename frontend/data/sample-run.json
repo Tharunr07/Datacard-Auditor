@@ -1,0 +1,24 @@
+{
+  "_comment": "MOCK DATA ONLY. A synthetic sample run so the results/claims/reports UI is exercisable without a backend. Every screen that consumes this file must display the Mock-data badge. Never presented as a real audit.",
+  "mock": true,
+  "summary": {
+    "dataset": "sample/tabular-demo",
+    "status": "completed",
+    "total": 10,
+    "by_verdict": {"CONFIRMED": 5, "CONTRADICTED": 2, "AMBIGUOUS": 2, "CANNOT_VERIFY": 1},
+    "created_at": "2026-10-09T00:00:00Z",
+    "finished_at": "2026-10-09T00:01:30Z"
+  },
+  "claims": [
+    {"claim_id": "MOCK-0001", "dataset": "sample/tabular-demo", "claim_type": "row count", "quote": "The dataset contains 1,000 rows.", "expected_value": "1000 rows", "observed_value": "1000 rows", "verdict": "CONFIRMED", "checker": "row_count_check", "testability": "testable", "referenced_column": "", "evidence": "row_count: rows in sample/tabular-demo | observed=1000 | expected='1000 rows'", "notes": ""},
+    {"claim_id": "MOCK-0002", "dataset": "sample/tabular-demo", "claim_type": "column presence/types", "quote": "Columns: age, income, city.", "expected_value": "3 columns", "observed_value": "3 columns: age, income, city", "verdict": "CONFIRMED", "checker": "column_schema_check", "testability": "testable", "referenced_column": "age; income; city", "evidence": "schema: age: physical=int64 | observed='int64'", "notes": ""},
+    {"claim_id": "MOCK-0003", "dataset": "sample/tabular-demo", "claim_type": "missing values", "quote": "There are no missing values.", "expected_value": "0 missing", "observed_value": "14 missing in income", "verdict": "CONTRADICTED", "checker": "missing_values_check", "testability": "testable", "referenced_column": "income", "evidence": "missing: income: null=0 nan=14 | observed=14", "notes": ""},
+    {"claim_id": "MOCK-0004", "dataset": "sample/tabular-demo", "claim_type": "date range", "quote": "Records cover 2019 to 2021.", "expected_value": "2019-01-01..2021-12-31", "observed_value": "2019-03-04..2021-11-28", "verdict": "CONFIRMED", "checker": "date_range_check", "testability": "testable", "referenced_column": "date", "evidence": "observed_range sits inside the stated interval", "notes": ""},
+    {"claim_id": "MOCK-0005", "dataset": "sample/tabular-demo", "claim_type": "class/group balance", "quote": "The sample is balanced across three regions.", "expected_value": "3 groups", "observed_value": "{north=341, south=330, west=329}", "verdict": "CONFIRMED", "checker": "class_balance_check", "testability": "testable", "referenced_column": "region", "evidence": "observed_distribution: 3 distinct value(s)", "notes": ""},
+    {"claim_id": "MOCK-0006", "dataset": "sample/tabular-demo", "claim_type": "duplicates", "quote": "There are no duplicate records.", "expected_value": "0 duplicate rows", "observed_value": "3 duplicate rows", "verdict": "CONTRADICTED", "checker": "duplicates_check", "testability": "testable", "referenced_column": "", "evidence": "duplicate_rows: observed=3", "notes": ""},
+    {"claim_id": "MOCK-0007", "dataset": "sample/tabular-demo", "claim_type": "value range", "quote": "Ages fall between 0 and 120.", "expected_value": "0 <= age <= 120", "observed_value": "min=4 max=97", "verdict": "CONFIRMED", "checker": "value_range_check", "testability": "testable", "referenced_column": "age", "evidence": "observed_values within stated bounds", "notes": ""},
+    {"claim_id": "MOCK-0008", "dataset": "sample/tabular-demo", "claim_type": "value range", "quote": "About half the customers churned (~50%).", "expected_value": "~50%", "observed_value": "48.2%", "verdict": "AMBIGUOUS", "checker": "value_range_check", "testability": "ambiguous", "referenced_column": "churned", "evidence": "approximate expectation; no tolerance stated", "notes": "Hedge makes agreement and disagreement both unestablished."},
+    {"claim_id": "MOCK-0009", "dataset": "sample/tabular-demo", "claim_type": "value range", "quote": "Income is reported in thousands (~$50k typical).", "expected_value": "~50", "observed_value": "median=52.1", "verdict": "AMBIGUOUS", "checker": "value_range_check", "testability": "ambiguous", "referenced_column": "income", "evidence": "approximate expectation; no tolerance stated", "notes": ""},
+    {"claim_id": "MOCK-0010", "dataset": "sample/tabular-demo", "claim_type": "missing values", "quote": "The data was validated by the publisher.", "expected_value": "validated", "observed_value": "", "verdict": "CANNOT_VERIFY", "checker": "none", "testability": "cannot-verify", "referenced_column": "", "evidence": "no measurable target in the data", "notes": "Provenance-style assertion; nothing to check it against."}
+  ]
+}

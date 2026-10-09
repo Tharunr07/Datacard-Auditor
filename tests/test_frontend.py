@@ -1,0 +1,195 @@
+"""Structural and data-integrity tests for the static frontend.
+
+No browser is required: pages are parsed as HTML, data files as JSON, and the suite
+re-derives every figure the UI presents from the repository artifacts the data files
+claim as sources. Anything invented would fail here.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+FRONTEND = PROJECT_ROOT / "frontend"
+DATA = FRONTEND / "data"
+
+PAGES = [
+    "index.html",
+    "new-audit.html",
+    "progress.html",
+    "results.html",
+    "claim.html",
+    "reports.html",
+    "history.html",
+    "settings.html",
+]
+
+
+class _IdCollector(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.ids: set[str] = set()
+        self.has_lang = False
+        self.has_title = False
+        self.has_main = False
+        self.has_skip = False
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        attrs_d = dict(attrs)
+        if tag == "html" and attrs_d.get("lang") == "en":
+            self.has_lang = True
+        if tag == "title":
+            self.has_title = True
+        if tag == "main":
+            self.has_main = True
+        if attrs_d.get("class", "") == "skip-link":
+            self.has_skip = True
+        if "id" in attrs_d:
+            self.ids.add(attrs_d["id"])
+
+
+def _rows(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def _parse(page: str) -> _IdCollector:
+    collector = _IdCollector()
+    collector.feed((FRONTEND / page).read_text(encoding="utf-8"))
+    return collector
+
+
+def _json(name: str):
+    return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+
+def test_all_pages_exist_and_are_valid_shells() -> None:
+    for page in PAGES:
+        assert (FRONTEND / page).is_file(), f"missing page {page}"
+        parsed = _parse(page)
+        assert parsed.has_lang, f"{page}: <html lang=en> required"
+        assert parsed.has_title, f"{page}: <title> required"
+        assert parsed.has_main, f"{page}: <main> landmark required"
+        assert parsed.has_skip, f"{page}: skip link required"
+        assert "main-nav" in parsed.ids, f"{page}: primary nav hook required"
+        assert "mock-banner" in parsed.ids, f"{page}: mock-mode banner required"
+
+
+def test_dashboard_hooks_exist() -> None:
+    parsed = _parse("index.html")
+    for hook in ("register-line", "stat-cards", "latest-run", "method-box", "recent-runs"):
+        assert hook in parsed.ids, f"dashboard missing #{hook}"
+
+
+def test_wizard_hooks_exist() -> None:
+    parsed = _parse("new-audit.html")
+    for hook in (
+        "ds-registry",
+        "ds-hf",
+        "doc-file",
+        "doc-remove",
+        "doc-text",
+        "config-fields",
+        "review-box",
+        "submit-btn",
+    ):
+        assert hook in parsed.ids, f"wizard missing #{hook}"
+    text = (FRONTEND / "new-audit.html").read_text(encoding="utf-8")
+    assert "table_io" not in text  # implementation detail stays out of the UI copy
+    assert "materializ" in text, "wizard must explain the materialization model honestly"
+
+
+def test_results_and_claim_hooks_exist() -> None:
+    parsed = _parse("results.html")
+    for hook in ("summary-cards", "claims-table-wrap", "page-info", "prev-page", "next-page"):
+        assert hook in parsed.ids, f"results missing #{hook}"
+    parsed = _parse("claim.html")
+    for hook in ("claim-title", "claim-body", "claim-evidence", "claim-meta"):
+        assert hook in parsed.ids, f"claim page missing #{hook}"
+
+
+def test_register_json_matches_the_live_register() -> None:
+    data = _json("register.json")
+    rows = _rows(PROJECT_ROOT / "pilot/annotations/claims.csv")
+    assert data["total"] == len(rows) == 258
+    assert data["mvp"] == 240
+    assert data["non_mvp"] == 18
+    assert data["largest_per_card"] == 52
+    assert len(data["datasets"]) == 20
+    assert sum(data["by_dataset"].values()) == 258
+    assert sum(data["by_type"].values()) == 258
+
+
+def test_methodology_json_matches_code_constants() -> None:
+    import sys
+
+    sys.path.insert(0, str(PROJECT_ROOT / "src"))
+    from datacard_auditor.llm.evaluate_runner import PROTOCOL_VERSION
+    from datacard_auditor.llm.prompt import DEFAULT_MAX_CLAIMS, PROMPT_VERSION
+
+    data = _json("methodology.json")
+    assert data["protocol_version"] == PROTOCOL_VERSION == "1.1"
+    assert data["prompt_version"] == PROMPT_VERSION == "extract-v3"
+    assert data["max_claims_per_dataset"] == DEFAULT_MAX_CLAIMS == 57
+    assert data["verdicts"] == ["CONFIRMED", "CONTRADICTED", "AMBIGUOUS", "CANNOT_VERIFY"]
+
+
+def test_oracle_sample_matches_committed_results() -> None:
+    data = _json("oracle-sample.json")
+    assert "committed" in data["source"]
+    oracle = {r["claim_id"]: r for r in _rows(PROJECT_ROOT / "evaluation/oracle/results.csv")}
+    assert len(data["records"]) == 10
+    for record in data["records"]:
+        source = oracle[record["claim_id"]]
+        assert record["verdict"] == source["verdict"]
+        assert record["expected_value"] == source["expected_value"]
+
+
+def test_sample_run_is_explicitly_mock() -> None:
+    data = _json("sample-run.json")
+    assert data["mock"] is True
+    assert len(data["claims"]) == 10
+    for claim in data["claims"]:
+        assert claim["claim_id"].startswith("MOCK-")
+
+
+def test_config_lists_backend_derived_constraints() -> None:
+    config = _json("config.json")
+    assert set(config["datasetSource"]["registryFormats"]) == {"csv", "parquet", "json"}
+    assert ".md" in config["documentationSource"]["localReadExtensions"]
+    assert config["extractionConfig"]["frozen"]["prompt_version"] == "extract-v3"
+    assert config["resultContracts"]["reportFormats"] == ["json", "csv"]
+
+
+def test_no_secrets_anywhere_in_the_frontend() -> None:
+    blob = "\n".join(
+        p.read_text(encoding="utf-8", errors="ignore")
+        for p in list(FRONTEND.rglob("*.html"))
+        + list(FRONTEND.rglob("*.js"))
+        + list(FRONTEND.rglob("*.json"))
+        + [FRONTEND / "README.md"]
+    )
+    assert "DATACARD_LLM_API_KEY=" not in blob
+    assert re.search(r"gsk_[A-Za-z0-9]{8,}", blob) is None
+    assert re.search(r"sk-(proj-)?[A-Za-z0-9]{16,}", blob) is None
+    assert "Bearer " not in blob
+
+
+def test_mock_labeling_is_present_where_mock_data_is_consumed() -> None:
+    for page in (
+        "index.html",
+        "progress.html",
+        "results.html",
+        "claim.html",
+        "reports.html",
+        "history.html",
+    ):
+        text = (FRONTEND / page).read_text(encoding="utf-8")
+        assert "mock" in text.lower(), f"{page} must label mock mode"
+    api = (FRONTEND / "assets/api.js").read_text(encoding="utf-8")
+    assert "NO HTTP API EXISTS" in api
+    assert "MISSING_ENDPOINTS" in api

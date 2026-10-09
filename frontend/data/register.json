@@ -1,0 +1,203 @@
+{
+  "generated_from": "pilot/annotations/claims.csv + pilot/datasets/registry.csv",
+  "total": 258,
+  "mvp": 240,
+  "non_mvp": 18,
+  "children": 146,
+  "by_type": {
+    "column presence/types": 147,
+    "value range": 34,
+    "class/group balance": 23,
+    "row count": 16,
+    "non-mvp (outside MVP taxonomy)": 13,
+    "date range": 9,
+    "missing values": 9,
+    "documentation presence": 5,
+    "duplicates": 2
+  },
+  "by_dataset": {
+    "AkshayKarthick/india-weather-air-quality": 52,
+    "nezahatkorkmaz/heart-disease-dataset": 46,
+    "dhyann2815/india-crop-yield-prediction": 27,
+    "SAMPOQ/supply-chain-10k": 20,
+    "moritzrengert1/wildfire_global": 19,
+    "ddzyx/european-football-matches-top5": 15,
+    "codesignal/wine-quality": 14,
+    "inGeniia/german-credit-risk_credit-scoring_mlp": 14,
+    "avihayamor/US_flight-delay-2024": 10,
+    "skrishna/heart_disease_uci": 10,
+    "AYUSHKHAIRE/indian-stocks-comprehensive-fundamentals-dataset": 8,
+    "scikit-learn/iris": 6,
+    "affnanation/medical-insurance-charges-dataset": 6,
+    "scikit-learn/adult-census-income": 3,
+    "khoaguin/pima-indians-diabetes-database": 3,
+    "supersam7/bike_sharing": 1,
+    "sanjaycusat/telco-customer-churn3": 1,
+    "d0r1h/customer_churn": 1,
+    "clement520/LoanDefault-zh": 1,
+    "DElmazi/Student_Performance": 1
+  },
+  "largest_per_card": 52,
+  "datasets": [
+    {
+      "id": "scikit-learn/adult-census-income",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "cc0-1.0",
+      "revision": "fbeef6ec0e6fd88a5028b94683144000a6b380d5",
+      "claims": 3
+    },
+    {
+      "id": "scikit-learn/iris",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "cc0-1.0",
+      "revision": "0bda0ce801be0fa2f464ff845a9d5ceae99aad7d",
+      "claims": 6
+    },
+    {
+      "id": "codesignal/wine-quality",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "cc-by-4.0",
+      "revision": "a90690dd91e947252ac664b495fb043ca545da23",
+      "claims": 14
+    },
+    {
+      "id": "moritzrengert1/wildfire_global",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "cc-by-4.0",
+      "revision": "39f331e50458fba3669837d69fc2fdddbb1d1d69",
+      "claims": 19
+    },
+    {
+      "id": "supersam7/bike_sharing",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "mit",
+      "revision": "20979349d5ca16c8124c34308394ff21f0f12909",
+      "claims": 1
+    },
+    {
+      "id": "avihayamor/US_flight-delay-2024",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "mit",
+      "revision": "12f59eedda47052143417d72a04c142b9805e4f1",
+      "claims": 10
+    },
+    {
+      "id": "sanjaycusat/telco-customer-churn3",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "apache-2.0",
+      "revision": "bb7eaae85c2701bc230ddc9d796f73ca5c8545a7",
+      "claims": 1
+    },
+    {
+      "id": "d0r1h/customer_churn",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "apache-2.0",
+      "revision": "7dad1ae753d14498544c4dc1e48e41e7bd633d56",
+      "claims": 1
+    },
+    {
+      "id": "skrishna/heart_disease_uci",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "cc-by-4.0",
+      "revision": "64423cc00bddd6c7d9a98ab3589d4ea10223e4bd",
+      "claims": 10
+    },
+    {
+      "id": "dhyann2815/india-crop-yield-prediction",
+      "platform": "huggingface",
+      "format": "parquet",
+      "license": "apache-2.0",
+      "revision": "799b01051f2e54c6ae747161be1a3e68a820f758",
+      "claims": 27
+    },
+    {
+      "id": "AkshayKarthick/india-weather-air-quality",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "cc-by-4.0",
+      "revision": "4ae144aee3fef6c2d4d5a932cd049de140a3c3af",
+      "claims": 52
+    },
+    {
+      "id": "AYUSHKHAIRE/indian-stocks-comprehensive-fundamentals-dataset",
+      "platform": "huggingface",
+      "format": "json",
+      "license": "cc0-1.0",
+      "revision": "68c73e1239af3f96cfee6bd487e828bd7514535a",
+      "claims": 8
+    },
+    {
+      "id": "inGeniia/german-credit-risk_credit-scoring_mlp",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "cc-by-4.0",
+      "revision": "b92e8837dc468a7bbb0e9172ea5e098217ff14ee",
+      "claims": 14
+    },
+    {
+      "id": "clement520/LoanDefault-zh",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "apache-2.0",
+      "revision": "1bb35f2c8ceebc3007a63274dea7dfc222feaab5",
+      "claims": 1
+    },
+    {
+      "id": "SAMPOQ/supply-chain-10k",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "cc-by-4.0",
+      "revision": "3a57d9f072c88fefb1761d7c694e79a77dabf76d",
+      "claims": 20
+    },
+    {
+      "id": "ddzyx/european-football-matches-top5",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "cc-by-4.0",
+      "revision": "cf73f78d246b1e3f2b79674e9e2f90618db05897",
+      "claims": 15
+    },
+    {
+      "id": "nezahatkorkmaz/heart-disease-dataset",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "mit",
+      "revision": "d36f5537c920dcf39e37eee5a99dcd5d80b35c5b",
+      "claims": 46
+    },
+    {
+      "id": "affnanation/medical-insurance-charges-dataset",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "mit",
+      "revision": "4e6882ba6fbd09dd816eac76fa4ca560b760c093",
+      "claims": 6
+    },
+    {
+      "id": "khoaguin/pima-indians-diabetes-database",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "apache-2.0",
+      "revision": "3515e6998654696a82b011e9fd2d58f8cda0cbc3",
+      "claims": 3
+    },
+    {
+      "id": "DElmazi/Student_Performance",
+      "platform": "huggingface",
+      "format": "csv",
+      "license": "cc-by-4.0",
+      "revision": "85a4fba73197d748e4cfd445a5e9c2ed35ca4a21",
+      "claims": 1
+    }
+  ]
+}

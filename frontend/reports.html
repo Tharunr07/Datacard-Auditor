@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports — DataCard Auditor</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — downloads below are generated from sample data in your browser. <a href="settings.html">How this works</a></div>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="index.html">DataCard <span>Auditor</span></a>
+<nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
+</div></header>
+<main id="main">
+<div class="page-head"><div><h1>Reports</h1><p>Only the backend's formats — JSON and CSV (<code>extraction-results.json/.csv</code>) — are offered. Generation happens locally from the selected mock run.</p></div></div>
+<div id="report-error"></div>
+<section class="card" aria-labelledby="gen-h">
+<h2 id="gen-h">Generate a report</h2>
+<label class="field" for="run-select">Mock run</label>
+<select id="run-select"></select>
+<label class="field" for="fmt-select">Format</label>
+<select id="fmt-select"><option value="json">JSON — extraction-results.json</option><option value="csv">CSV — extraction-results.csv</option></select>
+<div class="toolbar">
+<button class="btn" type="button" id="gen-btn">Generate &amp; download</button>
+<span class="hint" id="gen-status" role="status" aria-live="polite"></span>
+</div>
+</section>
+<section class="card" style="margin-top:1rem" aria-labelledby="avail-h">
+<h2 id="avail-h">Available reports</h2><div id="report-list"><p>Loading…</p></div>
+</section>
+</main>
+<footer class="page-foot">Mock mode — generated files are sample data, confirmed only after the download starts.</footer>
+<script src="assets/app.js"></script>
+<script src="assets/api.js"></script>
+<script>
+(function () {
+  "use strict";
+  function toCsv(run) {
+    var head = ["claim_id", "dataset", "claim_type", "verdict", "expected_value", "observed_value", "evidence"];
+    function cell(v) {
+      v = String(v == null ? "" : v);
+      return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+    var lines = [head.join(",")];
+    run.claims.forEach(function (c) {
+      lines.push(head.map(function (k) { return cell(c[k]); }).join(","));
+    });
+    return lines.join("\n") + "\n";
+  }
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  DCA_API.current().listRuns().then(function (runs) {
+    var sel = document.getElementById("run-select");
+    var completed = runs.filter(function (r) { return r.status === "completed"; });
+    if (!completed.length) {
+      document.getElementById("report-list").innerHTML =
+        '<div class="empty-state"><p>No completed mock runs yet — reports need one.</p><p><a class="btn" href="new-audit.html">Start an audit</a></p></div>';
+      sel.innerHTML = "";
+    } else {
+      sel.innerHTML = completed.map(function (r) {
+        return '<option value="' + DCA.esc(r.id) + '">' + DCA.esc(r.dataset) + " — " + DCA.esc(r.id) + "</option>";
+      }).join("");
+      document.getElementById("report-list").innerHTML = "<ul>" + completed.map(function (r) {
+        return "<li>" + DCA.esc(r.dataset) + " " + DCA.runStatusBadge(r.status) + " " + DCA.mockBadge() +
+          " <span class='hint'>" + DCA.esc(DCA.fmtDate(r.finished_at || r.created_at)) + "</span></li>";
+      }).join("") + "</ul>";
+    }
+    document.getElementById("gen-btn").addEventListener("click", function () {
+      var status = document.getElementById("gen-status");
+      var id = sel.value, fmt = document.getElementById("fmt-select").value;
+      if (!id) {
+        document.getElementById("report-error").innerHTML =
+          '<div class="notice bad" role="alert"><strong>Nothing to generate.</strong> Complete a mock run first.</div>';
+        return;
+      }
+      status.textContent = "Generating…";
+      DCA_API.current().buildReport(id, fmt).then(function (rep) {
+        var name = fmt === "json" ? "extraction-results.json" : "extraction-results.csv";
+        download(name, fmt === "json" ? JSON.stringify(rep.run, null, 2) : toCsv(rep.run),
+          fmt === "json" ? "application/json" : "text/csv");
+        status.textContent = "Download started: " + name + " (mock sample data).";
+      }).catch(function (err) {
+        status.textContent = "";
+        document.getElementById("report-error").innerHTML =
+          '<div class="notice bad" role="alert"><strong>Report failed.</strong> ' + DCA.esc(err.message) + "</div>";
+      });
+    });
+  }).catch(function (err) {
+    document.getElementById("report-error").innerHTML =
+      '<div class="notice bad" role="alert"><strong>Could not list runs.</strong> ' + DCA.esc(err.message) + "</div>";
+  });
+})();
+</script>
+</body>
+</html>

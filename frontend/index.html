@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — DataCard Auditor</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — no backend is connected. Figures below come from repository records and clearly labeled sample data, not a live audit. <a href="settings.html">How this works</a></div>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="index.html">DataCard <span>Auditor</span></a>
+<nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
+</div></header>
+<main id="main">
+<div class="page-head">
+<div><h1>Dashboard</h1><p id="register-line">Loading register figures…</p></div>
+<div><a class="btn" href="new-audit.html">New Audit</a></div>
+</div>
+
+<section aria-label="Register overview"><div class="grid cards-4" id="stat-cards"></div></section>
+
+<div class="grid cards-2" style="margin-top:1rem">
+<section class="card" aria-labelledby="latest-h"><h2 id="latest-h">Latest audit status</h2><div id="latest-run"><p>Loading…</p></div></section>
+<section class="card" aria-labelledby="method-h"><h2 id="method-h">Methodology at a glance</h2><div id="method-box"><p>Loading…</p></div></section>
+</div>
+
+<section class="card" style="margin-top:1rem" aria-labelledby="onboard-h">
+<h2 id="onboard-h">First time here?</h2>
+<ol>
+<li><strong>Pick a dataset</strong> from the pilot register, or name a Hugging Face dataset id — the backend loads data from pinned local materializations, not from uploaded files.</li>
+<li><strong>Provide its documentation text</strong> (paste it, or let the browser read a local <code>.md</code>/<code>.txt</code> file). Text never leaves your machine in mock mode.</li>
+<li><strong>Review findings</strong> claim by claim, with the exact quoted evidence for each.</li>
+</ol>
+<p class="hint">Mock mode is on: runs below are simulated so the workflow is exercisable. Real runs need a configured model and credentials on the server — never in the browser.</p>
+</section>
+
+<section class="card" style="margin-top:1rem" aria-labelledby="hist-h">
+<h2 id="hist-h">Recent activity</h2><div id="recent-runs"><p>Loading…</p></div>
+<p><a href="history.html">Full audit history</a></p>
+</section>
+</main>
+<footer class="page-foot">DataCard Auditor · Protocol 1.1 · Mock mode — sample figures are labeled and never presented as measurements.</footer>
+<script src="assets/app.js"></script>
+<script src="assets/api.js"></script>
+<script>
+(function () {
+  "use strict";
+  function loadJson(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status + " for " + url);
+      return r.json();
+    });
+  }
+  function showError(box, err) {
+    box.innerHTML = '<div class="notice bad" role="alert"><strong>Could not load data.</strong> ' +
+      DCA.esc(err.message) + "</div>";
+  }
+  Promise.all([loadJson("data/register.json"), loadJson("data/methodology.json")]).then(function (pair) {
+    var reg = pair[0], m = pair[1];
+    document.getElementById("register-line").textContent =
+      "Canonical register: " + reg.total + " claims (" + reg.mvp + " MVP) · " +
+      "Protocol " + m.protocol_version + " · Prompt " + m.prompt_version;
+    var cards = [
+      ["Total audits (mock runs)", null, "mock-runs"],
+      ["Claims in register", String(reg.total), null],
+      ["MVP claims", String(reg.mvp), null],
+      ["Datasets covered", String(reg.datasets.length), null]
+    ];
+    document.getElementById("stat-cards").innerHTML = cards.map(function (c) {
+      return '<div class="card"><p class="stat-label">' + DCA.esc(c[0]) + "</p>" +
+        '<p class="stat" id="stat-' + c[2] + '">' + (c[1] === null ? "…" : DCA.esc(c[1])) + "</p></div>";
+    }).join("");
+    document.getElementById("method-box").innerHTML =
+      '<dl class="kv"><dt>Protocol</dt><dd>' + DCA.esc(m.protocol_version) + '</dd>' +
+      '<dt>Prompt</dt><dd>' + DCA.esc(m.prompt_version) + " (advisory cap " +
+      DCA.esc(String(m.max_claims_per_dataset)) + ")</dd>" +
+      '<dt>Generation / transport</dt><dd>' + DCA.esc(m.generation_config_version) + " / " +
+      DCA.esc(m.transport_config_version) + "</dd>" +
+      '<dt>Matching</dt><dd>exact quote match, multiset (no fuzzy matching)</dd></dl>';
+    return DCA_API.current().listRuns();
+  }).then(function (runs) {
+    document.getElementById("stat-mock-runs").textContent = String(runs.length);
+    var latest = document.getElementById("latest-run");
+    var recent = document.getElementById("recent-runs");
+    if (!runs.length) {
+      latest.innerHTML = '<div class="empty-state"><p>No audits yet.</p><p><a class="btn" href="new-audit.html">Start your first audit</a></p></div>';
+      recent.innerHTML = '<div class="empty-state"><p>No recent activity.</p></div>';
+      return;
+    }
+    var r = runs[0];
+    latest.innerHTML = "<p><strong>" + DCA.esc(r.dataset) + "</strong> " +
+      DCA.runStatusBadge(r.status) + " " + DCA.mockBadge() + "</p>" +
+      "<p class='hint'>" + DCA.esc(r.id) + " · started " + DCA.esc(DCA.fmtDate(r.created_at)) + "</p>" +
+      '<p><a class="btn secondary" href="results.html?run=' + encodeURIComponent(r.id) + '">Open results</a></p>';
+    recent.innerHTML = "<ul>" + runs.slice(0, 5).map(function (x) {
+      return "<li><a href='results.html?run=" + encodeURIComponent(x.id) + "'>" +
+        DCA.esc(x.dataset) + "</a> — " + DCA.runStatusBadge(x.status) + " " + DCA.mockBadge() +
+        " <span class='hint'>" + DCA.esc(DCA.fmtDate(x.created_at)) + "</span></li>";
+    }).join("") + "</ul>";
+  }).catch(function (err) {
+    showError(document.getElementById("stat-cards"), err);
+  });
+})();
+</script>
+</body>
+</html>

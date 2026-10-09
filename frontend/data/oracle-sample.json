@@ -1,0 +1,115 @@
+{
+  "source": "evaluation/oracle/results.csv (committed deterministic run)",
+  "records": [
+    {
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "claim_id": "CLM-0058",
+      "claim_type": "row count",
+      "expected_value": "123450",
+      "checker": "row_count_check",
+      "checker_outcome": "supported",
+      "verdict": "CONFIRMED",
+      "observed_value": "123450",
+      "evidence": "row_count: rows in AkshayKarthick/india-weather-air-quality | observed=123450 | expected='123450' || unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+    },
+    {
+      "dataset": "AkshayKarthick/india-weather-air-quality",
+      "claim_id": "CLM-0061",
+      "claim_type": "class/group balance",
+      "expected_value": "50 distinct cities",
+      "checker": "class_balance_check",
+      "checker_outcome": "supported",
+      "verdict": "CONFIRMED",
+      "observed_value": "50",
+      "evidence": "column: city: physical=string semantic=text | observed='string' || observed_distribution: 50 distinct value(s) across 123450 rows | observed=50 | sample=['Agartala=2469', 'Agra=2469', 'Ahmedabad=2469', 'Amritsar=2469', 'Bengaluru=2469', 'Bhopal=2469', 'Bhubaneswar=2469', 'Chandigarh=2469']"
+    },
+    {
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "claim_id": "CLM-0092",
+      "claim_type": "value range",
+      "expected_value": "10 chars, zero-padded",
+      "checker": "value_range_check",
+      "checker_outcome": "inconclusive",
+      "verdict": "AMBIGUOUS",
+      "observed_value": "2832",
+      "evidence": "column: source_cik: physical=string semantic=text | observed='string' || observed_values: 2832 distinct present value(s) | observed=2832 | sample=['0001782430', '0000046129', '0001300514', '0000063754', '0001132105', '0001514991', '0000038725', '0001308547']"
+    },
+    {
+      "dataset": "SAMPOQ/supply-chain-10k",
+      "claim_id": "CLM-0093",
+      "claim_type": "value range",
+      "expected_value": "{customer, supplier}",
+      "checker": "value_range_check",
+      "checker_outcome": "supported",
+      "verdict": "CONFIRMED",
+      "observed_value": "['customer', 'supplier']",
+      "evidence": "column: relation_type: physical=string semantic=text | observed='string' || observed_values: 2 distinct present value(s) | observed=2 | sample=['customer', 'supplier']"
+    },
+    {
+      "dataset": "affnanation/medical-insurance-charges-dataset",
+      "claim_id": "CLM-0118",
+      "claim_type": "value range",
+      "expected_value": "{yes, no}",
+      "checker": "value_range_check",
+      "checker_outcome": "supported",
+      "verdict": "CONFIRMED",
+      "observed_value": "['no', 'yes']",
+      "evidence": "column: smoker: physical=string semantic=text | observed='string' || observed_values: 2 distinct present value(s) | observed=2 | sample=['no', 'yes']"
+    },
+    {
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "claim_id": "CLM-0025",
+      "claim_type": "missing values",
+      "expected_value": "0 missing",
+      "checker": "missing_values_check",
+      "checker_outcome": "contradicted",
+      "verdict": "CONTRADICTED",
+      "observed_value": "164",
+      "evidence": "missing: arr_delay: null=0 nan=164 empty_string=0 | observed=164 || total: total missing across 1 column(s) | observed=164"
+    },
+    {
+      "dataset": "avihayamor/US_flight-delay-2024",
+      "claim_id": "CLM-0027",
+      "claim_type": "value range",
+      "expected_value": "-100 <= arr_delay <= 300",
+      "checker": "value_range_check",
+      "checker_outcome": "inconclusive",
+      "verdict": "AMBIGUOUS",
+      "observed_value": "333",
+      "evidence": "column: arr_delay: physical=float64 semantic=measure | observed='float64' || observed_values: 333 distinct present value(s) | observed=333 | sample=['-10.0', '-15.0', '-13.0', '-9.0', '-8.0', '-11.0', '-14.0', '-7.0'] || excluded_missing: 164 missing value(s) excluded from the comparison | observed=164"
+    },
+    {
+      "dataset": "dhyann2815/india-crop-yield-prediction",
+      "claim_id": "CLM-0049",
+      "claim_type": "class/group balance",
+      "expected_value": "31 distinct",
+      "checker": "class_balance_check",
+      "checker_outcome": "supported",
+      "verdict": "CONFIRMED",
+      "observed_value": "31",
+      "evidence": "column: State: physical=string semantic=text | observed='string' || observed_distribution: 31 distinct value(s) across 21750 rows | observed=31 | sample=['Karnataka=1200', 'Andhra Pradesh=1106', 'West Bengal=1096', 'Chhattisgarh=1078', 'Madhya Pradesh=1020', 'Bihar=1004', 'Tamil Nadu=924', 'Uttar Pradesh=913']"
+    },
+    {
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "claim_id": "CLM-0104",
+      "claim_type": "row count",
+      "expected_value": "~300",
+      "checker": "row_count_check",
+      "checker_outcome": "inconclusive",
+      "verdict": "AMBIGUOUS",
+      "observed_value": "303",
+      "evidence": "row_count: rows in nezahatkorkmaz/heart-disease-dataset | observed=303 | expected='~300' || unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+    },
+    {
+      "dataset": "nezahatkorkmaz/heart-disease-dataset",
+      "claim_id": "CLM-0112",
+      "claim_type": "class/group balance",
+      "expected_value": "5 classes {0,1,2,3,4}",
+      "checker": "class_balance_check",
+      "checker_outcome": "supported",
+      "verdict": "CONFIRMED",
+      "observed_value": "['0', '1', '2', '3', '4']",
+      "evidence": "column: num: physical=int64 semantic=measure | observed='int64' || observed_distribution: 5 distinct value(s) across 303 rows | observed=5 | sample=['0=164', '1=55', '2=36', '3=35', '4=13']"
+    }
+  ]
+}
