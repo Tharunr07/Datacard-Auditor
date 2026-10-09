@@ -27,18 +27,18 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 
 | Claim type | Count |
 |---|---|
-| non-mvp (outside MVP taxonomy) | 1 |
+| documentation presence | 1 |
 
 Testability: **0 testable**, **0 ambiguous**, **1 cannot-verify**.
 Non-MVP (outside the 7 MVP claim types): **1**.
 
 ## Claims
 
-### CLM-0087 — non-mvp (outside MVP taxonomy)
+### CLM-0087 — documentation presence
 
 #### Claim
 
-> (no prose documentation; card body is empty apart from the license)
+> license: apache-2.0
 
 #### Where it appears
 

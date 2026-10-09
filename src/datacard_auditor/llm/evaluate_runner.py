@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .errors import EvaluationArtifactExistsError
 from .evaluation import _f1, evaluate, load_gold
 from .pipeline import ClaimExtractor, ExtractionResult, FailureKind, RunStatus
 from .prompt import DEFAULT_MAX_CLAIMS, PROMPT_VERSION
@@ -32,17 +33,49 @@ from .providers import (
 )
 from .types import Documentation
 
-PROTOCOL_VERSION = "1.0"
+PROTOCOL_VERSION = "1.1"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 CARDS = PROJECT_ROOT / "pilot" / "cards"
 GOLD_CSV = PROJECT_ROOT / "pilot" / "annotations" / "claims.csv"
+
+# Where evaluation results are written unless the operator names a directory.
+DEFAULT_RUN_BASE = PROJECT_ROOT / "evaluation" / "llm"
+
+# Timestamp format for per-run directories.
+#
+# No colon: `HH:MM:SS` is illegal in a Windows filename, and this repository is developed on
+# Windows. Seconds of resolution, because two runs inside the same minute must still land in
+# distinct directories rather than collide on one.
+RUN_DIR_TIMESTAMP_FORMAT = "%Y-%m-%dT%H%M%SZ"
+
+# Result filenames, in one place because the overwrite guard and the writer must agree on what
+# "already written" means.
+RESULTS_JSON_NAME = "extraction-results.json"
+RESULTS_CSV_NAME = "extraction-results.csv"
 
 _FENCE = "```markdown"
 _DATASET_LINE = re.compile(r"^\| Dataset \| `([^`]+)` \|", re.M)
 _REVISION_LINE = re.compile(r"^\| Dataset revision \| `([^`]+)` \|", re.M)
 _DOCREV_LINE = re.compile(r"^\| Documentation revision \| `([^`]+)` \|", re.M)
 _URL_LINE = re.compile(r"^\| Documentation URL \| (\S+) \|", re.M)
+
+
+def default_run_dir(base: Path = DEFAULT_RUN_BASE, *, now: datetime | None = None) -> Path:
+    """Return a fresh, timestamped output directory for one run.
+
+    Every run gets its own directory so a later run cannot overwrite an earlier run's raw
+    evidence. The directories are gitignored, so nothing in version control could restore a
+    result that was replaced in place; preserving each run is the only guarantee that a reported
+    figure stays auditable.
+
+    Args:
+        base: Parent directory under which the timestamped directory is created.
+        now: Clock override for tests. Injected rather than read from the module so uniqueness
+            is verifiable without waiting for the clock to advance.
+    """
+    moment = datetime.now(UTC) if now is None else now
+    return base / moment.strftime(RUN_DIR_TIMESTAMP_FORMAT)
 
 
 class CardError(ValueError):
@@ -286,6 +319,10 @@ def run_evaluation(
         generation_config=generation_config,
         transport_config=transport_config,
         gold_total=len(gold),
+        # True for any non-dry run, and safe to assert rather than inspect: reaching this point on
+        # the live path means build_client() succeeded, which it cannot do without a non-empty
+        # credential. Only the fact is recorded; the value is never read, stored, or written.
+        credential_present=not dry_run,
     )
 
     extracted = []
@@ -358,7 +395,21 @@ class _DryRunClient:
 
 
 def write_report(report: ExtractionReport, out_dir: Path) -> tuple[Path, Path]:
-    """Write the result files, including the protocol metadata needed to reproduce them."""
+    """Write the result files, including the protocol metadata needed to reproduce them.
+
+    Raises:
+        EvaluationArtifactExistsError: if a result file is already present in ``out_dir``. An
+            earlier run's raw evidence is not replaced, so a figure stays auditable against the
+            artifact that produced it.
+    """
+    # Checked before the directory is created, so a refused write leaves nothing behind.
+    existing = out_dir / RESULTS_JSON_NAME
+    if existing.exists():
+        raise EvaluationArtifactExistsError(
+            f"{existing} already exists; refusing to overwrite it. Evaluation output is the only "
+            "surviving record of a run and is not covered by version control. Write this run to a "
+            "different directory, for example one produced by default_run_dir()."
+        )
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {
         "protocol": {
@@ -417,12 +468,12 @@ def write_report(report: ExtractionReport, out_dir: Path) -> tuple[Path, Path]:
         "false_negative": report.false_negative,
         "records": report.records,
     }
-    json_path = out_dir / "extraction-results.json"
+    json_path = out_dir / RESULTS_JSON_NAME
     json_path.write_text(
         json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8"
     )
 
-    csv_path = out_dir / "extraction-results.csv"
+    csv_path = out_dir / RESULTS_CSV_NAME
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(
             handle,
@@ -443,4 +494,15 @@ def write_report(report: ExtractionReport, out_dir: Path) -> tuple[Path, Path]:
     return json_path, csv_path
 
 
-__all__ = ["CardError", "ExtractionReport", "read_documentation", "run_evaluation", "write_report"]
+__all__ = [
+    "DEFAULT_RUN_BASE",
+    "RESULTS_CSV_NAME",
+    "RESULTS_JSON_NAME",
+    "RUN_DIR_TIMESTAMP_FORMAT",
+    "CardError",
+    "ExtractionReport",
+    "default_run_dir",
+    "read_documentation",
+    "run_evaluation",
+    "write_report",
+]

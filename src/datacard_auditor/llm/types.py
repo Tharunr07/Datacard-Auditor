@@ -63,10 +63,20 @@ class LlmMessage:
 
 @dataclass(frozen=True)
 class ExtractionRequest:
-    """What the model is shown. Documentation only, by construction."""
+    """What the model is shown. Documentation only, by construction.
+
+    This dataclass is **not** used by the extraction path: ``ClaimExtractor.extract()`` builds its
+    messages directly from ``build_system_prompt()`` and ``build_user_prompt()``. It is retained
+    as the declared shape of a request.
+
+    Its ``max_claims`` field has been removed. It carried a second literal claim cap, nothing ever
+    constructed or read it, and with ``DEFAULT_MAX_CLAIMS`` at 52 a stale ``25`` here would
+    contradict the approved value in a second place. There is now exactly one source of truth for
+    the advisory cap: ``datacard_auditor.llm.prompt.DEFAULT_MAX_CLAIMS``, pinned by
+    ``tests/test_llm_extraction.py``.
+    """
 
     documentation: Documentation
-    max_claims: int = 25
 
 
 @runtime_checkable

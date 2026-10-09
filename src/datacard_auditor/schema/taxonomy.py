@@ -133,10 +133,20 @@ LEGACY_TYPE_MAP: dict[str, ClaimType] = {
 def migrate_legacy_type(legacy: str) -> ClaimType:
     """Map a Phase 1 ``claim_type`` string to its v1 type.
 
+    Migration is idempotent. Once Protocol 1.1 reannotation wrote v1 taxonomy strings
+    directly into the register, a row may already carry one, so a string that is itself a v1
+    type resolves to itself. A Phase 1 legacy label still maps through ``LEGACY_TYPE_MAP``,
+    so no historical row changes meaning.
+
     Raises:
-        ValueError: if the legacy value is not recognised, so a typo cannot silently pass.
+        ValueError: if the value is neither a legacy label nor a v1 type, so a typo cannot
+            silently pass.
     """
     try:
         return LEGACY_TYPE_MAP[legacy]
     except KeyError:
+        pass
+    try:
+        return ClaimType(legacy)
+    except ValueError:
         raise ValueError(f"unmapped legacy claim type: {legacy!r}") from None

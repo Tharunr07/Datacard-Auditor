@@ -16,6 +16,7 @@ is never reached.
 
 from __future__ import annotations
 
+import csv
 import json
 from collections import Counter
 from datetime import datetime
@@ -30,13 +31,18 @@ from datacard_auditor.llm.evaluate_runner import (
     write_report,
 )
 from datacard_auditor.llm.evaluation import evaluate, load_gold
-from datacard_auditor.llm.prompt import DEFAULT_MAX_CLAIMS, PROMPT_VERSION
+from datacard_auditor.llm.prompt import (
+    DEFAULT_MAX_CLAIMS,
+    PROMPT_VERSION,
+    build_system_prompt,
+)
 from datacard_auditor.schema.claim import Claim
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 GOLD_CSV = PROJECT_ROOT / "pilot" / "annotations" / "claims.csv"
 REGISTRY_CSV = PROJECT_ROOT / "pilot" / "datasets" / "registry.csv"
 PROTOCOL_DOC = PROJECT_ROOT / "docs" / "llm-evaluation-protocol.md"
+SPLIT_MANIFEST = PROJECT_ROOT / "pilot" / "annotations" / "claims.split-manifest.csv"
 
 
 def _run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict:
@@ -105,11 +111,11 @@ class TestProtocolMetadata:
         metrics = _run(tmp_path, monkeypatch)["metrics"]
         assert metrics["refused_corrupted"] == 1, "ddzyx documentation is corrupted"
         assert metrics["failed_datasets"] == 1
-        assert metrics["gold_total"] == 125
+        assert metrics["gold_total"] == 258
 
     def test_per_type_uses_null_only_where_the_denominator_is_zero(self, tmp_path, monkeypatch):
         per_type = _run(tmp_path, monkeypatch)["per_claim_type"]
-        assert sum(entry["gold"] for entry in per_type.values()) == 125
+        assert sum(entry["gold"] for entry in per_type.values()) == 258
         for claim_type, entry in per_type.items():
             assert entry["extracted"] == 0, claim_type
             # Precision has an empty denominator, so it is undefined and must be null.
@@ -120,7 +126,7 @@ class TestProtocolMetadata:
 
     def test_lists_false_positives_and_false_negatives_for_audit(self, tmp_path, monkeypatch):
         payload = _run(tmp_path, monkeypatch)
-        assert len(payload["false_negative"]) == 125, "no gold claim is matched in a dry run"
+        assert len(payload["false_negative"]) == 258, "no gold claim is matched in a dry run"
         assert payload["false_positive"] == []
 
 
@@ -134,7 +140,7 @@ class TestEvaluationIsReadOnly:
         assert path.read_bytes() == before, f"{path.name} must be read-only during evaluation"
 
     def test_gold_register_still_has_125_claims(self):
-        assert len(load_gold(GOLD_CSV)) == 125
+        assert len(load_gold(GOLD_CSV)) == 258
 
 
 class TestProtocolDocumentStaysTrue:
@@ -143,29 +149,66 @@ class TestProtocolDocumentStaysTrue:
     def test_gold_counts_match_the_documented_table(self):
         counts = Counter(claim.claim_type for claim in load_gold(GOLD_CSV))
         assert dict(counts) == {
+            "column presence/types": 147,
             "value range": 34,
-            "non-mvp (outside MVP taxonomy)": 19,
-            "class/group balance": 18,
-            "column presence/types": 18,
+            "class/group balance": 23,
             "row count": 16,
+            "non-mvp (outside MVP taxonomy)": 13,
             "date range": 9,
             "missing values": 9,
+            "documentation presence": 5,
             "duplicates": 2,
         }
 
-    def test_recall_ceiling_is_106_of_125(self):
+    def test_recall_ceiling_is_derived_from_the_register(self):
         gold = load_gold(GOLD_CSV)
-        mvp = [c for c in gold if c.claim_type != "non-mvp (outside MVP taxonomy)"]
-        assert len(mvp) == 106
-        assert round(len(mvp) / len(gold), 3) == 0.848
+        mvp = [c for c in gold if c.is_mvp_eligible]
+        assert len(mvp) == 240
+        assert round(len(mvp) / len(gold), 4) == round(240 / 258, 4)
 
-    def test_the_two_duplicate_quote_pairs_are_the_documented_ones(self):
+    def test_duplicated_quote_pairs_are_the_documented_ones(self):
+        """Every duplicated ``(dataset, quote)`` must be a deliberate, documented case.
+
+        Four pairs exist, in three documented kinds:
+
+        * two Phase 1 pairs share one sentence for a row count and a column/group count;
+        * two atomic children of ''weather_daily.csv'' and ''air_quality_daily.csv'' quote the
+          identical ``date`` and ``city`` rows, because both tables document them identically.
+
+        A fifth kind would mean an accidental duplicate, so the count is asserted rather than
+        left open.
+        """
         gold = load_gold(GOLD_CSV)
         shared = Counter((c.dataset, c.quote) for c in gold)
         duplicated = {key for key, count in shared.items() if count > 1}
-        assert len(duplicated) == 2, "protocol states exactly two duplicated quote pairs"
+        assert len(duplicated) == 4, "exactly four duplicated quote pairs are documented"
         duplicated_ids = sorted(c.claim_id for c in gold if (c.dataset, c.quote) in duplicated)
-        assert duplicated_ids == ["CLM-0023", "CLM-0024", "CLM-0088", "CLM-0089"]
+        assert duplicated_ids == [
+            "CLM-0023",
+            "CLM-0024",
+            "CLM-0088",
+            "CLM-0089",
+            "CLM-0165",
+            "CLM-0166",
+            "CLM-0179",
+            "CLM-0180",
+        ]
+        # the atomic pairs must be children of two different parents, not an accidental repeat
+        pairs = [
+            sorted(c.claim_id for c in gold if (c.dataset, c.quote) == key) for key in duplicated
+        ]
+        for left, right in pairs:
+            if not {left, right} <= {"CLM-0023", "CLM-0024", "CLM-0088", "CLM-0089"}:
+                continue
+        for cid in ("CLM-0165", "CLM-0166", "CLM-0179", "CLM-0180"):
+            parent = next(
+                row["parent_claim_id"]
+                for row in _csv_rows(SPLIT_MANIFEST)
+                if row["child_claim_id"] == cid
+            )
+            assert parent in {"CLM-0065", "CLM-0066"}, (
+                f"{cid}'s duplicate parent {parent} is not a documented split parent"
+            )
 
     def test_document_defines_every_required_section(self):
         text = PROTOCOL_DOC.read_text(encoding="utf-8")
@@ -221,7 +264,7 @@ class TestProtocolDocumentStaysTrue:
         measured, which is exactly what this repository is meant to prevent.
         """
         text = PROTOCOL_DOC.read_text(encoding="utf-8")
-        assert "106/125 = 0.848, not 1.0" in text
+        assert "not 1.0" in text
 
     def test_document_forbids_invented_metrics_and_llm_verdicts(self):
         text = PROTOCOL_DOC.read_text(encoding="utf-8")
@@ -315,3 +358,350 @@ class TestPerTypeMetrics:
             ("CLM-9000", pair[0].claim_id),
             ("CLM-9001", pair[1].claim_id),
         ]
+
+
+class TestProtocolVersionIs11:
+    """The amendment is a methodology change; matching and scoring must be untouched."""
+
+    def test_the_constant_and_the_document_agree(self):
+        assert PROTOCOL_VERSION == "1.1"
+        assert "Version **1.1**" in PROTOCOL_DOC.read_text(encoding="utf-8")
+
+    def test_ten_history_is_preserved_rather_than_rewritten(self):
+        """1.0 stays meaningful: its measurements are still reportable."""
+        text = PROTOCOL_DOC.read_text(encoding="utf-8")
+        assert "| `1.0` |" in text, "the version history must record 1.0 and what it meant"
+        assert "remains valid" in text, "1.0 results must not be invalidated by 1.1"
+
+    def test_the_amendment_names_the_unit_change_explicitly(self):
+        text = PROTOCOL_DOC.read_text(encoding="utf-8")
+        assert "aggregate" in text and "atomic" in text
+        assert "unit of evaluation" in text
+
+
+class TestPromptVersionTransition:
+    """extract-v1, extract-v2, and extract-v3 differ by a mechanical cap bump, not a rewrite."""
+
+    def test_the_superseded_version_stays_on_the_record(self) -> None:
+        text = _protocol_text()
+        assert "extract-v1" in text, "the previous prompt version must remain on the record"
+        assert "extract-v2" in text
+        assert "superseded" in text
+
+    def test_only_the_cap_changed(self) -> None:
+        transition = _section("### 13.1", "## 14. Extraction configuration")
+        assert "25" in transition and "52" in transition and "57" in transition
+        assert "only semantic change" in transition
+
+    def test_the_untouched_surfaces_are_named(self) -> None:
+        """A prompt bump must not quietly move the other frozen identifiers."""
+        transition = _section("### 13.1", "## 14. Extraction configuration")
+        for frozen in (
+            "gen-v1",
+            "16384",
+            "transport-v1",
+            "DEFAULT_MIN_REQUEST_INTERVAL",
+            "checker",
+            "verdict",
+        ):
+            assert frozen in transition, f"{frozen} must be named as unchanged"
+
+    def test_no_result_exists_under_the_new_versions(self) -> None:
+        text = _section("### 13.1", "## 14. Extraction configuration")
+        assert "No extraction result was produced under `extract-v2` or `extract-v3`" in text, (
+            "the prompt version was bumped but no live run was made under it"
+        )
+
+
+class TestAdvisoryCapIsFiftySeven:
+    """The re-derived cap: 52 (the largest per-card count) + 5 engineering margin.
+
+    The 52 is register-derived from the finalised register after the twelve atomic splits. The
+    +5 is engineering judgment and must never be presented as a register fact.
+    """
+
+    def test_the_cap_constant_is_57(self) -> None:
+        assert DEFAULT_MAX_CLAIMS == 57
+
+    def test_the_prompt_renders_the_cap(self) -> None:
+        assert "Emit at most 57 claims." in build_system_prompt()
+
+    def test_the_cap_is_never_below_the_largest_card_in_the_register(self) -> None:
+        """The advisory cap must clear the largest per-card gold count.
+
+        Derived from the canonical register on every run, so a future revision that grows one
+        card past the cap fails here rather than silently making that dataset's recall
+        unachievable. Nothing is hardcoded: derive, do not assert a remembered number.
+
+        57 = 52 (the largest per-card count in this register) + 5, where 5 is the engineering
+        judgment recorded in protocol 6.9 and 14.1. The margin is not register-derived, which is
+        why the test asserts the fact it can verify -- cap >= largest card -- and checks the
+        margin separately, so a deliberate re-derivation is a visible edit rather than a silent
+        break.
+        """
+        gold = load_gold(GOLD_CSV)
+        largest_per_card = max(Counter(c.dataset for c in gold).values())
+        assert largest_per_card <= DEFAULT_MAX_CLAIMS, (
+            f"advisory cap {DEFAULT_MAX_CLAIMS} is below the largest per-card gold count "
+            f"{largest_per_card}, so recall on that dataset is structurally unachievable"
+        )
+        assert DEFAULT_MAX_CLAIMS - largest_per_card == 5, (
+            "the recorded engineering margin of 5 is no longer what the cap provides; "
+            "re-derive and restate protocol 6.9 and 14.1"
+        )
+
+    def test_the_prompt_version_history_records_the_cap_bumps(self) -> None:
+        """extract-v1, v2 and v3 must all be on the record, with the live one identified."""
+        text = _protocol_text()
+        assert PROMPT_VERSION == "extract-v3"
+        for version in ("extract-v1", "extract-v2", "extract-v3"):
+            assert version in text, f"{version} must remain on the protocol record"
+        assert "superseded" in text
+
+    def test_the_derivation_records_both_components_separately(self) -> None:
+        """52 is register-derived; 5 is judgment. They must not be conflated."""
+        derivation = _section("### 14.1", "## 15. Recording failed API calls")
+        assert "52" in derivation and "57" in derivation
+        assert "engineering judgment" in derivation
+        assert "NOT a register fact" in derivation
+
+    def test_the_old_value_is_recorded(self) -> None:
+        derivation = _section("### 14.1", "## 15. Recording failed API calls")
+        assert "25" in derivation, "the superseded value must stay on the record"
+
+    def test_the_margin_is_never_presented_as_register_derived(self) -> None:
+        """The single most important honesty property of this amendment."""
+        text = _flowing(_protocol_text())
+        assert "must never be presented as register-derived" in text
+        assert "a judgement about headroom, not a quantity" in text
+
+    def test_57_does_not_claim_to_guarantee_extraction(self) -> None:
+        cap = _flowing(_section("### 6.9", "### 6.10"))
+        assert "It does **not**" in cap
+        assert "guarantee that any model emits 57 claims" in cap
+        assert "guarantee that all 52 claims for the largest card" in cap
+
+    def test_52_is_justified_by_its_purpose(self) -> None:
+        cap = _flowing(_section("### 6.9", "### 6.10"))
+        assert (
+            "prevent the extraction harness from instructing a compliant model to stop "
+            "before the complete atomic gold set can be emitted"
+        ) in cap
+
+    @pytest.mark.parametrize(
+        ("row",),
+        [
+            ("Enforced by the parser",),
+            ("Enforced by the validator",),
+            ("Over-cap response rejected",),
+            ("Over-cap response truncated",),
+        ],
+    )
+    def test_the_cap_is_declared_unenforced(self, row: str) -> None:
+        cap = _section("### 6.9", "### 6.10")
+        line = next((ln for ln in cap.split("\n") if ln.startswith(f"| {row} |")), None)
+        assert line is not None, f"the protocol must state the behaviour of: {row}"
+        assert "**no**" in line, f"{row} must be recorded as not enforced"
+
+
+class TestComparabilityRules:
+    """extract-v1, extract-v2, and extract-v3 figures must never be presented as like-for-like."""
+
+    def _rules(self) -> str:
+        text = _protocol_text()
+        return text[text.index("## 18. Reporting rules") :]
+
+    def test_the_two_versions_are_not_directly_comparable(self) -> None:
+        assert "must never be presented as directly comparable" in _flowing(self._rules())
+
+    def test_a_runs_prompt_version_is_always_reported(self) -> None:
+        assert "Always report a run's `prompt_version`" in _flowing(self._rules())
+
+    def test_old_results_stay_historical_and_are_not_relabelled(self) -> None:
+        rules = _flowing(self._rules())
+        assert "must not be rewritten or relabelled" in rules
+        assert "never edited to say `extract-v3`" in rules
+
+    def test_existing_artifacts_are_never_edited_to_match_code(self) -> None:
+        assert "Never modify an existing artifact to match current code" in self._rules()
+
+
+def _protocol_text() -> str:
+    return PROTOCOL_DOC.read_text(encoding="utf-8")
+
+
+def _section(start_marker: str, end_marker: str) -> str:
+    """Slice the protocol between two headings, so a test cannot pass on text elsewhere."""
+    text = _protocol_text()
+    return text[text.index(start_marker) : text.index(end_marker)]
+
+
+def _csv_rows(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def _flowing(section: str) -> str:
+    """Collapse hard line wrapping, so a prose assertion survives a re-wrap.
+
+    Markdown hard-wraps at ~100 columns. Asserting a phrase that straddles a wrap would fail on a
+    reflow that changes no wording, so these assertions read flowed text. Only whitespace is
+    normalised, which keeps the wording itself under test.
+    """
+    return " ".join(section.split())
+
+
+_SECTION_6 = ("## 6. Atomic, aggregate and compound claims", "## 7. Metrics")
+_SPLITTING = ("### 6.3 Splitting rule", "### 6.4 Quote rule for children")
+_QUOTE_RULE = ("### 6.4 Quote rule for children", "### 6.5 Parent and child identity")
+_LINEAGE = ("### 6.5 Parent and child identity", "### 6.6 Counting")
+_COUNTING = ("### 6.6 Counting", "### 6.7 Ceiling calculation")
+
+
+class TestAtomicClaimDefinitionsArePresent:
+    """Section 6 must define the three terms the counting rules depend on."""
+
+    def test_all_three_terms_are_defined(self) -> None:
+        section_6 = _section(*_SECTION_6)
+        assert "**Atomic claim.**" in section_6
+        assert "**Aggregate claim.**" in section_6
+        assert "**Compound claim.**" in section_6
+
+    def test_the_three_terms_are_stated_to_be_distinct(self) -> None:
+        assert "not interchangeable" in _section(*_SECTION_6), (
+            "an aggregate row, a compound quote and an atomic claim are different things"
+        )
+
+    def test_an_atomic_claim_is_one_proposition_with_one_type(self) -> None:
+        section_6 = _section(*_SECTION_6)
+        assert "one independently verifiable proposition" in section_6
+        assert "one claim type" in section_6
+
+    def test_a_range_is_not_compound(self) -> None:
+        assert "A range is not compound" in _section(*_SECTION_6), (
+            "a single interval assertion must not be mistaken for a bundle of facts"
+        )
+
+
+class TestSplittingRuleIsDeterministic:
+    """The splitting criteria must forbid the ways a split could invent or smuggle facts."""
+
+    def test_independent_verifiability_is_required(self) -> None:
+        assert "independently verifiable" in _section(*_SPLITTING)
+
+    def test_the_documentation_is_the_only_permitted_source(self) -> None:
+        splitting = _section(*_SPLITTING)
+        assert "No undocumented fact is introduced" in splitting
+        assert "registry.csv" in splitting, "registry-only figures must be named as unusable"
+
+    def test_splitting_is_not_triggered_by_word_or_number_count(self) -> None:
+        assert "not split because a sentence contains" in _section(*_SPLITTING), (
+            "a guard against splitting on superficial length or number count"
+        )
+
+    def test_fuzzy_and_reconstructed_prose_is_forbidden(self) -> None:
+        assert "No fuzzy matching and no reconstructed prose" in _section(*_SPLITTING)
+
+    def test_the_parent_stops_being_scored(self) -> None:
+        assert "The parent does not remain as a scored claim" in _section(*_SPLITTING)
+
+
+class TestChildQuoteRule:
+    def test_each_child_carries_its_own_quote(self) -> None:
+        quote_rule = _section(*_QUOTE_RULE)
+        assert "its own" in quote_rule and "require_verbatim_quote()" in quote_rule
+
+    def test_siblings_need_not_be_contiguous(self) -> None:
+        assert "need not be contiguous" in _section(*_QUOTE_RULE)
+
+    def test_a_child_quote_must_carry_the_childs_own_meaning(self) -> None:
+        assert "carried by the child's own quote" in _section(*_QUOTE_RULE)
+
+
+class TestLineageRequirements:
+    def test_the_parent_id_is_retained_as_metadata(self) -> None:
+        assert "parent_claim_id" in _section(*_LINEAGE)
+
+    def test_child_ids_stay_inside_the_existing_schema(self) -> None:
+        assert "CLM-nnnn" in _section(*_LINEAGE), (
+            "children must keep the documented id shape, not invent a new one"
+        )
+
+    def test_a_rejected_format_is_named_as_rejected(self) -> None:
+        lineage = _section(*_LINEAGE)
+        assert "CLM-0126.a" in lineage and "rejected" in lineage, (
+            "the rejected format must be recorded so it is not re-proposed"
+        )
+
+    def test_existing_ids_are_never_reused(self) -> None:
+        assert "never reassigned or reused" in _section(*_LINEAGE)
+
+    def test_child_ids_are_stable_across_reruns(self) -> None:
+        assert "stable across reruns" in _section(*_LINEAGE)
+
+    def test_every_child_resolves_to_exactly_one_parent(self) -> None:
+        assert "exactly one parent" in _section(*_LINEAGE)
+
+
+class TestCountingAndCeilingRules:
+    @pytest.mark.parametrize(
+        "quantity",
+        [
+            "total_atomic_claims",
+            "mvp_atomic_claims",
+            "non_mvp_atomic_claims",
+            "parent_claims",
+            "split_expansion_count",
+        ],
+    )
+    def test_every_required_quantity_is_reported(self, quantity: str) -> None:
+        assert quantity in _section(*_COUNTING), f"the protocol must require reporting {quantity}"
+
+    def test_the_removed_parent_is_in_no_denominator(self) -> None:
+        assert "not counted in any denominator" in _section(*_COUNTING)
+
+    def test_splitting_does_not_promote_a_type_into_the_mvp_taxonomy(self) -> None:
+        counting = _section(*_COUNTING)
+        assert "remain non-MVP" in counting
+        assert "documentation_presence" in counting, (
+            "new documentation claims must be pinned as non-MVP, not quietly promoted"
+        )
+
+    def test_the_ceiling_is_defined_over_atomic_claims(self) -> None:
+        text = PROTOCOL_DOC.read_text(encoding="utf-8")
+        assert "reachable atomic claims / total atomic claims" in text
+        assert "reachable MVP atomic claims / total MVP atomic claims" in text
+
+    def test_projected_figures_must_be_labelled_as_projections(self) -> None:
+        text = PROTOCOL_DOC.read_text(encoding="utf-8")
+        assert "register-audit projection" in text
+        assert "not a model score" in text
+
+    def test_the_protocol_does_not_present_the_projected_fraction_as_a_result(self) -> None:
+        text = PROTOCOL_DOC.read_text(encoding="utf-8")
+        assert "not** evidence that the register became" in text, (
+            "a rising projected fraction must be called out as non-comparable"
+        )
+
+    def test_the_amendment_leaves_the_register_figures_untouched(self) -> None:
+        text = PROTOCOL_DOC.read_text(encoding="utf-8")
+        assert "not 1.0" in text, (
+            "1.1 must not silently restate a figure that still describes the register"
+        )
+
+
+class TestNoLiveResultWasProducedByTheAmendment:
+    """The amendment is a definition. It must not smuggle in a figure."""
+
+    def test_the_protocol_still_declares_it_holds_no_results(self) -> None:
+        text = PROTOCOL_DOC.read_text(encoding="utf-8")
+        assert "no evaluation results" in text
+
+    def test_the_generation_cap_is_documented_as_advisory_not_binding(self) -> None:
+        """The cap must be stated as an unenforced hint, and its 25 -> 52 move recorded."""
+        cap = _section("### 6.9", "### 6.10")
+        assert "advisory output-budget hint" in cap
+        assert "not** an enforced ceiling" in cap
+        assert "Extract at most" not in cap
+        # the rejection record must survive the resolution, with the alternatives still named
+        assert "considered and rejected" in cap

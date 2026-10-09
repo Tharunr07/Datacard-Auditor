@@ -16,10 +16,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from .evaluate_runner import ExtractionReport, run_evaluation, write_report
+from .errors import EvaluationArtifactExistsError
+from .evaluate_runner import ExtractionReport, default_run_dir, run_evaluation, write_report
 from .providers import ConfigurationError
-
-DEFAULT_OUT = Path("evaluation/llm")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -30,7 +29,16 @@ def build_parser() -> argparse.ArgumentParser:
             "Requires DATACARD_LLM_API_KEY and DATACARD_LLM_MODEL in the environment."
         ),
     )
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="output directory")
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help=(
+            "output directory. Defaults to a fresh timestamped directory under "
+            "evaluation/llm/, one per run, so a result is never overwritten in place. "
+            "An explicit directory is still accepted and is likewise never overwritten."
+        ),
+    )
     parser.add_argument(
         "--model",
         default="",
@@ -117,7 +125,23 @@ def main(argv: list[str] | None = None) -> int:
         print("DRY RUN: no model was called; the figures below are zeros and are not results.")
 
     _print_report(report)
-    json_path, csv_path = write_report(report, args.out)
+
+    # Resolved here rather than at parse time, so each invocation picks up the current time and
+    # two runs in one process still land in distinct directories.
+    out_dir = default_run_dir() if args.out is None else args.out
+
+    try:
+        json_path, csv_path = write_report(report, out_dir)
+    except EvaluationArtifactExistsError as exc:
+        # The run itself succeeded and its report has already been printed above, so nothing is
+        # hidden from the operator; only the persisted copy is withheld.
+        print(f"error: {exc}", file=sys.stderr)
+        print(
+            "The run completed but was not written, so no new result file exists. Nothing "
+            "existing was modified.",
+            file=sys.stderr,
+        )
+        return 1
     print(f"wrote {json_path}")
     print(f"wrote {csv_path}")
     return 0

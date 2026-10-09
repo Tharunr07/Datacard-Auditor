@@ -37,6 +37,8 @@ from datacard_auditor.llm.errors import (
     CompoundClaimError,
     DocumentationCorruptedError,
 )
+from datacard_auditor.llm.prompt import DEFAULT_MAX_CLAIMS
+from datacard_auditor.llm.types import ExtractionRequest
 from datacard_auditor.schema import Claim, ClaimType, CountUnit, DuplicateExpectation, Testability
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -117,6 +119,62 @@ def test_prompt_states_the_hard_constraints() -> None:
     assert "ONE ASSERTION PER CLAIM" in prompt
     assert "NO JUDGEMENT" in prompt
     assert "DO NOT INFER SCOPE" in prompt
+
+
+def test_prompt_renders_the_approved_advisory_cap() -> None:
+    """The cap is interpolated into the prompt, so its value is part of the prompt text."""
+    assert "Emit at most 57 claims." in build_system_prompt()
+
+
+def test_the_advisory_cap_has_exactly_one_source_of_truth() -> None:
+    """A second literal cap would contradict the approved 52 somewhere unnoticed.
+
+    `ExtractionRequest` used to carry `max_claims: int = 25`, never constructed and never read.
+    With the cap now 52, that stale literal would be a conflicting configuration, so the field
+    was removed rather than updated. This test fails if it, or any other literal, comes back.
+    """
+    assert "max_claims" not in ExtractionRequest.__dataclass_fields__
+    assert DEFAULT_MAX_CLAIMS == 57
+
+    # And the runtime path must actually read the constant, not a local literal.
+    client = StubClient('{"claims": []}')
+    ClaimExtractor(client).extract(doc())
+    system_prompt = client.calls[0][0].content
+    assert f"Emit at most {DEFAULT_MAX_CLAIMS} claims." in system_prompt
+
+
+def test_only_the_cap_line_differs_from_a_lower_cap() -> None:
+    """Each prompt-version bump changed one number and nothing else.
+
+    Structural rather than a stored copy of the whole prompt: the previous value is substituted
+    back into the rendered text, and the two renderings must then be identical. A reworded,
+    reordered, added or removed line fails here without maintaining a prompt fixture.
+    """
+    rendered = build_system_prompt(DEFAULT_MAX_CLAIMS)
+    prior = rendered.replace(
+        f"Emit at most {DEFAULT_MAX_CLAIMS} claims.", "Emit at most 25 claims."
+    )
+
+    assert prior != rendered, "the cap must actually be rendered, not dropped from the prompt"
+    differing = [
+        (index, now, before)
+        for index, (now, before) in enumerate(
+            zip(rendered.split("\n"), prior.split("\n"), strict=True), 1
+        )
+        if now != before
+    ]
+    assert differing == [
+        (
+            max(
+                index
+                for index, line in enumerate(rendered.split("\n"), 1)
+                if "Emit at most" in line
+            ),
+            f"Emit at most {DEFAULT_MAX_CLAIMS} claims.",
+            "Emit at most 25 claims.",
+        )
+    ], f"only the cap line may differ, got {differing}"
+    assert len(rendered.split("\n")) == len(prior.split("\n")), "no line may be added or removed"
 
 
 def test_prompt_lists_exactly_the_mvp_types() -> None:
@@ -608,7 +666,7 @@ def test_normalisation_tolerates_whitespace_and_typographic_variants() -> None:
 
 def test_gold_register_loads_125_claims() -> None:
     gold = load_gold(GOLD_CSV)
-    assert len(gold) == 125
+    assert len(gold) == 258
 
 
 def test_evaluation_scores_a_perfect_extraction() -> None:
@@ -630,8 +688,8 @@ def test_evaluation_scores_a_perfect_extraction() -> None:
         for i, g in enumerate(gold, start=1)
     ]
     report = evaluate_against_register(reproduced, GOLD_CSV)
-    assert report.gold_total == 125
-    assert report.matched == 125
+    assert report.gold_total == 258
+    assert report.matched == 258
     assert report.precision == 1.0
     assert report.recall == 1.0
     assert report.f1 == 1.0

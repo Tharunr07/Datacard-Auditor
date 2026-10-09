@@ -8,10 +8,11 @@ annotation_method: manual
 extraction_tooling: none (no LLM, no automated extraction)
 verification_status: not_verified
 claim_count: 16
-testable: 14
+testable: 11
 ambiguous: 1
-cannot_verify: 1
+cannot_verify: 0
 non_mvp: 1
+derived_children: 39
 ---
 
 # Claim annotations: AkshayKarthick/india-weather-air-quality
@@ -35,7 +36,7 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 | missing values | 1 |
 | non-mvp (outside MVP taxonomy) | 1 |
 
-Testability: **14 testable**, **1 ambiguous**, **1 cannot-verify**.
+Testability: **11 testable**, **1 ambiguous**, **0 cannot-verify**.
 Non-MVP (outside the 7 MVP claim types): **1**.
 
 ## Claims
@@ -352,6 +353,12 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 
 -
 
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 14 atomic children (`CLM-0165` through `CLM-0178`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.
+
 ### CLM-0066 — column presence/types
 
 #### Claim
@@ -391,6 +398,12 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 
 -
 
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 19 atomic children (`CLM-0179` through `CLM-0197`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.
+
 ### CLM-0067 — column presence/types
 
 #### Claim
@@ -429,6 +442,12 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 #### Notes
 
 -
+
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 6 atomic children (`CLM-0198` through `CLM-0203`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.
 
 ### CLM-0068 — value range
 

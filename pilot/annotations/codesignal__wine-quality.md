@@ -8,10 +8,11 @@ annotation_method: manual
 extraction_tooling: none (no LLM, no automated extraction)
 verification_status: not_verified
 claim_count: 3
-testable: 3
+testable: 2
 ambiguous: 0
 cannot_verify: 0
 non_mvp: 0
+derived_children: 12
 ---
 
 # Claim annotations: codesignal/wine-quality
@@ -30,7 +31,7 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 | row count | 2 |
 | column presence/types | 1 |
 
-Testability: **3 testable**, **0 ambiguous**, **0 cannot-verify**.
+Testability: **2 testable**, **0 ambiguous**, **0 cannot-verify**.
 Non-MVP (outside the 7 MVP claim types): **0**.
 
 ## Claims
@@ -151,3 +152,9 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 #### Notes
 
 quality declared int64, the other 11 float64.
+
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 12 atomic children (`CLM-0126` through `CLM-0137`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.

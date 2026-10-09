@@ -360,7 +360,7 @@ def test_dry_run_reports_zeros_and_marks_itself(
     # Metrics are null rather than 0.0: a stub that extracted nothing must not look like a
     # model that failed every claim.
     assert payload["metrics"]["f1"] is None
-    assert payload["metrics"]["gold_total"] == 125
+    assert payload["metrics"]["gold_total"] == 258
     assert payload["metrics"]["refused_corrupted"] == 1
 
 

@@ -17,7 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from datacard_auditor.llm.evaluate_runner import run_evaluation, write_report
+from datacard_auditor.llm.evaluate_runner import PROTOCOL_VERSION, run_evaluation, write_report
+from datacard_auditor.llm.prompt import PROMPT_VERSION
 from datacard_auditor.llm.providers import (
     API_STYLE_ANTHROPIC,
     API_STYLE_OPENAI,
@@ -274,8 +275,10 @@ class TestSwitchingChangesNoFrozenArtifact:
         # A dry run makes no call, so the configured budget is deliberately not claimed.
         payload = self._write(tmp_path, monkeypatch)
 
-        assert payload["protocol"]["prompt_version"] == "extract-v1"
-        assert payload["protocol"]["protocol_version"] == "1.0"
+        # Compared against the constants, not literals: a provider switch must not change any
+        # version identifier, and a deliberate amendment must not break an unrelated test.
+        assert payload["protocol"]["prompt_version"] == PROMPT_VERSION
+        assert payload["protocol"]["protocol_version"] == PROTOCOL_VERSION
         assert payload["generation_configuration"]["generation_config_version"] == (
             GENERATION_CONFIG_VERSION
         )

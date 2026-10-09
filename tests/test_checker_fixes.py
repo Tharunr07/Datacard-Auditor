@@ -486,7 +486,7 @@ def test_all_pilot_claims_still_validate_with_config_and_split_fields() -> None:
     root = Path(__file__).resolve().parents[1]
     revisions = registry_revisions(root / "pilot" / "datasets" / "registry.csv")
     claims = load_claims(root / "pilot" / "annotations" / "claims.csv", revisions)
-    assert len(claims) == 125
+    assert len(claims) == 258
     assert all(c.config == "" and c.split == "" for c in claims)
 
 
