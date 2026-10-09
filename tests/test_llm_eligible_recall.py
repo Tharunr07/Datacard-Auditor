@@ -64,23 +64,23 @@ def _claim(claim_id: str, claim_type: str, quote: str, dataset: str = "ds") -> C
 
 
 class TestRecallCeiling:
-    """The documented 106/125 ceiling must hold and be derived, not hardcoded."""
+    """The documented MVP/total ceiling must hold and be derived, not hardcoded."""
 
     def test_eligible_and_non_eligible_gold_counts(self):
         gold = load_gold(GOLD_CSV)
         eligible = [c for c in gold if c.is_mvp_eligible]
-        assert len(gold) == 125
-        assert len(eligible) == 106
-        assert len(gold) - len(eligible) == 19
+        assert len(gold) == 258
+        assert len(eligible) == 240
+        assert len(gold) - len(eligible) == 18
 
-    def test_ceiling_is_106_over_125(self):
+    def test_ceiling_is_derived_from_the_register(self):
         gold = load_gold(GOLD_CSV)
         report = evaluate([], gold)
-        assert report.recall_ceiling == pytest.approx(106 / 125, abs=1e-9)
-        assert round(report.recall_ceiling, 3) == 0.848
+        assert report.recall_ceiling == pytest.approx(240 / 258, abs=1e-9)
+        assert round(report.recall_ceiling, 4) == round(240 / 258, 4)
 
     def test_perfect_eligible_recall_still_falls_short_of_raw_perfect(self):
-        """A model that finds all 106 reachable claims scores 1.0 eligible but 0.848 raw."""
+        """A model that finds all reachable MVP claims scores 1.0 eligible, short of raw."""
         gold = load_gold(GOLD_CSV)
         eligible = [c for c in gold if c.is_mvp_eligible]
 
@@ -92,14 +92,14 @@ class TestRecallCeiling:
             gold,
         )
 
-        assert report.matched_mvp == 106
+        assert report.matched_mvp == 240
         assert report.recall_mvp == 1.0, "every reachable claim was found"
-        assert report.recall == pytest.approx(106 / 125, abs=1e-9), "raw recall is capped"
+        assert report.recall == pytest.approx(240 / 258, abs=1e-9), "raw recall is capped"
         assert report.recall < 1.0, "raw recall cannot reach 1.0 under the MVP prompt"
 
     def test_ceiling_is_reported_even_with_no_extraction(self):
         report = evaluate([], load_gold(GOLD_CSV))
-        assert report.recall_ceiling == pytest.approx(0.848, abs=1e-3)
+        assert report.recall_ceiling == pytest.approx(240 / 258, abs=1e-3)
 
 
 def _v1_type(gold_label: str) -> str:
@@ -149,12 +149,12 @@ class TestEligibleRecallCalculation:
             gold,
         )
 
-        assert report.recall_mvp == pytest.approx(50 / 106, abs=1e-9)
-        assert report.recall == pytest.approx(50 / 125, abs=1e-9)
+        assert report.recall_mvp == pytest.approx(50 / 240, abs=1e-9)
+        assert report.recall == pytest.approx(50 / 258, abs=1e-9)
         # Same numerator, smaller denominator: eligible recall is always the higher figure,
         # and the ratio between them is exactly the ceiling.
         assert report.recall_mvp > report.recall
-        assert report.recall_mvp / report.recall == pytest.approx(125 / 106, abs=1e-9)
+        assert report.recall_mvp / report.recall == pytest.approx(258 / 240, abs=1e-9)
 
     def test_eligible_recall_is_zero_when_nothing_is_found(self):
         report = evaluate([], load_gold(GOLD_CSV))
@@ -173,10 +173,16 @@ class TestEligibleRecallCalculation:
 
 
 class TestNonMvpExclusion:
-    def test_only_the_documented_label_is_ineligible(self):
+    def test_only_non_mvp_labels_are_ineligible(self):
+        """Every ineligible type must be a v1 non-MVP type, never an MVP one.
+
+        The register carries two: the 19 Phase 1 legacy rows, and the five
+        documentation-presence claims Protocol 1.1 retyped. Both are outside the seven MVP
+        types, so both are excluded from the eligible denominator.
+        """
         gold = load_gold(GOLD_CSV)
         ineligible = {c.claim_type for c in gold if not c.is_mvp_eligible}
-        assert ineligible == {NON_MVP_LABEL}
+        assert ineligible == {NON_MVP_LABEL, "documentation presence"}
 
     def test_eligibility_covers_every_mvp_type_present_in_the_register(self):
         gold = load_gold(GOLD_CSV)
@@ -202,7 +208,7 @@ class TestNonMvpExclusion:
         gold = load_gold(GOLD_CSV)
         report = evaluate([], gold)
         assert report.gold_mvp_total + report.gold_non_mvp_total == report.gold_total
-        assert report.gold_non_mvp_total == 19
+        assert report.gold_non_mvp_total == 18
 
 
 class TestPerTypeF1:
@@ -248,12 +254,12 @@ class TestPerTypeF1:
 
         assert per_type[NON_MVP_LABEL]["mvp_eligible"] is False
         assert per_type[MVP_ROW_COUNT]["mvp_eligible"] is True
-        assert per_type[NON_MVP_LABEL]["gold"] == 19
+        assert per_type[NON_MVP_LABEL]["gold"] == 13
 
     def test_per_type_counts_still_sum_to_the_gold_register(self):
         gold = load_gold(GOLD_CSV)
         per_type = _per_type([], gold, evaluate([], gold))
-        assert sum(row["gold"] for row in per_type.values()) == 125
+        assert sum(row["gold"] for row in per_type.values()) == 258
 
 
 class TestDuplicateCompoundClaimsUnderBothMetrics:
@@ -312,11 +318,11 @@ class TestDuplicateCompoundClaimsUnderBothMetrics:
 
         report = evaluate(extracted, gold)
 
-        # The pair's two gold claims sit inside the eligible 106 and were matched by the loop;
+        # The pair's two gold claims sit inside the eligible 240 and were matched by the loop;
         # the extra pair claims have nothing left to match, so they are false positives.
-        assert report.matched_mvp == 106
+        assert report.matched_mvp == 240
         assert report.recall_mvp == 1.0
-        assert report.recall == pytest.approx(106 / 125, abs=1e-9)
+        assert report.recall == pytest.approx(240 / 258, abs=1e-9)
         assert report.unmatched_extracted_count == len(pair), (
             "one extracted claim matches at most one gold claim, so the surplus is spurious"
         )
@@ -334,10 +340,10 @@ class TestMetricsAreWrittenToTheResultFile:
     def test_both_recalls_and_the_ceiling_are_recorded(self, tmp_path, monkeypatch):
         metrics = self._payload(tmp_path, monkeypatch)["metrics"]
 
-        assert metrics["gold_total"] == 125
-        assert metrics["gold_mvp_eligible"] == 106
-        assert metrics["gold_non_mvp"] == 19
-        assert metrics["recall_ceiling"] == pytest.approx(0.848, abs=1e-3)
+        assert metrics["gold_total"] == 258
+        assert metrics["gold_mvp_eligible"] == 240
+        assert metrics["gold_non_mvp"] == 18
+        assert metrics["recall_ceiling"] == pytest.approx(240 / 258, abs=1e-3)
         # Dry run: nothing measured, so nothing reported as a score.
         assert metrics["recall"] is None
         assert metrics["recall_mvp_eligible"] is None
@@ -349,7 +355,7 @@ class TestMetricsAreWrittenToTheResultFile:
         assert metrics["matched"] == 0
         assert metrics["matched_mvp"] == 0
         assert metrics["unmatched_extracted"] == 0
-        assert metrics["unmatched_gold"] == 125
+        assert metrics["unmatched_gold"] == 258
 
     def test_per_type_f1_is_recorded_for_every_type(self, tmp_path, monkeypatch):
         per_type = self._payload(tmp_path, monkeypatch)["per_claim_type"]

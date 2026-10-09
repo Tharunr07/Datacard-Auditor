@@ -8,10 +8,11 @@ annotation_method: manual
 extraction_tooling: none (no LLM, no automated extraction)
 verification_status: not_verified
 claim_count: 12
-testable: 10
+testable: 8
 ambiguous: 1
-cannot_verify: 1
+cannot_verify: 0
 non_mvp: 1
+derived_children: 36
 ---
 
 # Claim annotations: nezahatkorkmaz/heart-disease-dataset
@@ -34,7 +35,7 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 | non-mvp (outside MVP taxonomy) | 1 |
 | row count | 1 |
 
-Testability: **10 testable**, **1 ambiguous**, **1 cannot-verify**.
+Testability: **8 testable**, **1 ambiguous**, **0 cannot-verify**.
 Non-MVP (outside the 7 MVP claim types): **1**.
 
 ## Claims
@@ -117,6 +118,12 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 
 -
 
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 14 atomic children (`CLM-0236` through `CLM-0249`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.
+
 ### CLM-0106 — column presence/types
 
 #### Claim
@@ -155,6 +162,12 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 #### Notes
 
 Derived features absent from the UCI source. Card does disclose them as engineered.
+
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 22 atomic children (`CLM-0250` through `CLM-0271`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.
 
 ### CLM-0107 — value range
 

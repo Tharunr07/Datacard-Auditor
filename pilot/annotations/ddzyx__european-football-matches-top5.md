@@ -7,11 +7,12 @@ documentation_revision: cf73f78d246b1e3f2b79674e9e2f90618db05897
 annotation_method: manual
 extraction_tooling: none (no LLM, no automated extraction)
 verification_status: not_verified
-claim_count: 4
-testable: 1
+claim_count: 3
+testable: 0
 ambiguous: 2
-cannot_verify: 1
-non_mvp: 1
+cannot_verify: 0
+non_mvp: 0
+derived_children: 13
 ---
 
 # Claim annotations: ddzyx/european-football-matches-top5
@@ -32,8 +33,8 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 | non-mvp (outside MVP taxonomy) | 1 |
 | value range | 1 |
 
-Testability: **1 testable**, **2 ambiguous**, **1 cannot-verify**.
-Non-MVP (outside the 7 MVP claim types): **1**.
+Testability: **0 testable**, **2 ambiguous**, **0 cannot-verify**.
+Non-MVP (outside the 7 MVP claim types): **0**.
 
 ## Claims
 
@@ -75,6 +76,12 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 #### Notes
 
 Card is mojibake: UTF-8 text decoded as CP936/GBK. Column names and types survive; all prose descriptions are unreadable.
+
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 13 atomic children (`CLM-0223` through `CLM-0235`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.
 
 ### CLM-0101 — value range
 
@@ -153,42 +160,3 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 #### Notes
 
 Format assertion survives; the surrounding description is corrupted.
-
-### CLM-0103 — non-mvp (outside MVP taxonomy)
-
-#### Claim
-
-> (card body is almost entirely unreadable mojibake; only links, the column table skeleton, and the BibTeX block are intact)
-
-#### Where it appears
-
-- **Card:** `pilot/cards/ddzyx__european-football-matches-top5.md`
-- **Location in documentation:** README.md, whole file
-- **Dataset revision audited:** `cf73f78d246b1e3f2b79674e9e2f90618db05897`
-- **Documentation revision audited:** `cf73f78d246b1e3f2b79674e9e2f90618db05897`
-
-#### Evidence
-
-- **Source:** https://huggingface.co/datasets/ddzyx/european-football-matches-top5 `README.md` at the pinned revision
-- **Retrieved on:** 2026-10-06
-- **Method:** manual read of the publisher's documentation; quote transcribed verbatim
-
-#### Type and testability
-
-- **Claim type:** non-mvp (outside MVP taxonomy)
-- **Testability:** cannot-verify
-- **Applicable checker (not yet implemented):** `none (MVP taxonomy gap)`
-- **Referenced column(s):** n/a
-- **Expected value as stated:** n/a
-
-#### Reasoning
-
-This falls outside the MVP claim taxonomy, which assumes a tabular dataset with row counts, schemas, missingness, dates, class balance, duplicates, or value ranges. The statement is recorded so the taxonomy gap is visible rather than lost.
-
-#### Verdict rationale
-
-Not assessed. Verification is a later phase; no checker or model has been run.
-
-#### Notes
-
-Worst documentation corruption in the pilot. No row count, no class balance, no limitations can be read. Unreviewable as written.

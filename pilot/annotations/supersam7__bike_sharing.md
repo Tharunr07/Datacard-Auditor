@@ -27,18 +27,22 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 
 | Claim type | Count |
 |---|---|
-| non-mvp (outside MVP taxonomy) | 1 |
+| documentation presence | 1 |
 
 Testability: **0 testable**, **0 ambiguous**, **1 cannot-verify**.
 Non-MVP (outside the 7 MVP claim types): **1**.
 
 ## Claims
 
-### CLM-0022 — non-mvp (outside MVP taxonomy)
+### CLM-0022 — documentation presence
 
 #### Claim
 
-> (no prose documentation; card body is empty apart from license and tags)
+> license: mit
+> tags:
+> - bike rental data
+> - transportation
+> - urban mobility
 
 #### Where it appears
 
@@ -55,15 +59,17 @@ Non-MVP (outside the 7 MVP claim types): **1**.
 
 #### Type and testability
 
-- **Claim type:** non-mvp (outside MVP taxonomy)
+- **Claim type:** documentation presence
 - **Testability:** cannot-verify
-- **Applicable checker (not yet implemented):** `none (MVP taxonomy gap)`
+- **Applicable checker (not yet implemented):** `none (no checker implemented)`
 - **Referenced column(s):** n/a
 - **Expected value as stated:** n/a
 
 #### Reasoning
 
-This falls outside the MVP claim taxonomy, which assumes a tabular dataset with row counts, schemas, missingness, dates, class balance, duplicates, or value ranges. The statement is recorded so the taxonomy gap is visible rather than lost.
+This is a Phase-2 `documentation presence` observation: the card exists but contains no prose
+about the data, only license and tag metadata. The quoted span is the card's entire body, so the
+absence is self-evidencing. It remains non-MVP and has no checker.
 
 #### Verdict rationale
 

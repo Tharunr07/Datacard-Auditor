@@ -8,10 +8,11 @@ annotation_method: manual
 extraction_tooling: none (no LLM, no automated extraction)
 verification_status: not_verified
 claim_count: 5
-testable: 4
+testable: 3
 ambiguous: 0
-cannot_verify: 1
+cannot_verify: 0
 non_mvp: 1
+derived_children: 10
 ---
 
 # Claim annotations: inGeniia/german-credit-risk_credit-scoring_mlp
@@ -32,7 +33,7 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 | non-mvp (outside MVP taxonomy) | 1 |
 | value range | 1 |
 
-Testability: **4 testable**, **0 ambiguous**, **1 cannot-verify**.
+Testability: **3 testable**, **0 ambiguous**, **0 cannot-verify**.
 Non-MVP (outside the 7 MVP claim types): **1**.
 
 ## Claims
@@ -75,6 +76,12 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 #### Notes
 
 Card is written in Spanish.
+
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 10 atomic children (`CLM-0204` through `CLM-0213`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.
 
 ### CLM-0083 — value range
 

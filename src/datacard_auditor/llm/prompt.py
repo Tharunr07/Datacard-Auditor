@@ -21,10 +21,24 @@ from .types import (
 # Identifies the prompt itself, independently of the package version. Bump this whenever
 # SYSTEM_PROMPT or build_user_prompt changes, so a recorded result can be tied to the exact
 # prompt that produced it.
-PROMPT_VERSION = "extract-v1"
+PROMPT_VERSION = "extract-v3"
 
-# Recorded in evaluation results so a run can be reproduced.
-DEFAULT_MAX_CLAIMS = 25
+# Advisory output-size hint, NOT an enforced cap: no parser, validator or scorer reads this
+# number, and an over-cap response is neither rejected nor truncated. It is rendered into the
+# system prompt as a single sentence, so it shapes what a compliant model believes a full
+# extraction looks like.
+#
+# 25, then 52, were each insufficient once earlier. The register was re-derived after Protocol
+# 1.1 splits were applied:
+#
+#     largest per-card atomic gold count        52   (register-derived, FINALIZED register)
+#     explicit engineering margin                5   (judgment, NOT a register fact)
+#     DEFAULT_MAX_CLAIMS                     52+5 = 57
+#
+# The margin is a deliberate engineering choice and is not derived from the register. 57 is a
+# ceiling on what the harness asks for; it is not a guarantee that any model emits 57 valid
+# claims, nor that all 52 are reachable. See protocol 6.9.
+DEFAULT_MAX_CLAIMS = 57
 
 SYSTEM_PROMPT = """\
 You extract factual claims from dataset documentation.

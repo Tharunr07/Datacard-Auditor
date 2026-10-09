@@ -157,8 +157,11 @@ python -m datacard_auditor.llm.connectivity
 The full extraction evaluation:
 
 ```bash
-python -m datacard_auditor.llm.evaluate --out evaluation/llm
+python -m datacard_auditor.llm.evaluate
 ```
+
+Each run writes to a fresh timestamped directory under `evaluation/llm/`, and an existing
+`extraction-results.json` is never overwritten.
 
 Credentials are never committed. `.env` files are gitignored, and results record only the *name*
 of the credential variable, never its value. The provider adapter is tested against an explicit
@@ -182,15 +185,22 @@ provider uses a differently named credential variable, point `DATACARD_LLM_API_K
 
 ## Evaluation methodology
 
-LLM extraction quality is measured against 125 human-annotated gold claims
-([`pilot/annotations/claims.csv`](pilot/annotations/claims.csv)). The full protocol, including
+LLM extraction quality is measured against the canonical gold register
+([`pilot/annotations/claims.csv`](pilot/annotations/claims.csv)), currently **258** scored rows
+after approved repairs and atomic splits. Its Phase 1 source was 125 human-annotated claims. The full protocol, including
 matching rules, metric definitions, and retry accounting, is in
 [`docs/llm-evaluation-protocol.md`](docs/llm-evaluation-protocol.md) and is versioned
-(`protocol_version: 1.0`, `prompt_version: extract-v1`).
+(`protocol_version: 1.1`, `prompt_version: extract-v3`). Protocol 1.1 makes the **atomic claim** the
+unit of evaluation, replacing Protocol 1.0's one-row-per-aggregate rule; the amendment and its
+rationale are recorded in
+[`docs/protocol-1.1-atomic-claims-amendment.md`](docs/protocol-1.1-atomic-claims-amendment.md).
+The current register has **258 scored claims**: the Phase 1 source, less the approved removal of
+`CLM-0103`, plus 146 atomic children from twelve approved splits.
 
 Two points that are easy to misread:
 
-**Recall is measured two ways.** Nineteen of the 125 gold claims predate the v1 taxonomy and sit
+**Recall is measured two ways.** Those figures describe the preserved Protocol 1.0/`extract-v1`
+evaluation record: nineteen of its 125 gold claims predate the v1 taxonomy and sit
 outside the seven MVP types the extraction prompt offers, so the model cannot legitimately emit
 them. Raw recall therefore has a **ceiling of 106/125 = 0.848**, not 1.0. MVP-eligible recall
 over the 106 reachable claims is reported alongside raw recall.
@@ -201,10 +211,25 @@ atomic claims. Set-based matching collapses them and under-reports recall.
 
 ### Current evaluation status
 
-**The most recent live LLM evaluation is infrastructure-limited and must not be presented as a
-model-quality benchmark.** It covered 7 of 19 eligible cards; 12 failed, 6 of them on the
-provider's daily token quota. The scores it produced describe a throttled, quota-truncated
-sample, not the model's extraction ability.
+**No valid model-quality benchmark has been completed. The most recent live LLM evaluation is
+infrastructure-limited and must not be presented as one.** No defensible 19/19 measurement exists.
+
+Two live runs are referred to in this repository, and only one left raw evidence:
+
+| Run | Coverage | Raw artifact |
+|---|---|---|
+| Earlier, "7/19" | 7 of 19 cards completed | **None.** Overwritten by the later run. |
+| Later, "4/19" | 4 of 19 cards completed | `evaluation/llm/extraction-results.json` and `.csv` |
+
+The **4/19 run is the only live run with surviving raw evidence**, and every figure attributed to
+it is read from that artifact: 4 of 19 primary cards completed, 16 failures (15 on the provider's
+daily token quota, plus 1 expected corrupted-documentation refusal), 10 extracted claims and 0
+matched, 125 unmatched gold claims, 30 retries, 3,304s elapsed. Its failure profile is entirely
+quota; it records no `QuoteNotFoundError`, no `CompoundClaimError` and no truncated output.
+
+The earlier **7/19 figures are documentary record only** — 12 failures, 77 extractions, 1 match.
+They survive solely in committed documentation, are not present in the preserved artifact, and
+cannot be audited against one. The 4/19 artifact does not contain them.
 
 Two provider limits were diagnosed:
 
@@ -212,11 +237,14 @@ Two provider limits were diagnosed:
   (`transport_config_version: transport-v1`) eliminated minute-window rate-limit failures,
   taking them to zero.
 - **Per-day (200,000 tokens/day).** **Unresolved and the binding constraint.** At ~2,900-token
-  prompts, a single run consumes most of a day's allowance, so roughly one full-coverage run per
-  day is possible on the free tier.
+  prompts, a single run consumes most of a day's allowance, so coverage depends heavily on how
+  much of the day's budget is left when a run starts.
 
-No defensible 19/19 measurement has been achieved. That requires a higher provider quota or tier,
-not a change to the experiment. Full detail, including exact failure counts, is in
+Results are now written per run to a timestamped directory and never overwrite an existing
+artifact, so a reported figure stays auditable against the file that produced it. Note that
+`evaluation/llm/` is gitignored, so those artifacts are local and not recoverable from git.
+
+Full detail, including exact failure counts and how the two runs diverged, is in
 [`docs/llm-evaluation-status.md`](docs/llm-evaluation-status.md).
 
 Deterministic checking is unaffected: it depends on no provider and consumed no tokens.

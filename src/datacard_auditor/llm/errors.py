@@ -61,9 +61,20 @@ class DocumentationCorruptedError(ExtractionError):
     """The documentation is too corrupted to support trustworthy extraction."""
 
 
+class EvaluationArtifactExistsError(ExtractionError):
+    """A result file already exists in the output directory and will not be overwritten.
+
+    Evaluation output is evidence. Overwriting it in place destroys the only surviving record of
+    a run, and because these directories are gitignored nothing in git can restore it. A second
+    run aimed at an occupied directory therefore fails loudly here rather than silently
+    replacing the earlier result; the operator resolves it by choosing another directory.
+    """
+
+
 __all__ = [
     "CompoundClaimError",
     "DocumentationCorruptedError",
+    "EvaluationArtifactExistsError",
     "ExtractionError",
     "InferredScopeError",
     "MalformedOutputError",

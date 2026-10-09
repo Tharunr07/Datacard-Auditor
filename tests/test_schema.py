@@ -12,6 +12,7 @@ passing, so a missing dependency cannot look like a green suite.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from datetime import UTC, date, datetime
@@ -122,7 +123,7 @@ def test_taxonomy_has_no_undocumented_types() -> None:
 
 
 def test_all_pilot_claims_validate(pilot_claims: list[Claim]) -> None:
-    assert len(pilot_claims) == 125
+    assert len(pilot_claims) == 258
     for claim in pilot_claims:
         claim.validate()
 
@@ -146,10 +147,15 @@ def test_legacy_non_mvp_claims_migrate_to_provenance() -> None:
 
 
 def test_no_pilot_claim_is_dropped_by_migration(pilot_claims: list[Claim]) -> None:
-    """The Phase 1 register is immutable; migration must be lossless."""
+    """Every register row migrates to a Claim; none is dropped or mis-typed.
+
+    Counted as CSV records, not physical lines: quotes carry embedded newlines, so a line count
+    over-counts. Counting records is also what makes the assertion meaningful -- it compares the
+    register against itself, and a dropped row is exactly the failure it exists to catch.
+    """
     with CLAIMS_CSV.open(encoding="utf-8", newline="") as handle:
-        raw_count = sum(1 for _ in handle) - 1
-    assert raw_count == len(pilot_claims) == 125
+        raw_count = sum(1 for _row in csv.DictReader(handle))
+    assert raw_count == len(pilot_claims) == 258
 
 
 def test_migration_infers_the_file_unit_pilot_found() -> None:

@@ -10,8 +10,9 @@ verification_status: not_verified
 claim_count: 9
 testable: 4
 ambiguous: 1
-cannot_verify: 4
+cannot_verify: 2
 non_mvp: 1
+derived_children: 11
 ---
 
 # Claim annotations: moritzrengert1/wildfire_global
@@ -32,7 +33,7 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 | column presence/types | 1 |
 | non-mvp (outside MVP taxonomy) | 1 |
 
-Testability: **4 testable**, **1 ambiguous**, **4 cannot-verify**.
+Testability: **4 testable**, **1 ambiguous**, **2 cannot-verify**.
 Non-MVP (outside the 7 MVP claim types): **1**.
 
 ## Claims
@@ -75,6 +76,12 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 #### Notes
 
 Payload is PNG/GeoTIFF imagery, not a table. dataset.tags include modality:image-classification. No MVP checker can read this.
+
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 11 atomic children (`CLM-0138` through `CLM-0148`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.
 
 ### CLM-0014 — class/group balance
 

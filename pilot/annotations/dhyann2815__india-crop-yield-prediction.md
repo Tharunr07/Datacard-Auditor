@@ -8,10 +8,11 @@ annotation_method: manual
 extraction_tooling: none (no LLM, no automated extraction)
 verification_status: not_verified
 claim_count: 13
-testable: 11
+testable: 9
 ambiguous: 0
-cannot_verify: 2
+cannot_verify: 0
 non_mvp: 2
+derived_children: 16
 ---
 
 # Claim annotations: dhyann2815/india-crop-yield-prediction
@@ -35,7 +36,7 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 | date range | 1 |
 | missing values | 1 |
 
-Testability: **11 testable**, **0 ambiguous**, **2 cannot-verify**.
+Testability: **9 testable**, **0 ambiguous**, **0 cannot-verify**.
 Non-MVP (outside the 7 MVP claim types): **2**.
 
 ## Claims
@@ -352,6 +353,12 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 
 -
 
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 10 atomic children (`CLM-0149` through `CLM-0158`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.
+
 ### CLM-0053 — class/group balance
 
 #### Claim
@@ -390,6 +397,12 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 #### Notes
 
 Counts sum to 21,750, matching the stated total.
+
+#### Superseded by atomic children (Protocol 1.1, Section 6.3)
+
+This aggregate parent is **no longer a scored claim**. It was split into 6 atomic children (`CLM-0159` through `CLM-0164`), one per documented unit. The Phase 1 annotation above is retained as the human-readable audit record of what the publisher documents; the parent row itself has been removed from the register and must not be counted.
+
+Every child carries `parent_claim_id` pointing back to this claim, together with its own verbatim quote, claim type, parameters and documented source span in `pilot/annotations/claims.split-manifest.csv`.
 
 ### CLM-0054 — value range
 

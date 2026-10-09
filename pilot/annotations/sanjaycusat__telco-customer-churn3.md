@@ -27,18 +27,18 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 
 | Claim type | Count |
 |---|---|
-| non-mvp (outside MVP taxonomy) | 1 |
+| documentation presence | 1 |
 
 Testability: **0 testable**, **0 ambiguous**, **1 cannot-verify**.
 Non-MVP (outside the 7 MVP claim types): **1**.
 
 ## Claims
 
-### CLM-0033 — non-mvp (outside MVP taxonomy)
+### CLM-0033 — documentation presence
 
 #### Claim
 
-> (no prose documentation; card body is empty apart from the license)
+> license: apache-2.0
 
 #### Where it appears
 
@@ -55,15 +55,17 @@ Non-MVP (outside the 7 MVP claim types): **1**.
 
 #### Type and testability
 
-- **Claim type:** non-mvp (outside MVP taxonomy)
+- **Claim type:** documentation presence
 - **Testability:** cannot-verify
-- **Applicable checker (not yet implemented):** `none (MVP taxonomy gap)`
+- **Applicable checker (not yet implemented):** `none (no checker implemented)`
 - **Referenced column(s):** n/a
 - **Expected value as stated:** n/a
 
 #### Reasoning
 
-This falls outside the MVP claim taxonomy, which assumes a tabular dataset with row counts, schemas, missingness, dates, class balance, duplicates, or value ranges. The statement is recorded so the taxonomy gap is visible rather than lost.
+This is a Phase-2 `documentation presence` observation: the card exists but contains no prose
+about the data, only a license line. The quoted span is the card's entire body, so the absence
+is self-evidencing. It remains non-MVP and has no checker.
 
 #### Verdict rationale
 
@@ -71,4 +73,4 @@ Not assessed. Verification is a later phase; no checker or model has been run.
 
 #### Notes
 
-31-byte card. Zero factual claims to test despite a 7,043-row, 21-column dataset.
+27-byte card. Zero descriptive prose to test.

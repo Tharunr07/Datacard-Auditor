@@ -27,7 +27,7 @@ a future checker *could* adjudicate the claim, not what the outcome would be.
 
 | Claim type | Count |
 |---|---|
-| non-mvp (outside MVP taxonomy) | 1 |
+| documentation presence | 1 |
 
 Testability: **0 testable**, **0 ambiguous**, **1 cannot-verify**.
 Non-MVP (outside the 7 MVP claim types): **1**.
