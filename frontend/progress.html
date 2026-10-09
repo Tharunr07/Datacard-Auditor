@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit runs — DataCard Auditor</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — run states below are simulated for UI development. <a href="settings.html">How this works</a></div>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="index.html">DataCard <span>Auditor</span></a>
+<nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
+</div></header>
+<main id="main">
+<div class="page-head"><div><h1>Audit runs</h1><p>Track a run without losing it — this page polls mock state, never a backend.</p></div>
+<div><a class="btn" href="new-audit.html">New Audit</a></div></div>
+<section class="card" aria-labelledby="active-h"><h2 id="active-h">Active run</h2><div id="active-run"><p>Loading…</p></div></section>
+<section class="card" style="margin-top:1rem" aria-labelledby="all-h"><h2 id="all-h">All mock runs</h2><div id="all-runs"><p>Loading…</p></div></section>
+</main>
+<footer class="page-foot">Mock mode — simulated run states only.</footer>
+<script src="assets/app.js"></script>
+<script src="assets/api.js"></script>
+<script>
+(function () {
+  "use strict";
+  var timer = null;
+  function params() { return new URLSearchParams(window.location.search); }
+  function renderActive(run) {
+    var box = document.getElementById("active-run");
+    var pct = run.status === "completed" ? 100 : (run.status === "running" ? 60 : 10);
+    box.innerHTML =
+      "<p><strong>" + DCA.esc(run.dataset) + "</strong> " + DCA.runStatusBadge(run.status) + " " + DCA.mockBadge() + "</p>" +
+      '<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Simulated run progress"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      "<p class='hint'>" + DCA.esc(run.id) + (run.progress ? " · simulated step: " + DCA.esc(run.progress.detail) : "") + "</p>" +
+      "<div class='toolbar'>" +
+      (run.status !== "completed" ? '<button class="btn secondary" type="button" id="advance-btn">Advance one simulated step</button>' : "") +
+      '<a class="btn" href="results.html?run=' + encodeURIComponent(run.id) + '"' +
+      (run.status !== "completed" ? ' aria-disabled="true" style="opacity:.55"' : "") + ">Open results</a> " +
+      '<a class="btn secondary" href="index.html">Back to dashboard</a></div>' +
+      (run.status !== "completed"
+        ? '<div class="notice warn"><strong>Simulated progress.</strong> The backend exposes no progress API; these steps stand in for queued → extracting → scoring → completed.</div>'
+        : '<div class="notice ok"><strong>Simulated run complete.</strong> Results below are sample data for UI development.</div>');
+    var adv = document.getElementById("advance-btn");
+    if (adv) adv.addEventListener("click", function () {
+      adv.disabled = true;
+      DCA_API.current().advanceRun(run.id).then(function (r) { renderActive(r); refreshList(); });
+    });
+  }
+  function refreshList() {
+    DCA_API.current().listRuns().then(function (runs) {
+      var box = document.getElementById("all-runs");
+      if (!runs.length) {
+        box.innerHTML = '<div class="empty-state"><p>No runs yet.</p><p><a class="btn" href="new-audit.html">Start one</a></p></div>';
+        return;
+      }
+      box.innerHTML = "<ul>" + runs.map(function (r) {
+        return "<li><a href='progress.html?run=" + encodeURIComponent(r.id) + "'>" + DCA.esc(r.id) + "</a> — " +
+          DCA.esc(r.dataset) + " " + DCA.runStatusBadge(r.status) + " " + DCA.mockBadge() + "</li>";
+      }).join("") + "</ul>";
+    });
+  }
+  function tick() {
+    var id = params().get("run");
+    if (!id) {
+      DCA_API.current().listRuns().then(function (runs) {
+        document.getElementById("active-run").innerHTML = runs.length
+          ? "<p>Tracking latest: <a href='progress.html?run=" + encodeURIComponent(runs[0].id) + "'>" + DCA.esc(runs[0].id) + "</a></p>"
+          : '<div class="empty-state"><p>No runs yet.</p></div>';
+      });
+      refreshList();
+      return;
+    }
+    DCA_API.current().getRun(id).then(function (run) {
+      renderActive(run);
+      if (run.status !== "completed" && !timer) {
+        timer = setInterval(function () {
+          if (document.hidden) return;
+          DCA_API.current().getRun(id).then(renderActive).catch(function () { clearInterval(timer); });
+        }, 4000);
+      }
+      if (run.status === "completed" && timer) { clearInterval(timer); timer = null; }
+    }).catch(function (err) {
+      document.getElementById("active-run").innerHTML =
+        '<div class="notice bad" role="alert"><strong>Run not found.</strong> ' + DCA.esc(err.message) + "</div>";
+    });
+    refreshList();
+  }
+  tick();
+})();
+</script>
+</body>
+</html>

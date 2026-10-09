@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New audit — DataCard Auditor</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — submitting starts a <em>simulated</em> run from bundled sample data. No backend exists yet, so nothing is really audited. <a href="settings.html">How this works</a></div>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="index.html">DataCard <span>Auditor</span></a>
+<nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
+</div></header>
+<main id="main">
+<div class="page-head"><div><h1>New audit</h1><p>Four steps. Nothing is sent anywhere in mock mode.</p></div></div>
+<ol class="steps" id="steps" aria-label="Audit setup progress">
+<li data-step="1" aria-current="step">1 · Dataset</li>
+<li data-step="2">2 · Documentation</li>
+<li data-step="3">3 · Configuration</li>
+<li data-step="4">4 · Review &amp; submit</li>
+</ol>
+<div id="form-error" role="alert"></div>
+
+<section class="card" data-pane="1" aria-labelledby="s1-h">
+<h2 id="s1-h">Step 1 — Dataset source</h2>
+<p class="hint">The backend loads datasets from pinned local materializations (<code>pilot/datasets/raw/&lt;owner__name&gt;</code>), never from uploaded files. Choose a registry dataset, or name a Hugging Face id exactly as the download CLI accepts it (<code>owner/name</code>).</p>
+<div role="radiogroup" aria-label="Dataset source">
+<label><input type="radio" name="ds-mode" value="registry" checked> Registry dataset</label><br>
+<label><input type="radio" name="ds-mode" value="huggingface-id"> Hugging Face id</label>
+</div>
+<label class="field" for="ds-registry">Registry dataset</label>
+<select id="ds-registry"></select>
+<label class="field" for="ds-hf">Hugging Face id</label>
+<input type="text" id="ds-hf" placeholder="owner/name, e.g. scikit-learn/iris" disabled>
+<p class="error-text" id="ds-error" hidden></p>
+<div class="toolbar"><button class="btn" type="button" data-next="2">Continue</button></div>
+</section>
+
+<section class="card" data-pane="2" aria-labelledby="s2-h" hidden>
+<h2 id="s2-h">Step 2 — Documentation</h2>
+<p class="hint">Extraction reads <strong>documentation text only</strong>. Paste it, or let the browser read a local <code>.md</code>/<code>.txt</code> file. The file never leaves your machine in mock mode.</p>
+<label class="field" for="doc-file">Documentation file (optional)</label>
+<input type="file" id="doc-file" accept=".md,.markdown,.txt">
+<div class="toolbar"><button class="btn secondary" type="button" id="doc-remove" hidden>Remove file</button></div>
+<p class="hint" id="doc-file-info"></p>
+<label class="field" for="doc-text">Documentation text</label>
+<textarea id="doc-text" rows="10" placeholder="Paste the dataset README or card text here…"></textarea>
+<p class="error-text" id="doc-error" hidden></p>
+<div class="toolbar">
+<button class="btn secondary" type="button" data-prev="1">Back</button>
+<button class="btn" type="button" data-next="3">Continue</button>
+</div>
+</section>
+
+<section class="card" data-pane="3" aria-labelledby="s3-h" hidden>
+<h2 id="s3-h">Step 3 — Configuration</h2>
+<p class="hint">Only these options exist in the backend CLI. Protocol 1.1, prompt <code>extract-v3</code>, generation <code>gen-v1</code>, transport <code>transport-v1</code> and corrupted-doc refusal are frozen and shown read-only.</p>
+<div id="config-fields"></div>
+<p class="error-text" id="cfg-error" hidden></p>
+<div class="toolbar">
+<button class="btn secondary" type="button" data-prev="2">Back</button>
+<button class="btn" type="button" data-next="4">Continue</button>
+</div>
+</section>
+
+<section class="card" data-pane="4" aria-labelledby="s4-h" hidden>
+<h2 id="s4-h">Step 4 — Review &amp; submit</h2>
+<div id="review-box"></div>
+<p class="error-text" id="submit-error" hidden></p>
+<div class="toolbar">
+<button class="btn secondary" type="button" data-prev="3">Back</button>
+<button class="btn" type="button" id="submit-btn">Start mock audit</button>
+</div>
+<p class="hint" id="submit-note">Submitting twice is blocked: the button disables while a submission is in flight, and refresh-safe state lives in the run record.</p>
+</section>
+</main>
+<footer class="page-foot">Mock mode — this wizard exercises the workflow against bundled sample data only.</footer>
+<script src="assets/app.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/validation.js"></script>
+<script>
+(function () {
+  "use strict";
+  var state = { step: 1, dsMode: "registry", dataset: "", docText: "", docFileName: "", config: { max_attempts: 3, model: "", out_dir: "" } };
+  var submitting = false;
+  var CONFIG = null, REGISTER = null;
+
+  function panes() { return Array.prototype.slice.call(document.querySelectorAll("[data-pane]")); }
+  function show(step) {
+    state.step = step;
+    panes().forEach(function (p) { p.hidden = String(p.getAttribute("data-pane")) !== String(step); });
+    Array.prototype.forEach.call(document.querySelectorAll("#steps li"), function (li) {
+      if (String(li.getAttribute("data-step")) === String(step)) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+  }
+  function fail(boxId, errors) {
+    var box = document.getElementById(boxId);
+    box.hidden = false;
+    box.textContent = errors.join(" ");
+  }
+  function clear(boxId) {
+    var box = document.getElementById(boxId);
+    box.hidden = true;
+    box.textContent = "";
+  }
+
+  function fillDatasets() {
+    var sel = document.getElementById("ds-registry");
+    sel.innerHTML = '<option value="">— choose —</option>' + REGISTER.datasets.map(function (d) {
+      return '<option value="' + DCA.esc(d.id) + '">' + DCA.esc(d.id) +
+        " (" + d.claims + " gold claims, " + DCA.esc(d.format) + ")</option>";
+    }).join("");
+  }
+
+  function fillConfig() {
+    var box = document.getElementById("config-fields");
+    var f = CONFIG.extractionConfig.frozen;
+    box.innerHTML =
+      '<label class="field" for="cfg-model">Model override <span class="hint">(optional — empty uses the server-side model; never a credential)</span></label>' +
+      '<input type="text" id="cfg-model" autocomplete="off" spellcheck="false">' +
+      '<label class="field" for="cfg-attempts">Retries per dataset <span class="hint">(optional, 1–10; backend default 3)</span></label>' +
+      '<input type="number" id="cfg-attempts" value="3" min="1" max="10">' +
+      '<label class="field" for="cfg-out">Output directory name <span class="hint">(optional — empty means a fresh timestamped directory)</span></label>' +
+      '<input type="text" id="cfg-out" autocomplete="off" spellcheck="false">' +
+      '<h3 style="margin-top:1rem">Frozen by the protocol (read-only)</h3>' +
+      '<dl class="kv"><dt>Protocol</dt><dd>' + DCA.esc(f.protocol_version) + '</dd>' +
+      "<dt>Prompt</dt><dd>" + DCA.esc(f.prompt_version) + " (advisory cap " +
+      DCA.esc(String(f.max_claims_per_dataset)) + ")</dd>" +
+      "<dt>Generation / transport</dt><dd>" + DCA.esc("gen-v1") + " / " + DCA.esc("transport-v1") + "</dd>" +
+      "<dt>Corrupted docs</dt><dd>always refused, never scored</dd></dl>";
+  }
+
+  function currentDataset() {
+    return state.dsMode === "registry"
+      ? document.getElementById("ds-registry").value
+      : document.getElementById("ds-hf").value;
+  }
+
+  function validateStep(n) {
+    if (n === 1) {
+      var v = DCA_VALIDATE.validateDatasetSource(state.dsMode, currentDataset(), REGISTER);
+      if (!v.ok) { fail("ds-error", v.errors); return false; }
+      clear("ds-error"); state.dataset = v.value; return true;
+    }
+    if (n === 2) {
+      var t = DCA_VALIDATE.validateDocText(document.getElementById("doc-text").value, CONFIG);
+      if (!t.ok) { fail("doc-error", t.errors); return false; }
+      clear("doc-error"); state.docText = t.text; return true;
+    }
+    if (n === 3) {
+      var c = DCA_VALIDATE.validateConfig({
+        model: document.getElementById("cfg-model").value,
+        max_attempts: document.getElementById("cfg-attempts").value,
+        out_dir: document.getElementById("cfg-out").value
+      }, CONFIG);
+      if (!c.ok) { fail("cfg-error", c.errors); return false; }
+      clear("cfg-error"); state.config = c.values; return true;
+    }
+    return true;
+  }
+
+  function review() {
+    document.getElementById("review-box").innerHTML =
+      "<dl class='kv'><dt>Dataset</dt><dd>" + DCA.esc(state.dataset) + " (" + DCA.esc(state.dsMode) + ")</dd>" +
+      "<dt>Documentation</dt><dd>" + DCA.esc(state.docFileName || "pasted text") + " — " +
+      DCA.esc(String(state.docText.length)) + " chars, read locally only</dd>" +
+      "<dt>Model</dt><dd>" + DCA.esc(state.config.model || "(server default)") + "</dd>" +
+      "<dt>Retries</dt><dd>" + DCA.esc(String(state.config.max_attempts)) + "</dd>" +
+      "<dt>Output</dt><dd>" + DCA.esc(state.config.out_dir || "(fresh timestamped directory)") + "</dd></dl>" +
+      '<div class="notice warn"><strong>What happens next (mock mode):</strong> a simulated run is ' +
+      "created from bundled sample data so you can walk the results screens. No model is called and " +
+      "nothing is audited for real.</div>";
+  }
+
+  function submit() {
+    if (submitting) return;
+    if (!validateStep(1) || !validateStep(2) || !validateStep(3)) { show(1); return; }
+    submitting = true;
+    var btn = document.getElementById("submit-btn");
+    btn.disabled = true;
+    btn.textContent = "Starting…";
+    clear("submit-error");
+    DCA_API.current().startRun({
+      dataset: state.dataset,
+      documentation: { text: state.docText },
+      config: state.config
+    }).then(function (run) {
+      window.location.href = "progress.html?run=" + encodeURIComponent(run.id);
+    }).catch(function (err) {
+      submitting = false;
+      btn.disabled = false;
+      btn.textContent = "Start mock audit";
+      fail("submit-error", [err.message || String(err)]);
+    });
+  }
+
+  Promise.all([
+    DCA_VALIDATE.getConfig(),
+    fetch("data/register.json").then(function (r) { if (!r.ok) throw new Error("register.json HTTP " + r.status); return r.json(); })
+  ]).then(function (pair) {
+    CONFIG = pair[0]; REGISTER = pair[1];
+    fillDatasets(); fillConfig(); show(1);
+
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="ds-mode"]'), function (r) {
+      r.addEventListener("change", function () {
+        state.dsMode = document.querySelector('input[name="ds-mode"]:checked').value;
+        document.getElementById("ds-registry").disabled = state.dsMode !== "registry";
+        document.getElementById("ds-hf").disabled = state.dsMode !== "huggingface-id";
+      });
+    });
+
+    var fileInput = document.getElementById("doc-file");
+    fileInput.addEventListener("change", function () {
+      var f = fileInput.files && fileInput.files[0];
+      var info = document.getElementById("doc-file-info");
+      var rm = document.getElementById("doc-remove");
+      if (!f) { info.textContent = ""; rm.hidden = true; return; }
+      var v = DCA_VALIDATE.validateDocFile(f, CONFIG);
+      if (!v.ok) {
+        fail("doc-error", v.errors);
+        fileInput.value = ""; info.textContent = ""; rm.hidden = true;
+        return;
+      }
+      clear("doc-error");
+      DCA_VALIDATE.readFileAsText(f).then(function (text) {
+        document.getElementById("doc-text").value = text;
+        state.docFileName = f.name;
+        info.textContent = f.name + " — " + DCA_VALIDATE.fmtBytes(f.size) + " (read locally; replace or remove any time before submit)";
+        rm.hidden = false;
+      }).catch(function (err) { fail("doc-error", [err.message]); });
+    });
+    document.getElementById("doc-remove").addEventListener("click", function () {
+      fileInput.value = "";
+      document.getElementById("doc-file-info").textContent = "";
+      document.getElementById("doc-text").value = "";
+      state.docFileName = "";
+      this.hidden = true;
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-next]"), function (b) {
+      b.addEventListener("click", function () {
+        var n = parseInt(b.getAttribute("data-next"), 10);
+        if (!validateStep(state.step)) return;
+        if (n === 4) review();
+        show(n);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-prev]"), function (b) {
+      b.addEventListener("click", function () {
+        show(parseInt(b.getAttribute("data-prev"), 10));
+      });
+    });
+    document.getElementById("submit-btn").addEventListener("click", submit);
+  }).catch(function (err) {
+    document.getElementById("form-error").innerHTML =
+      '<div class="notice bad" role="alert"><strong>Setup data failed to load.</strong> ' +
+      DCA.esc(err.message) + "</div>";
+  });
+})();
+</script>
+</body>
+</html>

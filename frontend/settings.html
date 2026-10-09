@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings &amp; about — DataCard Auditor</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — this page explains what is real, what is simulated, and what is missing. <a href="#records">Repository records</a></div>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="index.html">DataCard <span>Auditor</span></a>
+<nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
+</div></header>
+<main id="main">
+<div class="page-head"><div><h1>Settings &amp; about</h1><p>Methodology, limitations, and secure configuration.</p></div></div>
+
+<section class="card" aria-labelledby="mode-h">
+<h2 id="mode-h">Backend connection</h2>
+<div id="mode-box"><p>Loading…</p></div>
+<div class="toolbar">
+<label class="hint" for="api-base">Backend base URL (reserved for a future API; unused while no backend exists)</label>
+<input type="text" id="api-base" placeholder="e.g. http://localhost:8000" autocomplete="off" spellcheck="false">
+<button class="btn secondary" type="button" id="api-save">Save</button>
+<button class="btn secondary" type="button" id="api-mock">Use mock mode</button>
+</div>
+<p class="hint" id="api-note" role="status" aria-live="polite"></p>
+</section>
+
+<section class="card" style="margin-top:1rem" aria-labelledby="meth-h">
+<h2 id="meth-h">Methodology (frozen)</h2>
+<div id="meth-box"><p>Loading…</p></div>
+</section>
+
+<section class="card" style="margin-top:1rem" aria-labelledby="records">
+<h2 id="records">What is real, what is mock, what is missing</h2>
+<h3>Real repository data shown here</h3>
+<ul>
+<li>Register figures (258 claims, 240 MVP, per-dataset counts) — recomputed from <code>pilot/annotations/claims.csv</code> when the data bundle was built.</li>
+<li>Frozen versions and advisory cap (protocol 1.1, <code>extract-v3</code>, cap 57) — read from code constants, not copied.</li>
+<li>Deterministic oracle findings — 10 rows from committed <code>evaluation/oracle/results.csv</code>.</li>
+<li>Historical run descriptions — read-only summaries of preserved artifacts.</li>
+</ul>
+<h3>Mock (explicitly labeled everywhere it appears)</h3>
+<ul>
+<li>Audit submission, run progress, results tables, claim outcomes, report downloads, and run history — all simulated from bundled sample data in this browser.</li>
+</ul>
+<h3>Missing backend capabilities</h3>
+<ul id="missing-list"></ul>
+</section>
+
+<section class="card" style="margin-top:1rem" aria-labelledby="sec-h">
+<h2 id="sec-h">Secure configuration guidance</h2>
+<ul>
+<li>API credentials (<code>DATACARD_LLM_API_KEY</code>) and the model id (<code>DATACARD_LLM_MODEL</code>) live <strong>only</strong> in the server environment. This frontend has no field for them, never reads them, and never sends them anywhere.</li>
+<li>Do not put secrets in frontend configuration, URLs, or local storage. The saved base URL above is a plain hostname, never a credential.</li>
+<li>A future benchmark needs both variables set server-side; until then every run here stays mock and labeled.</li>
+</ul>
+</section>
+
+<section class="card" style="margin-top:1rem" aria-labelledby="limits-h">
+<h2 id="limits-h">Limitations</h2>
+<ul>
+<li>The backend loads datasets from pinned local materializations — it cannot audit an arbitrary uploaded file. File choice in the wizard only supplies documentation text, read locally.</li>
+<li>Verdicts shown on mock runs are illustrative. Real verdicts come only from the deterministic checker pipeline, which this UI cannot invoke without a backend.</li>
+<li>Recall ceilings (258 raw, 240 MVP) describe the gold register, not any model.</li>
+</ul>
+</section>
+</main>
+<footer class="page-foot">DataCard Auditor · no secrets in the browser, ever.</footer>
+<script src="assets/app.js"></script>
+<script src="assets/api.js"></script>
+<script>
+(function () {
+  "use strict";
+  function loadJson(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status + " for " + url);
+      return r.json();
+    });
+  }
+  Promise.all([loadJson("data/methodology.json"), loadJson("data/register.json")]).then(function (pair) {
+    var m = pair[0], reg = pair[1];
+    document.getElementById("mode-box").innerHTML =
+      "<dl class='kv'><dt>Mode</dt><dd>" + (DCA.isMockMode() ? "Mock (no backend connected)" : "Real (experimental — no backend endpoints exist yet)") + "</dd>" +
+      "<dt>Saved base URL</dt><dd>" + DCA.esc(DCA_API.forMode("real").baseUrl || "(none)") + "</dd></dl>";
+    document.getElementById("meth-box").innerHTML =
+      "<dl class='kv'><dt>Protocol</dt><dd>" + DCA.esc(m.protocol_version) + "</dd>" +
+      "<dt>Prompt</dt><dd>" + DCA.esc(m.prompt_version) + " (advisory cap " + DCA.esc(String(m.max_claims_per_dataset)) + ", unenforced)</dd>" +
+      "<dt>Generation / transport</dt><dd>" + DCA.esc(m.generation_config_version) + " / " + DCA.esc(m.transport_config_version) + "</dd>" +
+      "<dt>Gold register</dt><dd>" + reg.total + " claims · " + reg.mvp + " MVP · " +
+      reg.datasets.length + " datasets · largest card " + reg.largest_per_card + "</dd>" +
+      "<dt>Verdicts</dt><dd>" + m.verdicts.map(DCA.esc).join(", ") + "</dd>" +
+      "<dt>Matching</dt><dd>exact quote match, multiset — no fuzzy matching</dd></dl>";
+    document.getElementById("missing-list").innerHTML =
+      DCA_API.MISSING_ENDPOINTS.map(function (e) { return "<li><code>" + DCA.esc(e) + "</code></li>"; }).join("");
+  }).catch(function (err) {
+    document.getElementById("meth-box").innerHTML =
+      '<div class="notice bad" role="alert"><strong>Could not load methodology data.</strong> ' + DCA.esc(err.message) + "</div>";
+  });
+  document.getElementById("api-save").addEventListener("click", function () {
+    try { window.localStorage.setItem("dca-api-base", document.getElementById("api-base").value.trim()); } catch (e) {}
+    document.getElementById("api-note").textContent = "Saved. Takes effect only if a backend API ever exists; mock mode continues until then.";
+  });
+  document.getElementById("api-mock").addEventListener("click", function () {
+    try { window.localStorage.setItem("dca-api-mode", "mock"); } catch (e) {}
+    document.getElementById("api-note").textContent = "Mock mode enabled.";
+  });
+})();
+</script>
+</body>
+</html>

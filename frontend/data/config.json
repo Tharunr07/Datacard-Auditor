@@ -1,0 +1,39 @@
+{
+  "_comment": "Frontend constraints derived from the backend implementation. Do not edit by hand to invent formats, limits, or options; re-derive from src/ instead.",
+  "datasetSource": {
+    "note": "The backend does not accept user-uploaded dataset files. Datasets load from pilot/datasets/raw/<slug> via the Hugging Face datasets library (src/datacard_auditor/checkers/table_io.py), config 'default' only.",
+    "registryFile": "pilot/datasets/registry.csv",
+    "registryFormats": ["csv", "parquet", "json"],
+    "selectionModes": ["registry", "huggingface-id"],
+    "huggingfaceIdNote": "Matches the download CLI contract: python -m datacard_auditor.download --only owner/name (docs/downloading-pilot-datasets.md)."
+  },
+  "documentationSource": {
+    "note": "Extraction input is documentation text (src/datacard_auditor/llm/types.py: Documentation has text only; nowhere to put dataset bytes). There is no backend upload endpoint, so files chosen here are read locally in the browser and never sent anywhere in mock mode.",
+    "localReadExtensions": [".md", ".markdown", ".txt"],
+    "pasteSupported": true,
+    "maxChars": 200000
+  },
+  "extractionConfig": {
+    "note": "Options from src/datacard_auditor/llm/evaluate.py and evaluate_runner.py. protocol/gen/transport versions and allow_corrupted=false are frozen and read-only in the UI.",
+    "required": [],
+    "optional": [
+      {"name": "model", "label": "Model override", "default": "", "note": "Empty = server-side DATACARD_LLM_MODEL. Never a credential; never emitted to the browser."},
+      {"name": "max_attempts", "label": "Retries per dataset", "default": 3, "min": 1, "max": 10},
+      {"name": "out_dir", "label": "Output directory name", "default": "", "note": "Empty = fresh timestamped evaluation/llm/<UTC-timestamp>/ directory."}
+    ],
+    "frozen": {
+      "protocol_version": "1.1",
+      "prompt_version": "extract-v3",
+      "generation_config_version": "gen-v1",
+      "transport_config_version": "transport-v1",
+      "allow_corrupted_documentation": false,
+      "max_claims_per_dataset": 57
+    }
+  },
+  "resultContracts": {
+    "verdicts": ["CONFIRMED", "CONTRADICTED", "AMBIGUOUS", "CANNOT_VERIFY"],
+    "failureKinds": ["invalid_response", "unsupported_claim_type", "corrupted_documentation"],
+    "reportFormats": ["json", "csv"],
+    "reportFiles": ["extraction-results.json", "extraction-results.csv"]
+  }
+}

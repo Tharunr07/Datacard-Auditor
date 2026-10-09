@@ -1,0 +1,34 @@
+{
+  "protocol_version": "1.1",
+  "prompt_version": "extract-v3",
+  "generation_config_version": "gen-v1",
+  "transport_config_version": "transport-v1",
+  "max_output_tokens": 16384,
+  "min_request_interval_seconds": 60.0,
+  "max_claims_per_dataset": 57,
+  "max_claims_margin_note": "advisory output-size hint only; never enforced (protocol 6.9)",
+  "verdicts": [
+    "CONFIRMED",
+    "CONTRADICTED",
+    "AMBIGUOUS",
+    "CANNOT_VERIFY"
+  ],
+  "failure_kinds": [
+    "invalid_response",
+    "unsupported_claim_type",
+    "corrupted_documentation"
+  ],
+  "report_files": [
+    "extraction-results.json",
+    "extraction-results.csv"
+  ],
+  "mvp_claim_types": [
+    "class/group balance",
+    "column presence/types",
+    "date range",
+    "duplicates",
+    "missing values",
+    "row count",
+    "value range"
+  ]
+}
