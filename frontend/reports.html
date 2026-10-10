@@ -37,40 +37,22 @@
 <script>
 (function () {
   "use strict";
-  function toCsv(run) {
-    var head = ["claim_id", "dataset", "claim_type", "verdict", "expected_value", "observed_value", "evidence"];
-    function cell(v) {
-      v = String(v == null ? "" : v);
-      return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-    }
-    var lines = [head.join(",")];
-    run.claims.forEach(function (c) {
-      lines.push(head.map(function (k) { return cell(c[k]); }).join(","));
-    });
-    return lines.join("\n") + "\n";
-  }
-  function download(name, text, type) {
-    var blob = new Blob([text], { type: type });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  }
+  var apiModeBadge = DCA.isMockMode() ? DCA.mockBadge()
+    : ' <span class="badge info">API data</span>';
   DCA_API.current().listRuns().then(function (runs) {
     var sel = document.getElementById("run-select");
     var completed = runs.filter(function (r) { return r.status === "completed"; });
-    if (!completed.length) {
-      document.getElementById("report-list").innerHTML =
-        '<div class="empty-state"><p>No completed mock runs yet — reports need one.</p><p><a class="btn" href="new-audit.html">Start an audit</a></p></div>';
-      sel.innerHTML = "";
-    } else {
+      if (!completed.length) {
+        document.getElementById("report-list").innerHTML =
+          '<div class="empty-state"><p>No completed runs yet.</p><p><a class="btn" href="new-audit.html">Start an audit</a></p></div>';
+        document.getElementById("gen-btn").disabled = true;
+        sel.innerHTML = "";
+      } else {
       sel.innerHTML = completed.map(function (r) {
         return '<option value="' + DCA.esc(r.id) + '">' + DCA.esc(r.dataset) + " — " + DCA.esc(r.id) + "</option>";
       }).join("");
       document.getElementById("report-list").innerHTML = "<ul>" + completed.map(function (r) {
-        return "<li>" + DCA.esc(r.dataset) + " " + DCA.runStatusBadge(r.status) + " " + DCA.mockBadge() +
+        return "<li>" + DCA.esc(r.dataset) + " " + DCA.runStatusBadge(r.status) + apiModeBadge +
           " <span class='hint'>" + DCA.esc(DCA.fmtDate(r.finished_at || r.created_at)) + "</span></li>";
       }).join("") + "</ul>";
     }
@@ -79,15 +61,22 @@
       var id = sel.value, fmt = document.getElementById("fmt-select").value;
       if (!id) {
         document.getElementById("report-error").innerHTML =
-          '<div class="notice bad" role="alert"><strong>Nothing to generate.</strong> Complete a mock run first.</div>';
+          '<div class="notice bad" role="alert"><strong>Nothing to generate.</strong> Complete a run first.</div>';
         return;
       }
       status.textContent = "Generating…";
-      DCA_API.current().buildReport(id, fmt).then(function (rep) {
-        var name = fmt === "json" ? "extraction-results.json" : "extraction-results.csv";
-        download(name, fmt === "json" ? JSON.stringify(rep.run, null, 2) : toCsv(rep.run),
-          fmt === "json" ? "application/json" : "text/csv");
-        status.textContent = "Download started: " + name + " (mock sample data).";
+      var svc = DCA_API.current();
+      svc.buildReport(id, fmt).then(function () {
+        return svc.downloadReport(id, fmt);
+      }).then(function (dl) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(dl.blob);
+        a.download = dl.filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        status.textContent = "Download started: " + dl.filename +
+          (dl.mock ? " (mock sample data)." : " (backend artifact bytes).");
       }).catch(function (err) {
         status.textContent = "";
         document.getElementById("report-error").innerHTML =

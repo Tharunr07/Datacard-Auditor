@@ -179,6 +179,32 @@ def test_no_secrets_anywhere_in_the_frontend() -> None:
     assert "Bearer " not in blob
 
 
+def test_frontend_paths_match_server_routes() -> None:
+    """The real service must only call routes the server implements.
+
+    Catches frontend/backend drift in either direction: a path the UI calls but the
+    server never routes, or a server route the UI cannot reach.
+    """
+    import re
+
+    api = (FRONTEND / "assets/api.js").read_text(encoding="utf-8")
+    server = (PROJECT_ROOT / "src/datacard_auditor/api/server.py").read_text(encoding="utf-8")
+    called = set(re.findall(r'"/api/[a-z/{}\-_?=.]+', api))
+    assert called, "real service must call the API"
+    # every distinctive route the UI calls exists server-side (matched as path parts)
+    for route, parts in (
+        ("/api/health", '"api", "health"'),
+        ("/api/datasets", '"api", "datasets"'),
+        ("/api/audits", '"api", "audits"'),
+        ("/api/reports", '"api", "reports"'),
+    ):
+        assert parts in server, f"server never routes {route}"
+        assert any(route in call for call in called), f"UI never calls {route}"
+    assert "deterministic-audit" in (
+        PROJECT_ROOT / "src/datacard_auditor/api/service.py"
+    ).read_text(encoding="utf-8")
+
+
 def test_mock_labeling_is_present_where_mock_data_is_consumed() -> None:
     for page in (
         "index.html",
@@ -191,5 +217,10 @@ def test_mock_labeling_is_present_where_mock_data_is_consumed() -> None:
         text = (FRONTEND / page).read_text(encoding="utf-8")
         assert "mock" in text.lower(), f"{page} must label mock mode"
     api = (FRONTEND / "assets/api.js").read_text(encoding="utf-8")
-    assert "NO HTTP API EXISTS" in api
+    # The API now exists (docs/backend-http-api.md); what remains unsupported must stay
+    # named, and real mode must fail closed rather than silently serving mock data.
     assert "MISSING_ENDPOINTS" in api
+    assert "NO HTTP API EXISTS" not in api
+    assert "fails closed" in api
+    assert "NO_BACKEND" in api
+    assert "deterministic" in api

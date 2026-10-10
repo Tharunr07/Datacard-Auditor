@@ -41,10 +41,11 @@ requires HTTP in some browsers — prefer the server above.
 
 ## Backend integration status
 
-**No HTTP API exists** in this repository (backend = Python CLI + library). Every UI action
-needing a server is therefore mock-only; `assets/api.js` lists the seven missing endpoints and
-its real-mode stub fails closed naming each one. Replace `RealService` with `fetch()` calls if
-an API is ever added — the call sites already expect its interface.
+A loopback deterministic-audit API exists (`python -m datacard_auditor.api`, default
+`http://127.0.0.1:8000`; contract in `docs/backend-http-api.md`). Switch any page to real
+mode once with `?api=real` (plus a saved base URL in Settings) to call it; every failure
+surfaces as an error state, never as mock data. Still unsupported over HTTP: LLM extraction
+(`501`) and arbitrary dataset file upload. Mock mode stays the default and stays labeled.
 
 ## Checks
 

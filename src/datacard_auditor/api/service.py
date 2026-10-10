@@ -1,0 +1,356 @@
+"""Deterministic audit service behind the HTTP API.
+
+Runs the existing deterministic checkers over a registry dataset's gold claims and maps the
+outcomes to verdicts. This module contains no HTTP handling, no LLM calls, and no credential
+handling: it orchestrates ``checkers.registry.run`` and ``verdict.mapping.to_verdict``,
+both imported unchanged.
+
+A claim whose type has no deterministic checker is recorded honestly via a synthesized
+``no_checker`` result mapped with ``checker_implemented=False`` — never as CONFIRMED or
+CONTRADICTED, which Phase 2 forbids without an implemented checker.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+from dataclasses import asdict, is_dataclass
+from datetime import UTC, datetime
+from enum import Enum
+from pathlib import Path
+
+from datacard_auditor.checkers import table_io
+from datacard_auditor.checkers.base import CheckResult
+from datacard_auditor.checkers.registry import checker_for
+from datacard_auditor.checkers.registry import run as run_checker
+from datacard_auditor.download.registry import load_registry
+from datacard_auditor.llm.evaluate_runner import default_run_dir
+from datacard_auditor.schema import Claim, load_claims, registry_revisions
+from datacard_auditor.verdict.mapping import to_verdict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_GOLD_CSV = PROJECT_ROOT / "pilot" / "annotations" / "claims.csv"
+DEFAULT_CARDS_DIR = PROJECT_ROOT / "pilot" / "cards"
+DEFAULT_REGISTRY_CSV = PROJECT_ROOT / "pilot" / "datasets" / "registry.csv"
+DEFAULT_RAW_ROOT = PROJECT_ROOT / "pilot" / "datasets" / "raw"
+DEFAULT_RUNS_BASE = PROJECT_ROOT / "evaluation" / "llm"
+
+REPORT_JSON_NAME = "deterministic-audit.json"
+REPORT_CSV_NAME = "deterministic-audit.csv"
+CSV_COLUMNS = (
+    "claim_id",
+    "dataset",
+    "claim_type",
+    "verdict",
+    "expected_value",
+    "observed_value",
+    "checker",
+    "reason",
+)
+
+MAX_DOCUMENTATION_CHARS = 200000
+MAX_NOTES_CHARS = 1000
+
+
+class ApiError(Exception):
+    """A client-visible failure: HTTP status, machine code, human message."""
+
+    def __init__(self, status: int, code: str, message: str) -> None:
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.message = message
+
+
+def _jsonable(value: object) -> object:
+    """Convert dataclasses, enums, dates and tuples into JSON-safe structures."""
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, datetime):
+        return value.isoformat(timespec="seconds")
+    if hasattr(value, "isoformat"):
+        return value.isoformat()  # type: ignore[union-attr]
+    if isinstance(value, (tuple, list)):
+        return [_jsonable(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _jsonable(item) for key, item in value.items()}
+    if is_dataclass(value):
+        return {key: _jsonable(item) for key, item in asdict(value).items()}
+    return str(value)
+
+
+def _gold_claims(
+    gold_csv: Path = DEFAULT_GOLD_CSV, registry_csv: Path = DEFAULT_REGISTRY_CSV
+) -> list[Claim]:
+    return load_claims(gold_csv, registry_revisions(registry_csv))
+
+
+def _claims_for_dataset(dataset: str, gold_csv: Path = DEFAULT_GOLD_CSV) -> list[Claim]:
+    return [c for c in _gold_claims(gold_csv) if c.dataset == dataset]
+
+
+def _registry_names(registry_csv: Path = DEFAULT_REGISTRY_CSV) -> set[str]:
+    return {r.dataset_name for r in load_registry(registry_csv)}
+
+
+def list_datasets(
+    registry_csv: Path = DEFAULT_REGISTRY_CSV,
+    cards_dir: Path = DEFAULT_CARDS_DIR,
+    raw_root: Path = DEFAULT_RAW_ROOT,
+    gold_csv: Path = DEFAULT_GOLD_CSV,
+) -> list[dict]:
+    """One entry per registry row. Read-only; never touches data or the network."""
+    claims = _gold_claims(gold_csv)
+    counts: dict[str, int] = {}
+    for claim in claims:
+        counts[claim.dataset] = counts.get(claim.dataset, 0) + 1
+    entries = []
+    for record in load_registry(registry_csv):
+        slug = record.dataset_name.replace("/", "__")
+        entries.append(
+            {
+                "id": record.dataset_name,
+                "platform": record.platform,
+                "format": record.format,
+                "license": record.license,
+                "revision": record.dataset_revision,
+                "materialized": (raw_root / slug).is_dir(),
+                "card": (cards_dir / f"{slug}.md").is_file(),
+                "gold_claims": counts.get(record.dataset_name, 0),
+            }
+        )
+    return entries
+
+
+def _no_checker_result(claim: Claim) -> CheckResult:
+    return CheckResult(
+        claim_id=claim.claim_id,
+        dataset=claim.dataset,
+        checker_id="none",
+        outcome="no_checker",
+        expected_value=claim.expected_value,
+        reason=f"no deterministic checker for claim type {claim.claim_type.value}",
+    )
+
+
+def run_deterministic_audit(
+    dataset: str,
+    *,
+    documentation: str = "",
+    notes: str = "",
+    gold_csv: Path = DEFAULT_GOLD_CSV,
+    raw_root: Path = DEFAULT_RAW_ROOT,
+    runs_base: Path = DEFAULT_RUNS_BASE,
+    now: datetime | None = None,
+) -> dict:
+    """Audit one registry dataset with the deterministic checkers and persist the report.
+
+    Returns the run record. Raises :class:`ApiError` for unknown datasets, missing
+    materialized data, and occupied output directories. Never calls an LLM and never reads
+    a credential.
+    """
+    if dataset not in _registry_names():
+        raise ApiError(
+            404, "unknown_dataset", f"unknown dataset {dataset!r}; it is not in the pilot registry"
+        )
+    if documentation and len(documentation) > MAX_DOCUMENTATION_CHARS:
+        raise ApiError(
+            400, "bad_request", "documentation exceeds the 200000-character local-read limit"
+        )
+    if notes and len(notes) > MAX_NOTES_CHARS:
+        raise ApiError(400, "bad_request", "notes exceeds the 1000-character limit")
+
+    claims = _claims_for_dataset(dataset, gold_csv)
+    if not claims:
+        raise ApiError(
+            422, "no_gold_claims", f"{dataset!r} has no gold claims, so there is nothing to audit"
+        )
+
+    needs_table = any(checker_for(c) is not None for c in claims)
+    table = None
+    if needs_table:
+        try:
+            table = table_io.table_for(dataset, raw_root)
+        except (FileNotFoundError, ValueError):
+            raise ApiError(
+                422,
+                "dataset_not_materialized",
+                f"{dataset!r} has no materialized download, so its checkers have no table to read",
+            ) from None
+        except Exception as exc:
+            raise ApiError(
+                422, "table_load_error", f"{type(exc).__name__} while loading {dataset!r}"
+            ) from None
+
+    moment = now or datetime.now(UTC)
+    results: list[CheckResult] = []
+    for claim in claims:
+        if table is None or checker_for(claim) is None:
+            results.append(_no_checker_result(claim))
+            continue
+        try:
+            results.append(run_checker(claim, table))
+        except Exception as exc:
+            results.append(
+                CheckResult(
+                    claim_id=claim.claim_id,
+                    dataset=claim.dataset,
+                    checker_id=checker_for(claim)[0],
+                    outcome="checker_error",
+                    expected_value=claim.expected_value,
+                    reason=f"{type(exc).__name__} while checking this claim",
+                )
+            )
+
+    by_id = {c.claim_id: c for c in claims}
+    verdicts = []
+    for result in results:
+        claim = by_id[result.claim_id]
+        implemented = str(result.outcome) != "no_checker"
+        try:
+            verdicts.append(
+                to_verdict(result, claim, evaluated_at=moment, checker_implemented=implemented)
+            )
+        except Exception as exc:
+            raise ApiError(
+                500, "internal", "verdict mapping failed; nothing was persisted"
+            ) from exc
+
+    by_verdict: dict[str, int] = {}
+    claim_records = []
+    for verdict in verdicts:
+        claim = by_id[verdict.claim_id]
+        by_verdict[verdict.verdict.value] = by_verdict.get(verdict.verdict.value, 0) + 1
+        claim_records.append(
+            {
+                "claim_id": verdict.claim_id,
+                "dataset": claim.dataset,
+                "claim_type": claim.claim_type.value,
+                "quote": claim.quote,
+                "doc_location": claim.doc_location,
+                "testability": claim.testability.value,
+                "referenced_column": claim.referenced_column,
+                "expected_value": verdict.expected_value,
+                "observed_value": verdict.observed_value,
+                "verdict": verdict.verdict.value,
+                "checker": verdict.checker.checker_id,
+                "reason": verdict.reason,
+                "evidence": [
+                    {
+                        "source": e.source_url,
+                        "retrieved_on": e.retrieved_on.isoformat(),
+                        "quote": e.quote,
+                    }
+                    for e in verdict.evidence
+                ],
+            }
+        )
+
+    out_dir = default_run_dir(runs_base, now=moment)
+    target = out_dir / REPORT_JSON_NAME
+    if target.exists():
+        raise ApiError(
+            409, "report_exists", "this run directory is already occupied; nothing was overwritten"
+        )
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    run = {
+        "id": out_dir.name,
+        "dataset": dataset,
+        "method": "deterministic",
+        "status": "completed",
+        "created_at": moment.isoformat(timespec="seconds"),
+        "protocol_version": "1.1",
+        "gold_total": len(claims),
+        "mock": False,
+        "documentation_chars": len(documentation or ""),
+        "documentation_sha256": (
+            hashlib.sha256((documentation or "").encode("utf-8")).hexdigest()
+            if documentation
+            else None
+        ),
+        "notes": notes or "",
+        "summary": {"total": len(claims), "by_verdict": by_verdict},
+        "claims": claim_records,
+    }
+    target.write_text(json.dumps(_jsonable(run), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    with (out_dir / REPORT_CSV_NAME).open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(CSV_COLUMNS))
+        writer.writeheader()
+        for record in claim_records:
+            writer.writerow({key: record.get(key) or "" for key in CSV_COLUMNS})
+    return run
+
+
+def _read_report(runs_base: Path, run_id: str) -> dict:
+    path = runs_base / run_id / REPORT_JSON_NAME
+    if not path.is_file():
+        raise ApiError(404, "report_not_found", f"no audit report {run_id!r}")
+    with path.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def list_runs(runs_base: Path = DEFAULT_RUNS_BASE) -> list[dict]:
+    """Newest first. Summaries only; use get_run for the claims array."""
+    runs = []
+    if not runs_base.is_dir():
+        return runs
+    for path in sorted(runs_base.iterdir(), reverse=True):
+        report = path / REPORT_JSON_NAME
+        if not path.is_dir() or not report.is_file():
+            continue
+        try:
+            with report.open(encoding="utf-8") as handle:
+                record = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        record = dict(record)
+        record.pop("claims", None)
+        record["claim_count"] = record.get("summary", {}).get("total", 0)
+        runs.append(record)
+    return runs
+
+
+def get_run(runs_base: Path, run_id: str) -> dict:
+    return _read_report(runs_base, run_id)
+
+
+def get_claim(runs_base: Path, run_id: str, claim_id: str) -> dict:
+    record = _read_report(runs_base, run_id)
+    for claim in record.get("claims", []):
+        if claim.get("claim_id") == claim_id:
+            return {"claim": claim, "run_id": run_id, "dataset": record.get("dataset")}
+    raise ApiError(404, "claim_not_found", f"claim {claim_id!r} is not part of audit {run_id!r}")
+
+
+def list_reports(runs_base: Path = DEFAULT_RUNS_BASE) -> list[dict]:
+    return [
+        {
+            "id": run["id"],
+            "dataset": run.get("dataset"),
+            "created_at": run.get("created_at"),
+            "status": run.get("status"),
+            "formats": ["json", "csv"],
+        }
+        for run in list_runs(runs_base)
+    ]
+
+
+def report_bytes(runs_base: Path, run_id: str, format: str) -> tuple[bytes, str, str]:
+    """Return (body, media type, filename) for a stored report file."""
+    if format not in ("json", "csv"):
+        raise ApiError(
+            400, "bad_request", f"unsupported report format {format!r}; supported: json, csv"
+        )
+    name = REPORT_JSON_NAME if format == "json" else REPORT_CSV_NAME
+    path = runs_base / run_id / name
+    if not path.is_file():
+        raise ApiError(404, "report_not_found", f"no {format} report for audit {run_id!r}")
+    return (
+        path.read_bytes(),
+        ("application/json" if format == "json" else "text/csv"),
+        f"deterministic-audit-{run_id}.{format}",
+    )

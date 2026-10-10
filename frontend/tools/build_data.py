@@ -68,7 +68,9 @@ register = {
         for r in registry
     ],
 }
-(OUT / "register.json").write_text(json.dumps(register, indent=2) + "\n", encoding="utf-8")
+(OUT / "register.json").write_text(
+    json.dumps(register, indent=2) + "\n", encoding="utf-8", newline="\n"
+)
 
 methodology = {
     "protocol_version": PROTOCOL_VERSION,
@@ -84,7 +86,9 @@ methodology = {
     "report_files": ["extraction-results.json", "extraction-results.csv"],
     "mvp_claim_types": sorted(t.value for t in MVP_TYPES),
 }
-(OUT / "methodology.json").write_text(json.dumps(methodology, indent=2) + "\n", encoding="utf-8")
+(OUT / "methodology.json").write_text(
+    json.dumps(methodology, indent=2) + "\n", encoding="utf-8", newline="\n"
+)
 
 # A small, real sample of deterministic checker findings from the committed oracle run.
 # Presented in the UI as repository records, never as the outcome of a mock audit.
