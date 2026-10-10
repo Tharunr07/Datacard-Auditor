@@ -110,10 +110,25 @@
 
   function fillDatasets() {
     var sel = document.getElementById("ds-registry");
-    sel.innerHTML = '<option value="">— choose —</option>' + REGISTER.datasets.map(function (d) {
-      return '<option value="' + DCA.esc(d.id) + '">' + DCA.esc(d.id) +
-        " (" + d.claims + " gold claims, " + DCA.esc(d.format) + ")</option>";
-    }).join("");
+    function render(list) {
+      sel.innerHTML = '<option value="">— choose —</option>' + list.map(function (d) {
+        var label = d.id + " (" + (d.claims != null ? d.claims : d.gold_claims) + " gold claims, " + DCA.esc(d.format) + ")";
+        if (d.materialized === false) label += " — data not downloaded";
+        return '<option value="' + DCA.esc(d.id) + '">' + label + "</option>";
+      }).join("");
+    }
+    if (!DCA.isMockMode() && DCA_API.current().listDatasets) {
+      DCA_API.current().listDatasets().then(function (list) {
+        render(list.map(function (d) {
+          return { id: d.id, claims: d.gold_claims, format: d.format, materialized: d.materialized };
+        }));
+      }).catch(function (err) {
+        fail("ds-error", ["Dataset list unavailable: " + err.message]);
+        render(REGISTER.datasets);
+      });
+      return;
+    }
+    render(REGISTER.datasets);
   }
 
   function fillConfig() {

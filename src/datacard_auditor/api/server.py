@@ -1,0 +1,283 @@
+"""HTTP transport for the deterministic audit API.
+
+Standard library only (``http.server``). Exact-path routing, JSON bodies, no
+authentication: the server binds loopback by default and no endpoint reads, writes, logs,
+or returns a credential. See ``docs/backend-http-api.md`` for the contract; this module
+implements it and nothing else.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, unquote, urlparse
+
+from . import service
+from .service import ApiError
+
+logger = logging.getLogger(__name__)
+
+MAX_BODY_BYTES = 1024 * 1024
+
+RUN_ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{6}Z$")
+CLAIM_ID_RE = re.compile(r"^CLM-\d{4}$")
+
+
+def _envelope(code: str, message: str) -> bytes:
+    return (json.dumps({"error": code, "message": message}) + "\n").encode("utf-8")
+
+
+class ApiHandler(BaseHTTPRequestHandler):
+    """One handler instance per request. All state lives on the server object."""
+
+    server_version = "DatacardAuditorAPI/1.0"
+
+    @property
+    def _service_paths(self) -> dict:
+        return self.server.service_paths  # type: ignore[attr-defined]
+
+    # -- plumbing ------------------------------------------------------------
+
+    def log_message(self, fmt: str, *args: object) -> None:
+        logger.info("%s - %s", self.address_string(), fmt % args)
+
+    def _send_json(self, status: int, payload: object) -> None:
+        body = (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self._send_cors()
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_cors(self) -> None:
+        # The loopback API carries no credentials and reads none, so a permissive
+        # origin policy only lets a local page call it. Documented in
+        # docs/backend-http-api.md; without this, file:// pages cannot fetch at all.
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def _send_error(self, status: int, code: str, message: str) -> None:
+        body = _envelope(code, message)
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self._send_cors()
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json_body(self) -> object:
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except (TypeError, ValueError) as exc:
+            raise ApiError(411, "bad_request", "POST requires a Content-Length header") from exc
+        if length > MAX_BODY_BYTES:
+            # Drain a bounded prefix so the client observes the 413 instead of a reset.
+            # Absurd claimed lengths stop early and drop the connection, so unread bytes
+            # can never desynchronise a subsequent request.
+            remaining = length
+            while remaining > 0 and length - remaining <= MAX_BODY_BYTES + 65536:
+                chunk = self.rfile.read(min(65536, remaining))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+            self.close_connection = True
+            raise ApiError(413, "payload_too_large", "request body exceeds the 1 MiB limit")
+        raw = self.rfile.read(length) if length else b""
+        if not raw.strip():
+            raise ApiError(400, "bad_request", "request body is empty")
+        try:
+            return json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise ApiError(400, "bad_request", "request body is not valid JSON") from exc
+
+    def _run_id_or_400(self, value: str) -> str:
+        if not RUN_ID_RE.match(value):
+            raise ApiError(400, "bad_request", f"malformed audit id {value!r}")
+        return value
+
+    def _claim_id_or_400(self, value: str) -> str:
+        if not CLAIM_ID_RE.match(value):
+            raise ApiError(400, "bad_request", f"malformed claim id {value!r}")
+        return value
+
+    # -- routing ---------------------------------------------------------------
+
+    def do_GET(self) -> None:
+        try:
+            self._route_get()
+        except ApiError as exc:
+            self._send_error(exc.status, exc.code, exc.message)
+        except BrokenPipeError:
+            pass
+        except Exception:
+            logger.exception("unhandled error serving GET %s", self.path)
+            self._send_error(500, "internal", "unexpected error")
+
+    def do_POST(self) -> None:
+        try:
+            self._route_post()
+        except ApiError as exc:
+            self._send_error(exc.status, exc.code, exc.message)
+        except BrokenPipeError:
+            pass
+        except Exception:
+            logger.exception("unhandled error serving POST %s", self.path)
+            self._send_error(500, "internal", "unexpected error")
+
+    def _method_not_allowed(self) -> None:
+        self._send_error(405, "method_not_allowed", f"method {self.command} is not supported here")
+
+    def do_PUT(self) -> None:
+        self._method_not_allowed()
+
+    def do_DELETE(self) -> None:
+        self._method_not_allowed()
+
+    def do_PATCH(self) -> None:
+        self._method_not_allowed()
+
+    def do_OPTIONS(self) -> None:
+        # CORS preflight. No credentials are involved, so any origin may proceed to the
+        # loopback API; the substantive method checks still apply afterwards.
+        self.send_response(204)
+        self._send_cors()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _route_get(self) -> None:
+        parts = [p for p in urlparse(self.path).path.split("/") if p]
+        if any(unquote(p) in (".", "..") for p in parts):
+            self._send_error(400, "bad_request", "path traversal is not accepted")
+            return
+        paths = self._service_paths
+        if parts == ["api", "health"]:
+            self._send_json(
+                200,
+                {
+                    "status": "ok",
+                    "protocol_version": "1.1",
+                    "prompt_version": "extract-v3",
+                    "method": "deterministic",
+                },
+            )
+            return
+        if parts == ["api", "datasets"]:
+            self._send_json(
+                200,
+                {
+                    "datasets": service.list_datasets(
+                        registry_csv=paths["registry_csv"],
+                        cards_dir=paths["cards_dir"],
+                        raw_root=paths["raw_root"],
+                        gold_csv=paths["gold_csv"],
+                    )
+                },
+            )
+            return
+        if parts == ["api", "audits"]:
+            self._send_json(200, {"runs": service.list_runs(paths["runs_base"])})
+            return
+        if parts == ["api", "reports"]:
+            self._send_json(200, {"reports": service.list_reports(paths["runs_base"])})
+            return
+        if len(parts) == 3 and parts[:2] == ["api", "audits"]:
+            run_id = self._run_id_or_400(parts[2])
+            self._send_json(200, {"run": service.get_run(paths["runs_base"], run_id)})
+            return
+        if len(parts) == 4 and parts[:2] == ["api", "audits"] and parts[3] == "results":
+            run_id = self._run_id_or_400(parts[2])
+            record = service.get_run(paths["runs_base"], run_id)
+            self._send_json(
+                200,
+                {
+                    "id": record["id"],
+                    "dataset": record.get("dataset"),
+                    "status": record.get("status"),
+                    "summary": record.get("summary"),
+                    "claims": record.get("claims", []),
+                },
+            )
+            return
+        if len(parts) == 5 and parts[:2] == ["api", "audits"] and parts[3] == "claims":
+            run_id = self._run_id_or_400(parts[2])
+            claim_id = self._claim_id_or_400(parts[4])
+            self._send_json(200, service.get_claim(paths["runs_base"], run_id, claim_id))
+            return
+        if len(parts) == 4 and parts[:2] == ["api", "reports"] and parts[3] == "download":
+            run_id = self._run_id_or_400(parts[2])
+            query = parse_qs(urlparse(self.path).query)
+            body, media_type, filename = service.report_bytes(
+                paths["runs_base"], run_id, (query.get("format", [""])[0] or "")
+            )
+            self.send_response(200)
+            self.send_header("Content-Type", media_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        self._send_error(404, "unknown_route", f"no route for {self.command} {self.path}")
+
+    def _route_post(self) -> None:
+        parts = [p for p in urlparse(self.path).path.split("/") if p]
+        if parts != ["api", "audits"]:
+            if len(parts) >= 2 and parts[0] == "api":
+                self._send_error(
+                    405, "method_not_allowed", f"method {self.command} is not supported here"
+                )
+            else:
+                self._send_error(404, "unknown_route", f"no route for {self.command} {self.path}")
+            return
+        payload = self._read_json_body()
+        if not isinstance(payload, dict):
+            raise ApiError(400, "bad_request", "request body must be a JSON object")
+        dataset = payload.get("dataset")
+        if not isinstance(dataset, str) or not dataset.strip():
+            raise ApiError(400, "bad_request", "field 'dataset' is required and must be a string")
+        method = payload.get("method", "deterministic")
+        if method != "deterministic":
+            raise ApiError(
+                501,
+                "extraction_not_supported",
+                "only method 'deterministic' is supported over HTTP; "
+                "LLM extraction stays in the operator CLI so credentials "
+                "never enter the browser path",
+            )
+        documentation = payload.get("documentation", "")
+        if documentation is not None and not isinstance(documentation, str):
+            raise ApiError(400, "bad_request", "field 'documentation' must be a string")
+        notes = payload.get("notes", "")
+        if notes is not None and not isinstance(notes, str):
+            raise ApiError(400, "bad_request", "field 'notes' must be a string")
+        paths = self._service_paths
+        record = service.run_deterministic_audit(
+            dataset.strip(),
+            documentation=documentation or "",
+            notes=notes or "",
+            gold_csv=paths["gold_csv"],
+            raw_root=paths["raw_root"],
+            runs_base=paths["runs_base"],
+        )
+        self._send_json(201, {"run": record})
+
+
+def make_server(host: str = "127.0.0.1", port: int = 8000, **paths: object) -> ThreadingHTTPServer:
+    """Build the server. ``paths`` overrides service file locations (used by tests)."""
+    defaults: dict = {
+        "gold_csv": service.DEFAULT_GOLD_CSV,
+        "registry_csv": service.DEFAULT_REGISTRY_CSV,
+        "cards_dir": service.DEFAULT_CARDS_DIR,
+        "raw_root": service.DEFAULT_RAW_ROOT,
+        "runs_base": service.DEFAULT_RUNS_BASE,
+    }
+    defaults.update(paths)
+    server = ThreadingHTTPServer((host, port), ApiHandler)
+    server.service_paths = defaults  # type: ignore[attr-defined]
+    return server
+
+
+__all__ = ["ApiHandler", "make_server"]

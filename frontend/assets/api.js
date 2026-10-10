@@ -1,9 +1,9 @@
 /* DataCard Auditor frontend — service layer.
    Mock mode is the default and is always banner-labeled (see app.js).
-   Real mode is a stub: NO HTTP API EXISTS in this repository (the backend is a
-   Python CLI + library: `python -m datacard_auditor.llm.evaluate`). Every real-mode
-   call therefore fails closed with a missing-endpoint error that names the capability
-   the UI needs. Replace RealService with fetch() calls if such an API is ever added.
+   Real mode calls the loopback deterministic audit API
+   (`python -m datacard_auditor.api`, see docs/backend-http-api.md) and fails closed
+   whenever the API is unreachable or an operation is unsupported: errors surface in
+   the page's error state, never as mock data.
 
    Nothing here touches credentials. API keys stay server-side, always.
 */
@@ -12,24 +12,9 @@
   "use strict";
 
   var MISSING_ENDPOINTS = [
-    "POST /api/audits — submit an audit (dataset + documentation + config)",
-    "GET /api/audits — list audit runs",
-    "GET /api/audits/{id} — run status and progress",
-    "GET /api/audits/{id}/results — scored claims",
-    "GET /api/audits/{id}/claims/{claim_id} — one claim with evidence",
-    "GET /api/reports — list generated reports",
-    "GET /api/reports/{id}/download — download JSON/CSV report"
+    "POST /api/audits with method=llm — LLM extraction over HTTP (501; use the operator CLI with server-side credentials)",
+    "Arbitrary dataset file upload — the backend loads pinned local materializations only"
   ];
-
-  function missingEndpoint(what) {
-    var err = new Error(
-      "Backend endpoint unavailable: " + what + ". " +
-      "This repository ships no HTTP API (see MISSING_ENDPOINTS in assets/api.js). " +
-      "Stay in mock mode for UI development."
-    );
-    err.code = "NO_BACKEND";
-    return err;
-  }
 
   function latency() {
     return new Promise(function (resolve) { setTimeout(resolve, 250); });
@@ -55,6 +40,10 @@
   var MockService = {
     mode: "mock",
     missingEndpoints: MISSING_ENDPOINTS.slice(),
+
+    listDatasets: function () {
+      return loadJson("data/register.json").then(function (reg) { return reg.datasets; });
+    },
 
     listRuns: function () {
       return latency().then(function () {
@@ -157,26 +146,188 @@
     }
   };
 
-  /* ---- Real service stub: fails closed until an HTTP API exists ---- */
+  /* ---- Still unsupported over HTTP (documented in docs/backend-http-api.md §2) ---- */
+
+  var MISSING_ENDPOINTS = [
+    "POST /api/audits with method=llm — LLM extraction over HTTP (501; use the operator CLI with server-side credentials)",
+    "Arbitrary dataset file upload — the backend loads pinned local materializations only"
+  ];
+
+  /* ---- Real service: fetch() against the loopback API. Fails closed. ---- */
+
+  function apiError(prefix, status, body) {
+    var detail = "";
+    try {
+      var parsed = JSON.parse(body);
+      if (parsed && parsed.error) detail = ": " + parsed.error + " — " + (parsed.message || "");
+    } catch (e) {
+      if (body) detail = ": HTTP " + status;
+    }
+    var err = new Error(prefix + " failed (HTTP " + status + ")" + detail);
+    err.code = status === 404 ? "NOT_FOUND" : "API_ERROR";
+    err.status = status;
+    return err;
+  }
+
+  function toCsv(run) {
+    var head = ["claim_id", "dataset", "claim_type", "verdict", "expected_value", "observed_value", "evidence"];
+    function cell(v) {
+      v = String(v == null ? "" : v);
+      return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+    var lines = [head.join(",")];
+    (run.claims || []).forEach(function (c) {
+      var evidence = Array.isArray(c.evidence)
+        ? c.evidence.map(function (e) { return e.quote || ""; }).join(" | ")
+        : (c.evidence || "");
+      lines.push(head.map(function (k) {
+        return cell(k === "evidence" ? evidence : c[k]);
+      }).join(","));
+    });
+    return lines.join("\n") + "\n";
+  }
+
+  // Real claim records carry evidence as an array of {source, retrieved_on, quote}.
+  // Pages render a string, so normalise at the service boundary — never in pages.
+  function normaliseClaim(c) {
+    var out = {};
+    Object.keys(c || {}).forEach(function (k) { out[k] = c[k]; });
+    if (Array.isArray(out.evidence)) {
+      out.evidence = out.evidence.map(function (e) {
+        return (e.quote || "") + " [" + (e.source || "evidence") + "]";
+      }).join("\n");
+    }
+    if (out.observed_value == null) out.observed_value = "";
+    return out;
+  }
+
+  function normaliseRun(run) {
+    run.claims = (run.claims || []).map(normaliseClaim);
+    return run;
+  }
 
   var RealService = {
     mode: "real",
     missingEndpoints: MISSING_ENDPOINTS.slice(),
-    baseUrl: (function () {
+    baseUrl: function () {
       try {
         var q = new URLSearchParams(window.location.search);
-        return q.get("apiBase") || window.localStorage.getItem("dca-api-base") || "";
+        return (q.get("apiBase") || window.localStorage.getItem("dca-api-base") || "").replace(/\/$/, "");
       } catch (e) {
         return "";
       }
-    })(),
-    _unavailable: function (what) { return Promise.reject(missingEndpoint(what)); },
-    listRuns: function () { return this._unavailable("GET /api/audits"); },
-    getRun: function () { return this._unavailable("GET /api/audits/{id}"); },
-    startRun: function () { return this._unavailable("POST /api/audits"); },
-    advanceRun: function () { return this._unavailable("GET /api/audits/{id}"); },
-    deleteRun: function () { return this._unavailable("DELETE /api/audits/{id}"); },
-    buildReport: function () { return this._unavailable("GET /api/reports/{id}/download"); }
+    },
+    _get: function (path) {
+      var base = this.baseUrl();
+      if (!base) {
+        return Promise.reject(Object.assign(
+          new Error("No API base URL configured. Set one in Settings, then switch to real mode."),
+          { code: "NO_BACKEND" }));
+      }
+      return fetch(base + path).then(function (r) {
+        if (!r.ok) {
+          return r.text().then(function (t) { throw apiError("GET " + path, r.status, t); });
+        }
+        return r.json();
+      }).catch(function (err) {
+        if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
+        var net = new Error("Backend unreachable at " + base + " (" + (err && err.message || err) + "). Is the API server running?");
+        net.code = "NO_BACKEND";
+        throw net;
+      });
+    },
+    health: function () { return this._get("/api/health"); },
+    listDatasets: function () {
+      return this._get("/api/datasets").then(function (p) { return p.datasets || []; });
+    },
+    listRuns: function () {
+      return this._get("/api/audits").then(function (p) { return p.runs || []; });
+    },
+    getRun: function (id) {
+      return this._get("/api/audits/" + encodeURIComponent(id)).then(function (p) {
+        return normaliseRun(p.run);
+      });
+    },
+    startRun: function (spec) {
+      var base = this.baseUrl();
+      if (!base) {
+        return Promise.reject(Object.assign(
+          new Error("No API base URL configured. Set one in Settings, then switch to real mode."),
+          { code: "NO_BACKEND" }));
+      }
+      return fetch(base + "/api/audits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dataset: spec && spec.dataset,
+          documentation: spec && spec.documentation ? spec.documentation.text : "",
+          notes: spec && spec.config && spec.config.out_dir ? ("out_dir=" + spec.config.out_dir) : ""
+        })
+      }).then(function (r) {
+        if (r.status === 201 || r.ok) return r.json();
+        return r.text().then(function (t) { throw apiError("POST /api/audits", r.status, t); });
+      }).then(function (p) { return normaliseRun(p.run); })
+      .catch(function (err) {
+        if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
+        var net = new Error("Backend unreachable at " + base + " (" + (err && err.message || err) + "). Is the API server running?");
+        net.code = "NO_BACKEND";
+        throw net;
+      });
+    },
+    advanceRun: function (id) {
+      // Deterministic audits complete synchronously server-side; there is no
+      // intermediate state to advance. Re-read the run instead of simulating steps.
+      return this.getRun(id);
+    },
+    deleteRun: function () {
+      return Promise.reject(Object.assign(
+        new Error("Runs are immutable audit artifacts and cannot be deleted via the API."),
+        { code: "UNSUPPORTED" }));
+    },
+    buildReport: function (id, format) {
+      if (format !== "json" && format !== "csv") {
+        return Promise.reject(Object.assign(
+          new Error("Unsupported report format: " + format + ". Supported: json, csv."),
+          { code: "VALIDATION" }));
+      }
+      return this.getRun(id).then(function (run) {
+        if (run.status !== "completed") {
+          var err = new Error("Report unavailable: run is " + run.status + ", not completed.");
+          err.code = "NOT_READY";
+          throw err;
+        }
+        return { runId: id, format: format, mock: false };
+      });
+    },
+    downloadReport: function (id, format) {
+      var base = this.baseUrl();
+      if (!base) return Promise.reject(Object.assign(new Error("No API base URL configured."), { code: "NO_BACKEND" }));
+      return fetch(base + "/api/reports/" + encodeURIComponent(id) + "/download?format=" + encodeURIComponent(format))
+        .then(function (r) {
+          if (!r.ok) {
+            return r.text().then(function (t) { throw apiError("GET report download", r.status, t); });
+          }
+          return r.blob().then(function (blob) {
+            return { blob: blob, filename: "deterministic-audit-" + id + "." + format, mock: false };
+          });
+        }).catch(function (err) {
+          if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
+          var net = new Error("Backend unreachable at " + base + ". Is the API server running?");
+          net.code = "NO_BACKEND";
+          throw net;
+        });
+    }
+  };
+
+  // Mock-side download helper shared with reports.html (bytes built from the stored run).
+  MockService.downloadReport = function (id, format) {
+    return this.buildReport(id, format).then(function (rep) {
+      var text = format === "json"
+        ? JSON.stringify(rep.run, null, 2)
+        : toCsv(rep.run);
+      var name = format === "json" ? "extraction-results.json" : "extraction-results.csv";
+      return { blob: new Blob([text], { type: format === "json" ? "application/json" : "text/csv" }), filename: name, mock: true };
+    });
   };
 
   window.DCA_API = {

@@ -44,10 +44,12 @@
 </ul>
 <h3>Mock (explicitly labeled everywhere it appears)</h3>
 <ul>
-<li>Audit submission, run progress, results tables, claim outcomes, report downloads, and run history — all simulated from bundled sample data in this browser.</li>
+<li>Audit submission, run progress, results tables, claim outcomes, report downloads, and run history — all simulated from bundled sample data in this browser while in mock mode.</li>
+<li>Switch to real mode (append <code>?api=real</code> to any page URL once, with a base URL saved above) to call the loopback API at <code>python -m datacard_auditor.api</code>; every failure then surfaces as an error state, never as mock data.</li>
 </ul>
 <h3>Missing backend capabilities</h3>
 <ul id="missing-list"></ul>
+<p class="hint">Implemented since: the nine endpoints above. Still unsupported: LLM extraction over HTTP and arbitrary dataset file upload.</p>
 </section>
 
 <section class="card" style="margin-top:1rem" aria-labelledby="sec-h">
@@ -82,9 +84,23 @@
   }
   Promise.all([loadJson("data/methodology.json"), loadJson("data/register.json")]).then(function (pair) {
     var m = pair[0], reg = pair[1];
-    document.getElementById("mode-box").innerHTML =
-      "<dl class='kv'><dt>Mode</dt><dd>" + (DCA.isMockMode() ? "Mock (no backend connected)" : "Real (experimental — no backend endpoints exist yet)") + "</dd>" +
-      "<dt>Saved base URL</dt><dd>" + DCA.esc(DCA_API.forMode("real").baseUrl || "(none)") + "</dd></dl>";
+    var real = !DCA.isMockMode();
+    var modeBox = "<dl class='kv'><dt>Mode</dt><dd>" +
+      (real ? "Real — loopback API" : "Mock (no backend connected)") + "</dd>" +
+      "<dt>Saved base URL</dt><dd>" + DCA.esc(DCA_API.forMode("real").baseUrl() || "(none)") + "</dd>" +
+      "<dt>Connectivity</dt><dd id='health-line'>not checked</dd></dl>";
+    document.getElementById("mode-box").innerHTML = modeBox;
+    if (real) {
+      DCA_API.current().health().then(function (h) {
+        document.getElementById("health-line").textContent =
+          "reachable — protocol " + h.protocol_version + ", prompt " + h.prompt_version +
+          ", method " + h.method;
+      }).catch(function (err) {
+        document.getElementById("health-line").textContent = "unreachable: " + err.message;
+      });
+    } else {
+      document.getElementById("health-line").textContent = "not applicable in mock mode";
+    }
     document.getElementById("meth-box").innerHTML =
       "<dl class='kv'><dt>Protocol</dt><dd>" + DCA.esc(m.protocol_version) + "</dd>" +
       "<dt>Prompt</dt><dd>" + DCA.esc(m.prompt_version) + " (advisory cap " + DCA.esc(String(m.max_claims_per_dataset)) + ", unenforced)</dd>" +
