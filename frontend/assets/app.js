@@ -8,6 +8,7 @@
   var NAV = [
     ["index.html", "Dashboard"],
     ["new-audit.html", "New audit"],
+    ["extraction.html", "LLM extract"],
     ["progress.html", "Runs"],
     ["results.html", "Results"],
     ["reports.html", "Reports"],

@@ -51,6 +51,31 @@ Explicitly **unsupported**, each with a documented error, never a fabricated suc
 | A registry dataset with no materialized data | `422 dataset_not_materialized` | Checkers need the downloaded table; the API never fetches |
 | Rewriting history (overwrite an existing report) | `409 report_exists` | Same rule as `EvaluationArtifactExistsError` |
 
+## 2b. LLM extraction endpoint (added after the deterministic API)
+
+`POST /api/extractions` runs the **existing** extraction pipeline
+(`pipeline.ClaimExtractor` + provider abstraction) and nothing else. It produces
+**unscored claim drafts** — never verdicts, never checker outcomes.
+
+Request (JSON object, ≤1 MiB):
+`{"documentation": {"dataset": "<name>", "text": "<verbatim documentation ≤200000 chars>"}, "model": "<optional override id>", "max_attempts": <1..10, default 3>}`.
+`allow_corrupted` is fixed `false` per protocol; corrupted documentation is refused, not scored.
+
+Behavior: the server builds the provider client from its own environment
+(`providers.build_client()`); a missing credential or model aborts with `503`
+(`credential_not_configured` / `model_not_configured`) **before any request**, and nothing is
+persisted. Otherwise `ClaimExtractor.extract()` runs with its built-in retries, validation,
+and quote/atomicity guards, and the result is returned as-is:
+`200 {"extraction": {status, claims[] (each `claim_id` + validated payload), attempts,
+errors[], failure_kind, model, protocol_version, prompt_version}}`.
+A refused corrupted-documentation run is `422 documentation_refused`; any other pipeline
+failure is returned as a `FAILED` record with its `failure_kind`, never as a fabricated
+success. Responses contain no verdicts, no observed values, no checker outcomes, no secrets.
+
+Timeouts: the provider client's configured timeout governs each call; the HTTP layer adds
+none, and `ThreadingHTTPServer` isolates a slow request on its own thread. A provider-side
+timeout surfaces as a `FAILED` record naming the provider error, never as invented claims.
+
 ## 3. Endpoints
 
 Conventions: `2xx` with JSON bodies; errors as `{"error": code, "message": text}`; `GET` never
@@ -114,7 +139,7 @@ format, `404` when absent. The bytes are exactly the persisted artifact.
 | Method \ path | `/api/health`, `/api/datasets`, `/api/audits`, `/api/reports`, …ids… | anything else |
 |---|---|---|
 | `GET` | as above | `404 unknown_route` |
-| `POST` | only `/api/audits` | `405 method_not_allowed` |
+| `POST` | only `/api/audits` and `/api/extractions` | `405 method_not_allowed` |
 | `OPTIONS` | `204` CORS preflight on any path | `204` |
 | others | `405 method_not_allowed` | `404`/`405` |
 
@@ -122,8 +147,9 @@ format, `404` when absent. The bytes are exactly the persisted artifact.
 
 ## 5. Frontend mapping
 
-`frontend/assets/api.js` `RealService` implements these nine endpoints with `fetch()` against a
+`frontend/assets/api.js` `RealService` implements these endpoints with `fetch()` against a
 configurable base URL and no credential handling. Mock mode stays the default and stays labeled;
 real mode fails closed (network or 4xx/5xx surfaces as the page's error state, never as mock
-data). `MISSING_ENDPOINTS` is replaced by this contract: the only remaining unsupported
-operations are LLM extraction over HTTP and arbitrary file upload, both documented above.
+data). The dedicated `extraction.html` page drives `POST /api/extractions`; the audit wizard
+stays deterministic-only so the two methods can never be confused. `MISSING_ENDPOINTS` now
+names only what remains unsupported (LLM extraction is supported; arbitrary file upload is not).

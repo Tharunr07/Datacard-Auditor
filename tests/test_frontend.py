@@ -20,6 +20,7 @@ DATA = FRONTEND / "data"
 PAGES = [
     "index.html",
     "new-audit.html",
+    "extraction.html",
     "progress.html",
     "results.html",
     "claim.html",
@@ -101,6 +102,12 @@ def test_wizard_hooks_exist() -> None:
     text = (FRONTEND / "new-audit.html").read_text(encoding="utf-8")
     assert "table_io" not in text  # implementation detail stays out of the UI copy
     assert "materializ" in text, "wizard must explain the materialization model honestly"
+
+
+def test_extraction_page_hooks_exist() -> None:
+    parsed = _parse("extraction.html")
+    for hook in ("ex-dataset", "ex-text", "ex-model", "ex-submit", "ex-status", "extract-out"):
+        assert hook in parsed.ids, f"extraction page missing #{hook}"
 
 
 def test_results_and_claim_hooks_exist() -> None:
@@ -196,6 +203,7 @@ def test_frontend_paths_match_server_routes() -> None:
         ("/api/health", '"api", "health"'),
         ("/api/datasets", '"api", "datasets"'),
         ("/api/audits", '"api", "audits"'),
+        ("/api/extractions", '"api", "extractions"'),
         ("/api/reports", '"api", "reports"'),
     ):
         assert parts in server, f"server never routes {route}"
@@ -208,6 +216,7 @@ def test_frontend_paths_match_server_routes() -> None:
 def test_mock_labeling_is_present_where_mock_data_is_consumed() -> None:
     for page in (
         "index.html",
+        "extraction.html",
         "progress.html",
         "results.html",
         "claim.html",

@@ -17,6 +17,9 @@ import pytest
 
 from datacard_auditor.api import service as service_mod
 from datacard_auditor.api.server import make_server
+from datacard_auditor.api.service import ApiError, run_llm_extraction
+from datacard_auditor.llm.errors import ProviderError
+from datacard_auditor.llm.types import Documentation
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -268,3 +271,223 @@ def test_errors_carry_no_paths_or_secrets(server, monkeypatch) -> None:
         assert "gsk_test_secret_value_abc123" not in body
         assert "DATACARD_LLM_API_KEY" not in body
         assert runs_base not in body
+
+
+class StubExtractionClient:
+    """A model stand-in: canned responses, no network, no credential."""
+
+    def __init__(self, responses: list) -> None:
+        self.responses = list(responses)
+        self.calls = 0
+
+    def complete(self, messages: list, *, max_tokens: int = 4000) -> str:
+        self.calls += 1
+        if len(self.responses) > 1:
+            return self.responses.pop(0)
+        return self.responses[0]
+
+
+VALID_EXTRACTION_RESPONSE = json.dumps(
+    {
+        "claims": [
+            {
+                "quote": "The dataset holds 100 rows.",
+                "doc_location": "README.md, Overview",
+                "claim_type": "row count",
+                "testability": "testable",
+                "expected_value": "100 rows",
+                "count_unit": "rows",
+            },
+            {
+                "quote": "No value is ever missing.",
+                "doc_location": "README.md, Quality",
+                "claim_type": "missing values",
+                "testability": "testable",
+                "expected_value": "0 missing",
+                "referenced_column": "age",
+            },
+        ],
+    }
+)
+
+
+def _doc(
+    dataset: str = "scikit-learn/iris",
+    text: str = "The dataset holds 100 rows. No value is ever missing.",
+) -> object:
+
+    return Documentation(dataset=dataset, text=text)
+
+
+def test_extraction_returns_unscored_drafts() -> None:
+
+    record = run_llm_extraction(_doc(), client=StubExtractionClient([VALID_EXTRACTION_RESPONSE]))
+    extraction = record["extraction"]
+    assert extraction["status"] == "ok"
+    assert [c["claim_id"] for c in extraction["claims"]] == ["LLM-0001", "LLM-0002"]
+    assert extraction["claims"][0]["expected_value"] == "100 rows"
+    assert extraction["claims"][1]["referenced_column"] == "age"
+    assert record["meta"]["protocol_version"] == "1.1"
+    assert record["meta"]["prompt_version"] == "extract-v3"
+
+
+def test_extraction_record_carries_no_verdicts_or_observations() -> None:
+
+    record = run_llm_extraction(_doc(), client=StubExtractionClient([VALID_EXTRACTION_RESPONSE]))
+    blob = json.dumps(record)
+    for forbidden in (
+        "verdict",
+        "observed_value",
+        "checker_outcome",
+        "CONFIRMED",
+        "CONTRADICTED",
+        "column_schema_check",
+    ):
+        assert forbidden not in blob, f"extraction must not contain {forbidden}"
+
+
+def test_extraction_rejects_bad_input() -> None:
+
+    stub = StubExtractionClient([VALID_EXTRACTION_RESPONSE])
+    with pytest.raises(ApiError) as excinfo:
+        run_llm_extraction(_doc(text="   "), client=stub)
+    assert excinfo.value.status == 400
+    with pytest.raises(ApiError) as excinfo:
+        run_llm_extraction(_doc(text="x" * 200001), client=stub)
+    assert excinfo.value.status == 400
+    for bad_attempts in (0, 11, "3", None):
+        with pytest.raises(ApiError) as excinfo:
+            run_llm_extraction(_doc(), max_attempts=bad_attempts, client=stub)
+        assert excinfo.value.status == 400, bad_attempts
+    assert stub.calls == 0, "invalid input must never reach the model"
+
+
+def test_extraction_refuses_corrupted_documentation() -> None:
+
+    stub = StubExtractionClient([VALID_EXTRACTION_RESPONSE])
+    with pytest.raises(ApiError) as excinfo:
+        run_llm_extraction(_doc(text="� unreadable �"), client=stub)
+    assert excinfo.value.status == 422
+    assert excinfo.value.code == "documentation_refused"
+    assert stub.calls == 0
+
+
+def test_extraction_provider_failure_is_a_failed_record_not_invented_claims() -> None:
+
+    class TimingOut:
+        def complete(self, messages: list, *, max_tokens: int = 4000) -> str:
+            raise ProviderError("timed out after 5s")
+
+    record = run_llm_extraction(_doc(), client=TimingOut())
+    assert record["extraction"]["status"] == "failed"
+    assert record["extraction"]["claims"] == []
+    assert any("timed out" in error for error in record["extraction"]["errors"])
+
+
+def test_extraction_malformed_output_is_a_failed_record() -> None:
+
+    record = run_llm_extraction(
+        _doc(), max_attempts=1, client=StubExtractionClient(["not json at all"])
+    )
+    assert record["extraction"]["status"] == "failed"
+    assert record["extraction"]["failure_kind"] == "invalid_response"
+    assert record["extraction"]["claims"] == []
+
+
+def test_http_extraction_round_trip(server, monkeypatch) -> None:
+    monkeypatch.setattr(
+        service_mod, "build_client", lambda: StubExtractionClient([VALID_EXTRACTION_RESPONSE])
+    )
+    status, _headers, data = request(
+        server,
+        "POST",
+        "/api/extractions",
+        {
+            "documentation": {
+                "dataset": "scikit-learn/iris",
+                "text": "The dataset holds 100 rows. No value is ever missing.",
+            }
+        },
+    )
+    assert status == 200, data[:300]
+    record = json.loads(data.decode("utf-8"))
+    assert [c["claim_id"] for c in record["extraction"]["claims"]] == ["LLM-0001", "LLM-0002"]
+    assert "verdict" not in json.dumps(record)
+
+
+def test_http_extraction_model_override_reaches_the_record(server, monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    stub = StubExtractionClient([VALID_EXTRACTION_RESPONSE])
+    stub.config = SimpleNamespace(
+        model="orig", api_key_env="K", base_url="U", timeout=5, api_style="openai"
+    )
+    monkeypatch.setattr(service_mod, "build_client", lambda: stub)
+    status, _headers, data = request(
+        server,
+        "POST",
+        "/api/extractions",
+        {
+            "documentation": {"dataset": "scikit-learn/iris", "text": "Some text here."},
+            "model": "other/model",
+        },
+    )
+    assert status == 200, data[:300]
+    assert json.loads(data.decode("utf-8"))["extraction"]["model"] == "other/model"
+
+
+def test_http_extraction_without_configuration_is_503(server, monkeypatch) -> None:
+    body = {"documentation": {"dataset": "scikit-learn/iris", "text": "Some text here."}}
+    monkeypatch.delenv("DATACARD_LLM_API_KEY", raising=False)
+    monkeypatch.delenv("DATACARD_LLM_MODEL", raising=False)
+    status, _headers, data = request(server, "POST", "/api/extractions", body)
+    assert status == 503
+    assert json.loads(data.decode("utf-8"))["error"] == "model_not_configured"
+    monkeypatch.setenv("DATACARD_LLM_MODEL", "test/only-a-model-id")
+    status, _headers, data = request(server, "POST", "/api/extractions", body)
+    assert status == 503
+    assert json.loads(data.decode("utf-8"))["error"] == "credential_not_configured"
+
+
+def test_http_extraction_rejects_malformed_bodies(server) -> None:
+    status, _h, _d = request(server, "POST", "/api/extractions", raw=b"{oops")
+    assert status == 400
+    status, _h, _d = request(server, "POST", "/api/extractions", {})
+    assert status == 400
+    status, _h, _d = request(
+        server, "POST", "/api/extractions", {"documentation": {"dataset": "", "text": "x"}}
+    )
+    assert status == 400
+    status, _h, _d = request(
+        server, "POST", "/api/extractions", {"documentation": {"dataset": "d", "text": "  "}}
+    )
+    assert status == 400
+    status, _h, _d = request(
+        server,
+        "POST",
+        "/api/extractions",
+        {"documentation": {"dataset": "d", "text": "x"}, "max_attempts": 99},
+    )
+    assert status == 400
+    status, _h, _d = request(server, "GET", "/api/extractions")
+    assert status == 404
+
+
+def test_extraction_paths_never_echo_credentials(server, monkeypatch) -> None:
+    monkeypatch.setenv("DATACARD_LLM_API_KEY", "gsk_test_secret_value_abc123")
+    monkeypatch.setattr(
+        service_mod, "build_client", lambda: StubExtractionClient([VALID_EXTRACTION_RESPONSE])
+    )
+    bodies = []
+    _s, _h, data = request(
+        server,
+        "POST",
+        "/api/extractions",
+        {"documentation": {"dataset": "scikit-learn/iris", "text": "Some text here."}},
+    )
+    bodies.append(data.decode("utf-8"))
+    _s, _h, data = request(server, "POST", "/api/extractions", {"documentation": {"dataset": "d"}})
+    bodies.append(data.decode("utf-8"))
+    for body in bodies:
+        assert "gsk_test_secret_value_abc123" not in body
+        assert "DATACARD_LLM_API_KEY" not in body

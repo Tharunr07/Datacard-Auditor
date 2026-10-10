@@ -10,6 +10,7 @@ from .service import (
     list_runs,
     report_bytes,
     run_deterministic_audit,
+    run_llm_extraction,
 )
 
 __all__ = [
@@ -23,4 +24,5 @@ __all__ = [
     "make_server",
     "report_bytes",
     "run_deterministic_audit",
+    "run_llm_extraction",
 ]
