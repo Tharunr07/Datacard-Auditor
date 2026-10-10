@@ -21,7 +21,7 @@ requires HTTP in some browsers — prefer the server above.
 
 | Area | Location |
 |---|---|
-| Pages (dashboard, wizard, progress, results, claim, reports, history, settings) | `frontend/*.html` |
+| Pages (dashboard, wizard, progress, results, claim, reports, history, settings, LLM extraction) | `frontend/*.html` |
 | Design system | `frontend/assets/styles.css` |
 | Shared app (nav, mock banner, store, badges) | `frontend/assets/app.js` |
 | Service layer (mock default-ON + real stub) | `frontend/assets/api.js` |
@@ -41,11 +41,13 @@ requires HTTP in some browsers — prefer the server above.
 
 ## Backend integration status
 
-A loopback deterministic-audit API exists (`python -m datacard_auditor.api`, default
+A loopback deterministic audit API exists (`python -m datacard_auditor.api`, default
 `http://127.0.0.1:8000`; contract in `docs/backend-http-api.md`). Switch any page to real
 mode once with `?api=real` (plus a saved base URL in Settings) to call it; every failure
-surfaces as an error state, never as mock data. Still unsupported over HTTP: LLM extraction
-(`501`) and arbitrary dataset file upload. Mock mode stays the default and stays labeled.
+surfaces as an error state, never as mock data. `POST /api/extractions` runs the real
+extraction pipeline server-side (unscored drafts only; needs server credentials) and has its
+own `extraction.html` page, which refuses to run in mock mode. Still unsupported: arbitrary
+dataset file upload. Mock mode stays the default and stays labeled.
 
 ## Checks
 

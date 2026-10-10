@@ -26,6 +26,18 @@ from datacard_auditor.checkers.registry import checker_for
 from datacard_auditor.checkers.registry import run as run_checker
 from datacard_auditor.download.registry import load_registry
 from datacard_auditor.llm.evaluate_runner import default_run_dir
+from datacard_auditor.llm.pipeline import (
+    ClaimExtractor,
+    FailureKind,
+    RunStatus,
+)
+from datacard_auditor.llm.providers import (
+    ConfigurationError,
+    LlmConfig,
+    MissingCredentialError,
+    build_client,
+)
+from datacard_auditor.llm.types import Documentation
 from datacard_auditor.schema import Claim, load_claims, registry_revisions
 from datacard_auditor.verdict.mapping import to_verdict
 
@@ -51,6 +63,8 @@ CSV_COLUMNS = (
 
 MAX_DOCUMENTATION_CHARS = 200000
 MAX_NOTES_CHARS = 1000
+MIN_EXTRACTION_ATTEMPTS = 1
+MAX_EXTRACTION_ATTEMPTS = 10
 
 
 class ApiError(Exception):
@@ -283,6 +297,113 @@ def run_deterministic_audit(
         for record in claim_records:
             writer.writerow({key: record.get(key) or "" for key in CSV_COLUMNS})
     return run
+
+
+def run_llm_extraction(
+    documentation: Documentation,
+    *,
+    model: str = "",
+    max_attempts: int = 3,
+    client: object = None,
+) -> dict:
+    """Run one LLM extraction through the existing pipeline and return its record.
+
+    This is the same ``ClaimExtractor`` the CLI uses — same retries, same validation,
+    same quote guards — driven by a caller-supplied ``Documentation``. It produces
+    **unscored drafts**: no checker runs, no verdict is mapped, and no claim here can
+    confirm or contradict anything.
+
+    Args:
+        documentation: Documentation text only. The production model never receives
+            dataset rows, schema, statistics, checker outcomes, or verdicts, because
+            the type carrying the request has nowhere to put them.
+        model: Optional model-id override, as with the CLI ``--model`` flag.
+        max_attempts: Bounded retries, as with the CLI ``--max-attempts`` flag.
+        client: Injected model client. ``None`` (the default) builds the configured
+            provider client from the server environment; tests inject a stub so no
+            network or credential is ever needed.
+
+    Raises:
+        ApiError: 400 on invalid input, 422 on refused corrupted documentation,
+            503 when the server has no usable model or credential configuration.
+    """
+    if not isinstance(documentation, Documentation) or not documentation.dataset.strip():
+        raise ApiError(
+            400, "bad_request", "field 'documentation.dataset' is required and must be a string"
+        )
+    if not isinstance(documentation.text, str) or not documentation.text.strip():
+        raise ApiError(
+            400, "bad_request", "field 'documentation.text' is required and must be non-empty"
+        )
+    if len(documentation.text) > MAX_DOCUMENTATION_CHARS:
+        raise ApiError(400, "bad_request", "documentation exceeds the 200000-character limit")
+    if (
+        not isinstance(max_attempts, int)
+        or isinstance(max_attempts, bool)
+        or not (MIN_EXTRACTION_ATTEMPTS <= max_attempts <= MAX_EXTRACTION_ATTEMPTS)
+    ):
+        raise ApiError(400, "bad_request", "field 'max_attempts' must be an integer from 1 to 10")
+    if model is not None and not isinstance(model, str):
+        raise ApiError(400, "bad_request", "field 'model' must be a string")
+
+    if client is None:
+        try:
+            client = build_client()
+        except MissingCredentialError as exc:
+            raise ApiError(
+                503, "credential_not_configured", "the server has no LLM credential configured"
+            ) from exc
+        except ConfigurationError as exc:
+            raise ApiError(
+                503, "model_not_configured", "the server has no usable model configuration"
+            ) from exc
+        if model:
+            # Same override the CLI applies: a new id on the existing configuration,
+            # never a new credential and never a default.
+            client.config = LlmConfig(
+                model=model,
+                api_key_env=client.config.api_key_env,
+                base_url=client.config.base_url,
+                timeout=client.config.timeout,
+                api_style=client.config.api_style,
+            )
+
+    extractor = ClaimExtractor(client, max_attempts=max_attempts)
+    result = extractor.extract(documentation)
+    if result.status is not RunStatus.OK and result.failure_kind is FailureKind.CORRUPTED:
+        raise ApiError(
+            422,
+            "documentation_refused",
+            "documentation is corrupted; extraction refused so no claim "
+            "is built on unreadable text",
+        )
+
+    claims = []
+    for draft, claim in zip(result.drafts, result.claims, strict=True):
+        record = {"claim_id": claim.claim_id}
+        record.update(draft.to_payload())
+        claims.append(record)
+
+    model_id = ""
+    config = getattr(client, "config", None)
+    if config is not None:
+        model_id = getattr(config, "model", "") or ""
+    return {
+        "extraction": {
+            "dataset": documentation.dataset,
+            "status": result.status.value,
+            "model": model_id,
+            "attempts": result.attempts,
+            "claims": claims,
+            "errors": list(result.errors),
+            "failure_kind": result.failure_kind.value,
+        },
+        "meta": {
+            "protocol_version": "1.1",
+            "prompt_version": "extract-v3",
+            "max_attempts": max_attempts,
+        },
+    }
 
 
 def _read_report(runs_base: Path, run_id: str) -> dict:

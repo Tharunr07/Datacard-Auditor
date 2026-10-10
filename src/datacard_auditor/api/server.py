@@ -224,6 +224,9 @@ class ApiHandler(BaseHTTPRequestHandler):
 
     def _route_post(self) -> None:
         parts = [p for p in urlparse(self.path).path.split("/") if p]
+        if parts == ["api", "extractions"]:
+            self._route_post_extraction()
+            return
         if parts != ["api", "audits"]:
             if len(parts) >= 2 and parts[0] == "api":
                 self._send_error(
@@ -263,6 +266,46 @@ class ApiHandler(BaseHTTPRequestHandler):
             runs_base=paths["runs_base"],
         )
         self._send_json(201, {"run": record})
+
+    def _route_post_extraction(self) -> None:
+        """Run one LLM extraction through the existing pipeline.
+
+        Produces unscored drafts only. The provider client is built from the server
+        environment here, so a browser never sees, sends, or stores a credential — and
+        when none is configured the request fails before any model is contacted.
+        """
+        from datacard_auditor.llm.types import Documentation
+
+        payload = self._read_json_body()
+        if not isinstance(payload, dict):
+            raise ApiError(400, "bad_request", "request body must be a JSON object")
+        documentation = payload.get("documentation")
+        if not isinstance(documentation, dict):
+            raise ApiError(
+                400,
+                "bad_request",
+                "field 'documentation' is required and must be an object with 'dataset' and 'text'",
+            )
+        dataset = documentation.get("dataset")
+        text = documentation.get("text")
+        if not isinstance(dataset, str) or not dataset.strip():
+            raise ApiError(
+                400, "bad_request", "field 'documentation.dataset' is required and must be a string"
+            )
+        if not isinstance(text, str) or not text.strip():
+            raise ApiError(
+                400, "bad_request", "field 'documentation.text' is required and must be non-empty"
+            )
+        model = payload.get("model", "")
+        if model is not None and not isinstance(model, str):
+            raise ApiError(400, "bad_request", "field 'model' must be a string")
+        max_attempts = payload.get("max_attempts", 3)
+        record = service.run_llm_extraction(
+            Documentation(dataset=dataset.strip(), text=text),
+            model=(model or "").strip(),
+            max_attempts=max_attempts,
+        )
+        self._send_json(200, record)
 
 
 def make_server(host: str = "127.0.0.1", port: int = 8000, **paths: object) -> ThreadingHTTPServer:

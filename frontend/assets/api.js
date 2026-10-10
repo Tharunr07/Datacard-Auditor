@@ -149,7 +149,6 @@
   /* ---- Still unsupported over HTTP (documented in docs/backend-http-api.md §2) ---- */
 
   var MISSING_ENDPOINTS = [
-    "POST /api/audits with method=llm — LLM extraction over HTTP (501; use the operator CLI with server-side credentials)",
     "Arbitrary dataset file upload — the backend loads pinned local materializations only"
   ];
 
@@ -237,6 +236,50 @@
       });
     },
     health: function () { return this._get("/api/health"); },
+    startExtraction: function (spec) {
+      var base = this.baseUrl();
+      if (!base) {
+        return Promise.reject(Object.assign(
+          new Error("No API base URL configured. Set one in Settings, then switch to real mode."),
+          { code: "NO_BACKEND" }));
+      }
+      var documentation = (spec && spec.documentation) || {};
+      if (spec && spec.text != null && documentation.text == null) {
+        documentation = { dataset: spec.dataset, text: spec.text };
+      }
+      return fetch(base + "/api/extractions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          documentation: {
+            dataset: (spec && spec.dataset) || "",
+            text: documentation.text || ""
+          },
+          model: (spec && spec.model) || "",
+          max_attempts: (spec && spec.max_attempts) || 3
+        })
+      }).then(function (r) {
+        if (!r.ok) {
+          return r.text().then(function (t) { throw apiError("POST /api/extractions", r.status, t); });
+        }
+        return r.json();
+      }).then(function (p) {
+        var ex = p.extraction || {};
+        return {
+          claims: ex.claims || [],
+          errors: ex.errors || [],
+          attempts: ex.attempts || 0,
+          model: ex.model || "",
+          status: ex.status || "unknown",
+          mock: false
+        };
+      }).catch(function (err) {
+        if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
+        var net = new Error("Backend unreachable at " + base + ". Is the API server running?");
+        net.code = "NO_BACKEND";
+        throw net;
+      });
+    },
     listDatasets: function () {
       return this._get("/api/datasets").then(function (p) { return p.datasets || []; });
     },
@@ -317,6 +360,15 @@
           throw net;
         });
     }
+  };
+
+  // Mock mode has no model: extraction is explicitly unavailable there, so a mock
+  // result can never be mistaken for model output. Real mode calls the API below.
+  MockService.startExtraction = function () {
+    return Promise.reject(Object.assign(
+      new Error("LLM extraction needs the loopback API and its server-side credentials. " +
+        "Mock mode has no model by design — switch to real mode with a running API server."),
+      { code: "LLM_MOCK_UNAVAILABLE" }));
   };
 
   // Mock-side download helper shared with reports.html (bytes built from the stored run).

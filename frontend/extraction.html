@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM extraction — DataCard Auditor</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — LLM extraction needs the loopback API <em>and</em> server-side credentials, neither of which mock mode provides. <a href="settings.html">How this works</a></div>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="index.html">DataCard <span>Auditor</span></a>
+<nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
+</div></header>
+<main id="main">
+<div class="page-head"><div><h1>LLM extraction</h1><p>Run the extraction pipeline against documentation text. Output is unscored drafts — never verdicts. Requires the API server <em>and</em> its credentials.</p></div></div>
+<div id="extract-error"></div>
+<section class="card" aria-labelledby="form-h">
+<h2 id="form-h">Extract claims</h2>
+<label class="field" for="ex-dataset">Dataset name</label>
+<input type="text" id="ex-dataset" placeholder="owner/name" autocomplete="off" spellcheck="false">
+<label class="field" for="ex-text">Documentation text</label>
+<textarea id="ex-text" rows="8" placeholder="Paste the README or card text to extract from…"></textarea>
+<label class="field" for="ex-model">Model override <span class="hint">(optional — empty uses the server default)</span></label>
+<input type="text" id="ex-model" autocomplete="off" spellcheck="false">
+<div class="toolbar">
+<button class="btn" type="button" id="ex-submit">Run extraction</button>
+<span class="hint" id="ex-status" role="status" aria-live="polite"></span>
+</div>
+</section>
+<section class="card" style="margin-top:1rem" aria-labelledby="out-h">
+<h2 id="out-h">Drafts <span id="out-tag"></span></h2>
+<div id="extract-out"><div class="empty-state"><p>No extraction yet.</p></div></div>
+</section>
+</main>
+<footer class="page-foot">Extraction drafts are unvalidated model output until checked; nothing here is a verdict.</footer>
+<script src="assets/app.js"></script>
+<script src="assets/api.js"></script>
+<script>
+(function () {
+  "use strict";
+  var VERDICT_NONE = '<span class="badge neutral">Unscored draft</span>';
+  function submit() {
+    var status = document.getElementById("ex-status");
+    var btn = document.getElementById("ex-submit");
+    btn.disabled = true;
+    status.textContent = "Extracting…";
+    document.getElementById("extract-error").innerHTML = "";
+    DCA_API.current().startExtraction({
+      dataset: document.getElementById("ex-dataset").value,
+      text: document.getElementById("ex-text").value,
+      model: document.getElementById("ex-model").value
+    }).then(function (res) {
+      btn.disabled = false;
+      status.textContent = "";
+      document.getElementById("out-tag").innerHTML = res.mock ? DCA.mockBadge() : "";
+      var box = document.getElementById("extract-out");
+      if (!res.claims.length) {
+        box.innerHTML = '<div class="notice warn"><strong>No claims extracted.</strong> ' +
+          DCA.esc((res.errors || []).join(" ") || "The model returned nothing usable.") + "</div>";
+        return;
+      }
+      box.innerHTML = "<p class='hint'>" + res.claims.length + " draft(s), model " +
+        DCA.esc(res.model || "unknown") + ", " + res.attempts + " attempt(s). Unscored — not verdicts.</p>" +
+        '<table class="data"><thead><tr><th scope="col">Claim</th><th scope="col">Type</th>' +
+        "<th scope='col'>Expected</th></tr></thead><tbody>" +
+        res.claims.map(function (c) {
+          return "<tr><td><span class='mono'>" + DCA.esc(c.claim_id) + "</span><br>" +
+            DCA.esc(c.quote || "") + "</td><td>" + DCA.esc(c.claim_type) + "</td><td>" +
+            DCA.esc(c.expected_value || "—") + "</td></tr>";
+        }).join("") + "</tbody></table>";
+    }).catch(function (err) {
+      btn.disabled = false;
+      status.textContent = "";
+      document.getElementById("extract-error").innerHTML =
+        '<div class="notice bad" role="alert"><strong>Extraction failed.</strong> ' +
+        DCA.esc(err.message) + "</div>";
+    });
+  }
+  document.getElementById("ex-submit").addEventListener("click", function () {
+    if (this.disabled) return;
+    submit();
+  });
+})();
+</script>
+</body>
+</html>
