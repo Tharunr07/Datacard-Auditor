@@ -320,4 +320,3 @@ This task covers 12 of the 21 currently-unreachable claims. The remaining 9:
 The second row adds only `CLM-0011` and `CLM-0076`, whose quote repairs are already decided and verified; it does not include the 6 `SPLIT_CLAIM` proposals or `CLM-0031`, both of which remain blocked.
 
 Register properties under protocol 5 text matching. Not model results.
-

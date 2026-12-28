@@ -20,8 +20,8 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field, replace
-from enum import StrEnum
 
+from datacard_auditor._compat import StrEnum
 from datacard_auditor.schema import Approximation, Claim, ClaimType, DuplicateExpectation
 
 FULL_SCAN = "full"

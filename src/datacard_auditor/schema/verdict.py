@@ -23,8 +23,9 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
-from enum import StrEnum
 from pathlib import Path
+
+from datacard_auditor._compat import StrEnum
 
 from .errors import SchemaError
 from .taxonomy import TAXONOMY_VERSION

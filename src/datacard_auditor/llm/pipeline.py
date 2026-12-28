@@ -11,8 +11,8 @@ import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import StrEnum
 
+from datacard_auditor._compat import StrEnum
 from datacard_auditor.llm.prompt import build_system_prompt, build_user_prompt, checker_for
 from datacard_auditor.llm.types import (
     Documentation,

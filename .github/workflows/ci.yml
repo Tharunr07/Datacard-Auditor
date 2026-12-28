@@ -74,6 +74,7 @@ jobs:
 
       - name: Run pre-commit
         run: |
-          pre-commit run --show-diff-on-failure
+          python -m pip install "pre-commit>=3.8"
+          pre-commit run --all-files --show-diff-on-failure
           # Fails if pre-commit modified any files
           git diff --exit-code

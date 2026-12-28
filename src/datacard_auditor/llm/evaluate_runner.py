@@ -18,8 +18,10 @@ import json
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
+
+from datacard_auditor._compat import UTC
 
 from .errors import EvaluationArtifactExistsError
 from .evaluation import _f1, evaluate, load_gold

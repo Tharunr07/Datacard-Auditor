@@ -18,9 +18,9 @@ reason, so a reader can retrace the decision.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
-from enum import StrEnum
+from datetime import datetime
 
+from datacard_auditor._compat import UTC, StrEnum
 from datacard_auditor.checkers.base import CheckResult, Outcome, ScanReport
 from datacard_auditor.schema import (
     TAXONOMY_VERSION,

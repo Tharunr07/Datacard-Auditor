@@ -20,11 +20,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
+from datacard_auditor._compat import UTC
 from datacard_auditor.llm.errors import EvaluationArtifactExistsError
 from datacard_auditor.llm.evaluate import main as evaluate_main
 from datacard_auditor.llm.evaluate_runner import (
@@ -167,6 +168,10 @@ class TestTimestampedRunDirectories:
         ``dry_run: true`` artifact sitting beside genuine evidence, where it could later be cited
         as a measurement. The protocol forbids exactly that.
         """
+        if not LLM_OUT.exists():
+            # The run tree is gitignored and absent on a fresh clone; there is nothing to leak into.
+            return
+
         leaked = []
         for run_dir in LLM_OUT.iterdir():
             if not run_dir.is_dir():

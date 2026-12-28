@@ -39,8 +39,6 @@ def table_for(dataset_name: str, raw_root: str | Path, config: str = "") -> Tabl
         FileNotFoundError: if the dataset has not been downloaded.
         ValueError: if a configuration other than the materialised one is requested.
     """
-    from datasets import load_from_disk
-
     # Validate the requested config before touching any data, so an unavailable config is
     # refused rather than silently answered with the default configuration's data.
     if config and config not in AVAILABLE_CONFIGS:
@@ -53,6 +51,8 @@ def table_for(dataset_name: str, raw_root: str | Path, config: str = "") -> Tabl
     destination = raw_root / slug_for(dataset_name)
     if not destination.is_dir():
         raise FileNotFoundError(f"dataset not downloaded: {destination}")
+
+    from datasets import load_from_disk
 
     loaded = load_from_disk(str(destination))
     items = list(loaded.items()) if hasattr(loaded, "items") else [(None, loaded)]
