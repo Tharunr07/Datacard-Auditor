@@ -1,0 +1,42 @@
+{
+  "benchmark_version": "v1.1-corrected",
+  "created_at": "2026-12-24",
+  "description": "Corrected benchmark version derived from frozen Protocol 1.1 pilot benchmark. Original frozen files unchanged. Expected verdicts annotated independently of checker outputs.",
+  "based_on": {
+    "name": "pilot-gold-protocol-1.1",
+    "claims_csv": "pilot/annotations/claims.csv",
+    "claims_csv_sha256": "0c9a6454cf6b0a85c9fe2a591ff05ba049e6cc63f74a467c6cd04eed65f79b44",
+    "split_manifest": "pilot/annotations/claims.split-manifest.csv",
+    "split_manifest_sha256": "5e7af859cff3280ffad2dc916da55cba09da40dd0af498e219f057e9970b610b",
+    "registry_csv": "pilot/datasets/registry.csv",
+    "registry_csv_sha256": "df1581fb651b31635b99bc3b75f7aed8a0cfa14295f4e92af3189e25553d48f0"
+  },
+  "files": {
+    "claims_corrected": {
+      "path": "evaluation/benchmark/v1.1-corrected/claims.corrected.csv",
+      "sha256": "6b3bf0dd9bd121c3cb318640442a9c30d117fa65353c37c32ac486d23573c63a"
+    },
+    "corrections": {
+      "path": "evaluation/benchmark/v1.1-corrected/corrections.csv",
+      "sha256": "5d20c17dc684609b47c52b14e36e9994813da60beeaa23d41ca8206380ad3765"
+    },
+    "expected_verdicts": {
+      "path": "evaluation/benchmark/v1.1-corrected/expected-verdicts.annotation.csv",
+      "sha256": "8f1f263d94f1b3ab83ad8ee4bcd5ba21f24355f482f1c3397d3b64cbf06f2631"
+    },
+    "annotation_script": {
+      "path": "evaluation/benchmark/v1.1-corrected/build_expected_verdicts.py",
+      "sha256": "aedb005cbf1ea32c4a7b448abb43519ac8c69410c0b07795c7e1eb7ea8aca02f"
+    },
+    "review_queue": {
+      "path": "evaluation/benchmark/v1.1-corrected/review-queue.csv",
+      "sha256": "395434084a28029467cc57bd06f17499751696c15fcd4aa70621287fa5ed71b6"
+    }
+  },
+  "notes": [
+    "No frozen benchmark file was modified.",
+    "Corrections are limited to malformed/incorrect expected-value encoding; no answer was changed to improve system performance.",
+    "Expected verdicts were produced by an independent evidence script that does not import datacard_auditor.checkers and does not read checker/verdict outputs.",
+    "Claims that could not be confidently adjudicated are marked review_required=yes."
+  ]
+}
