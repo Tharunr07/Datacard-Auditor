@@ -7,6 +7,36 @@ quality caveats. Those descriptions are frequently wrong, stale, or absent, and 
 them at scale. DataCard Auditor extracts the factual claims a publisher makes about a dataset,
 then verifies each claim against the dataset itself and reports whether the description holds.
 
+**Status:** the checkers, extraction, CSV upload and reports work. There is no accuracy result yet,
+because the benchmark labels are still being reviewed by a person. See
+[Evaluation status](#evaluation-status).
+
+## Try it
+
+This needs Python 3.10 or newer, and no key, download or network access once installed:
+
+```bash
+pip install -e .
+python -m datacard_auditor.demo
+```
+
+It audits a small made-up dataset whose documentation has two wrong claims:
+
+```
+CONTRADICTED   `rentals` ranges from 0 to 200.
+               expected 0..200; found 1
+               contradicted_exact: an observed value conflicts with an exact claim | notes: examples: [214]
+```
+
+Here "found 1" means one value lies outside the stated range. The claims in the demo are written by
+hand in place of a model's answer. The checks and verdicts are real.
+
+To see the same audit as a web page, serve the website and open <http://localhost:8080/demo.html>:
+
+```bash
+python -m http.server 8080 --directory frontend
+```
+
 ## Problem
 
 A dataset's documentation is a set of checkable assertions:
@@ -96,9 +126,11 @@ than guessing.
 
 ```
 docs/                 protocols, taxonomy, annotation guidelines, evaluation status
+demo/                 made-up dataset, documentation and scripted claims for the demo
+frontend/             website: demo, CSV upload, audits and reports (no build step)
 pilot/
   cards/              20 dataset documentation transcriptions (verbatim publisher READMEs)
-  annotations/        125 human-annotated gold claims, one file per dataset
+  annotations/        gold claim register, one annotation file per dataset
   datasets/           download registry and provenance
   checks/             deterministic checker run output
   findings/           finding template
@@ -107,10 +139,15 @@ src/datacard_auditor/
   schema/             Claim and Verdict models, taxonomy v1
   checkers/           deterministic checkers (one per MVP claim type)
   verdict/            outcome → verdict mapping
+  audit.py            extraction → checkers → verdicts
+  uploads.py          CSV upload parsing; upload_reports.py writes the reports
+  api/                local HTTP API used by the website
+  llm/                extraction pipeline, provider adapter, extraction evaluation
+  verdict_eval/       verdict scoring and the direct-LLM baseline
   download/           dataset retrieval
-  llm/                extraction pipeline, provider adapter, evaluation harness
-tests/                560 tests, no network or credentials required
-evaluation/           oracle and live evaluation artifacts
+  demo.py             offline demo
+tests/                test suite, no network or credentials required
+evaluation/           benchmark versions, human review pack, evaluation artifacts
 ```
 
 ## Installation
@@ -118,22 +155,57 @@ evaluation/           oracle and live evaluation artifacts
 Requires Python 3.10 or newer. The core library has **no runtime dependencies**; the LLM adapter
 uses the standard library only.
 
+With pip:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+```
+
+With [uv](https://docs.astral.sh/uv/):
+
 ```bash
 uv venv
 uv pip install -e ".[dev]"
 ```
 
+Auditing the registry datasets also needs the optional Hugging Face package,
+`pip install -e ".[hf]"`, and a download step described in
+[`docs/downloading-pilot-datasets.md`](docs/downloading-pilot-datasets.md). The demo and CSV upload
+need neither.
+
+## Using the website
+
+The website is static files that talk to a local API. Start each in its own terminal:
+
+```bash
+python -m datacard_auditor.api                       # API on http://127.0.0.1:8000
+python -m http.server 8080 --directory frontend      # website on http://localhost:8080
+```
+
+The website starts in mock mode, where everything is labelled as sample data. Open **Settings** and
+select **Use the local API** for real results.
+
+- **Demo** works in either mode and needs no API.
+- **Upload CSV** audits your own file and offers JSON and CSV reports. It needs the
+  [LLM settings](#llm-configuration) in the API's terminal. The model sees only the documentation.
+- **New audit** checks the recorded claims for a downloaded registry dataset, without a model.
+
+The API listens only on your own computer. Its routes are in
+[`docs/backend-http-api.md`](docs/backend-http-api.md).
+
 ## Testing
 
 ```bash
-pytest                                  # 560 tests
+pytest
 ruff check .
 ruff format --check .
 pre-commit run --all-files
 ```
 
 The suite runs fully offline: the LLM provider's transport is stubbed, and no test requires an
-API key or network access.
+API key or network access. Tests that need downloaded datasets are skipped when those are absent.
 
 ## LLM configuration
 
@@ -178,12 +250,48 @@ export DATACARD_LLM_MODEL="..."                      # a model id you have verif
 export DATACARD_LLM_BASE_URL="https://host/v1"       # OpenAI-compatible endpoint
 ```
 
-The request dialect is inferred from the configured host. OpenAI-compatible is the default and
-Anthropic's Messages API is the exception, so a newly configured provider needs no code change.
-Set `DATACARD_LLM_API_STYLE=anthropic` if a proxy requires the Messages API explicitly. If a
+Two configurations are known to work, and switching between them is a configuration change
+with no source edit:
+
+```bash
+# Groq
+export DATACARD_LLM_BASE_URL="https://api.groq.com/openai/v1"
+
+# OpenRouter
+export DATACARD_LLM_BASE_URL="https://openrouter.ai/api/v1"
+```
+
+`DATACARD_LLM_BASE_URL` defaults to `https://api.anthropic.com`, so setting only the key and
+model targets Anthropic. Set it explicitly for every other provider. The request dialect is
+inferred from the configured host — OpenAI-compatible is the default and Anthropic's Messages
+API is the exception, so a newly configured provider needs no code change. Set
+`DATACARD_LLM_API_STYLE=anthropic` if a proxy requires the Messages API explicitly. If a
 provider uses a differently named credential variable, point `DATACARD_LLM_API_KEY_ENV` at it.
 
-## Evaluation methodology
+Each provider's model catalogue, quota, rate limits, and account-specific model access differ
+and change over time, so a model id must be verified against your own account; nothing is
+defaulted or substituted. See [`docs/operator-llm-setup.md`](docs/operator-llm-setup.md) for
+the full operator procedure.
+
+## Evaluation status
+
+| Question | Status |
+|---|---|
+| Does the tool reach the right verdicts? | **No result yet.** The benchmark's 258 expected verdicts are provisional until a person reviews them. |
+| Is it better than asking an LLM directly? | **Not run.** The scorer and baseline are built and tested on made-up claims only. |
+| Does the LLM find the claims in a dataset card? | **No valid result.** Past runs were cut short by provider limits; see below. |
+
+- The review pack is in
+  [`evaluation/benchmark/human-review-v1.1/`](evaluation/benchmark/human-review-v1.1/README.md).
+- The design for the first two questions is in
+  [`docs/evaluation-protocol-priority-6.md`](docs/evaluation-protocol-priority-6.md). Its command
+  refuses to score labels that are not marked as reviewed.
+
+The checkers were developed on the same 20 datasets as the benchmark, so any future score will
+describe familiar data unless it comes from new datasets.
+
+## Extraction evaluation
+
 
 LLM extraction quality is measured against the canonical gold register
 ([`pilot/annotations/claims.csv`](pilot/annotations/claims.csv)), currently **258** scored rows
@@ -209,7 +317,7 @@ over the 106 reachable claims is reported alongside raw recall.
 `CLM-0088`/`CLM-0089`) deliberately share one quote because compound statements were split into
 atomic claims. Set-based matching collapses them and under-reports recall.
 
-### Current evaluation status
+### Extraction runs so far
 
 **No valid model-quality benchmark has been completed. The most recent live LLM evaluation is
 infrastructure-limited and must not be presented as one.** No defensible 19/19 measurement exists.
