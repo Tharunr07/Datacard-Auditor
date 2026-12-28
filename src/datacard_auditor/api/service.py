@@ -21,10 +21,10 @@ from enum import Enum
 from pathlib import Path
 
 from datacard_auditor._compat import UTC
+from datacard_auditor.audit import audit_extracted_claims
 from datacard_auditor.checkers import table_io
-from datacard_auditor.checkers.base import CheckResult
+from datacard_auditor.checkers.base import Table
 from datacard_auditor.checkers.registry import checker_for
-from datacard_auditor.checkers.registry import run as run_checker
 from datacard_auditor.download.registry import load_registry
 from datacard_auditor.llm.evaluate_runner import default_run_dir
 from datacard_auditor.llm.pipeline import (
@@ -40,7 +40,26 @@ from datacard_auditor.llm.providers import (
 )
 from datacard_auditor.llm.types import Documentation
 from datacard_auditor.schema import Claim, load_claims, registry_revisions
-from datacard_auditor.verdict.mapping import to_verdict
+from datacard_auditor.upload_reports import (
+    build_report,
+    load_report,
+    new_audit_id,
+    persist_report,
+)
+from datacard_auditor.upload_reports import (
+    list_reports as list_stored_reports,
+)
+from datacard_auditor.upload_reports import (
+    report_bytes as stored_report_bytes,
+)
+from datacard_auditor.uploads import (
+    DOCUMENTATION_EXTENSIONS,
+    UploadError,
+    parse_csv_text,
+    validate_dataset_name,
+    validate_filename,
+)
+from datacard_auditor.verification import verify_claim
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_GOLD_CSV = PROJECT_ROOT / "pilot" / "annotations" / "claims.csv"
@@ -48,6 +67,7 @@ DEFAULT_CARDS_DIR = PROJECT_ROOT / "pilot" / "cards"
 DEFAULT_REGISTRY_CSV = PROJECT_ROOT / "pilot" / "datasets" / "registry.csv"
 DEFAULT_RAW_ROOT = PROJECT_ROOT / "pilot" / "datasets" / "raw"
 DEFAULT_RUNS_BASE = PROJECT_ROOT / "evaluation" / "llm"
+DEFAULT_UPLOADS_BASE = PROJECT_ROOT / "evaluation" / "uploads"
 
 REPORT_JSON_NAME = "deterministic-audit.json"
 REPORT_CSV_NAME = "deterministic-audit.csv"
@@ -140,15 +160,20 @@ def list_datasets(
     return entries
 
 
-def _no_checker_result(claim: Claim) -> CheckResult:
-    return CheckResult(
-        claim_id=claim.claim_id,
-        dataset=claim.dataset,
-        checker_id="none",
-        outcome="no_checker",
-        expected_value=claim.expected_value,
-        reason=f"no deterministic checker for claim type {claim.claim_type.value}",
-    )
+def _table_for_dataset(dataset: str, raw_root: Path) -> Table:
+    """Load a materialised dataset, or raise the documented client-visible error."""
+    try:
+        return table_io.table_for(dataset, raw_root)
+    except (FileNotFoundError, ValueError):
+        raise ApiError(
+            422,
+            "dataset_not_materialized",
+            f"{dataset!r} has no materialized download, so its checkers have no table to read",
+        ) from None
+    except Exception as exc:
+        raise ApiError(
+            422, "table_load_error", f"{type(exc).__name__} while loading {dataset!r}"
+        ) from None
 
 
 def run_deterministic_audit(
@@ -185,50 +210,14 @@ def run_deterministic_audit(
         )
 
     needs_table = any(checker_for(c) is not None for c in claims)
-    table = None
-    if needs_table:
-        try:
-            table = table_io.table_for(dataset, raw_root)
-        except (FileNotFoundError, ValueError):
-            raise ApiError(
-                422,
-                "dataset_not_materialized",
-                f"{dataset!r} has no materialized download, so its checkers have no table to read",
-            ) from None
-        except Exception as exc:
-            raise ApiError(
-                422, "table_load_error", f"{type(exc).__name__} while loading {dataset!r}"
-            ) from None
+    table = _table_for_dataset(dataset, raw_root) if needs_table else None
 
     moment = now or datetime.now(UTC)
-    results: list[CheckResult] = []
-    for claim in claims:
-        if table is None or checker_for(claim) is None:
-            results.append(_no_checker_result(claim))
-            continue
-        try:
-            results.append(run_checker(claim, table))
-        except Exception as exc:
-            results.append(
-                CheckResult(
-                    claim_id=claim.claim_id,
-                    dataset=claim.dataset,
-                    checker_id=checker_for(claim)[0],
-                    outcome="checker_error",
-                    expected_value=claim.expected_value,
-                    reason=f"{type(exc).__name__} while checking this claim",
-                )
-            )
-
     by_id = {c.claim_id: c for c in claims}
     verdicts = []
-    for result in results:
-        claim = by_id[result.claim_id]
-        implemented = str(result.outcome) != "no_checker"
+    for claim in claims:
         try:
-            verdicts.append(
-                to_verdict(result, claim, evaluated_at=moment, checker_implemented=implemented)
-            )
+            verdicts.append(verify_claim(claim, table, evaluated_at=moment).verdict)
         except Exception as exc:
             raise ApiError(
                 500, "internal", "verdict mapping failed; nothing was persisted"
@@ -300,6 +289,56 @@ def run_deterministic_audit(
     return run
 
 
+def _validate_extraction_request(
+    documentation: Documentation, *, max_attempts: int, model: str
+) -> None:
+    """Shared input checks for the extraction and extraction-audit paths."""
+    if not isinstance(documentation, Documentation) or not documentation.dataset.strip():
+        raise ApiError(
+            400, "bad_request", "field 'documentation.dataset' is required and must be a string"
+        )
+    if not isinstance(documentation.text, str) or not documentation.text.strip():
+        raise ApiError(
+            400, "bad_request", "field 'documentation.text' is required and must be non-empty"
+        )
+    if len(documentation.text) > MAX_DOCUMENTATION_CHARS:
+        raise ApiError(400, "bad_request", "documentation exceeds the 200000-character limit")
+    if (
+        not isinstance(max_attempts, int)
+        or isinstance(max_attempts, bool)
+        or not (MIN_EXTRACTION_ATTEMPTS <= max_attempts <= MAX_EXTRACTION_ATTEMPTS)
+    ):
+        raise ApiError(400, "bad_request", "field 'max_attempts' must be an integer from 1 to 10")
+    if model is not None and not isinstance(model, str):
+        raise ApiError(400, "bad_request", "field 'model' must be a string")
+
+
+def _client_for(client: object, model: str) -> object:
+    """Return the injected client, or build the configured one with an optional override."""
+    if client is None:
+        try:
+            client = build_client()
+        except MissingCredentialError as exc:
+            raise ApiError(
+                503, "credential_not_configured", "the server has no LLM credential configured"
+            ) from exc
+        except ConfigurationError as exc:
+            raise ApiError(
+                503, "model_not_configured", "the server has no usable model configuration"
+            ) from exc
+        if model:
+            # Same override the CLI applies: a new id on the existing configuration,
+            # never a new credential and never a default.
+            client.config = LlmConfig(
+                model=model,
+                api_key_env=client.config.api_key_env,
+                base_url=client.config.base_url,
+                timeout=client.config.timeout,
+                api_style=client.config.api_style,
+            )
+    return client
+
+
 def run_llm_extraction(
     documentation: Documentation,
     *,
@@ -328,46 +367,8 @@ def run_llm_extraction(
         ApiError: 400 on invalid input, 422 on refused corrupted documentation,
             503 when the server has no usable model or credential configuration.
     """
-    if not isinstance(documentation, Documentation) or not documentation.dataset.strip():
-        raise ApiError(
-            400, "bad_request", "field 'documentation.dataset' is required and must be a string"
-        )
-    if not isinstance(documentation.text, str) or not documentation.text.strip():
-        raise ApiError(
-            400, "bad_request", "field 'documentation.text' is required and must be non-empty"
-        )
-    if len(documentation.text) > MAX_DOCUMENTATION_CHARS:
-        raise ApiError(400, "bad_request", "documentation exceeds the 200000-character limit")
-    if (
-        not isinstance(max_attempts, int)
-        or isinstance(max_attempts, bool)
-        or not (MIN_EXTRACTION_ATTEMPTS <= max_attempts <= MAX_EXTRACTION_ATTEMPTS)
-    ):
-        raise ApiError(400, "bad_request", "field 'max_attempts' must be an integer from 1 to 10")
-    if model is not None and not isinstance(model, str):
-        raise ApiError(400, "bad_request", "field 'model' must be a string")
-
-    if client is None:
-        try:
-            client = build_client()
-        except MissingCredentialError as exc:
-            raise ApiError(
-                503, "credential_not_configured", "the server has no LLM credential configured"
-            ) from exc
-        except ConfigurationError as exc:
-            raise ApiError(
-                503, "model_not_configured", "the server has no usable model configuration"
-            ) from exc
-        if model:
-            # Same override the CLI applies: a new id on the existing configuration,
-            # never a new credential and never a default.
-            client.config = LlmConfig(
-                model=model,
-                api_key_env=client.config.api_key_env,
-                base_url=client.config.base_url,
-                timeout=client.config.timeout,
-                api_style=client.config.api_style,
-            )
+    _validate_extraction_request(documentation, max_attempts=max_attempts, model=model)
+    client = _client_for(client, model)
 
     extractor = ClaimExtractor(client, max_attempts=max_attempts)
     result = extractor.extract(documentation)
@@ -405,6 +406,165 @@ def run_llm_extraction(
             "max_attempts": max_attempts,
         },
     }
+
+
+def run_extraction_audit(
+    documentation: Documentation,
+    *,
+    client: object = None,
+    table: Table | None = None,
+    raw_root: Path = DEFAULT_RAW_ROOT,
+    model: str = "",
+    max_attempts: int = 3,
+    now: datetime | None = None,
+) -> dict:
+    """Extract claims from documentation, then verify each against the dataset.
+
+    The model receives ``documentation`` only; ``table`` is used afterwards by the
+    deterministic checkers. Model labels (``testability``, ``approximation``) are
+    recorded but cannot decide a verdict. A malformed claim is recorded as rejected
+    while the remaining claims are still checked.
+
+    Args:
+        documentation: Documentation text only.
+        client: Injected model client; ``None`` builds the configured provider.
+        table: Already-loaded table. ``None`` loads the dataset's materialisation.
+        raw_root: Where materialised datasets live when ``table`` is omitted.
+        model: Optional model-id override.
+        max_attempts: Bounded extraction retries.
+        now: Fixed clock for reproducible run records.
+
+    Raises:
+        ApiError: 400 on invalid input, 422 when documentation is refused or the
+            dataset has no materialisation, 503 without model configuration.
+    """
+    _validate_extraction_request(documentation, max_attempts=max_attempts, model=model)
+    resolved_client = _client_for(client, model)
+    audit_table = (
+        table if table is not None else _table_for_dataset(documentation.dataset, raw_root)
+    )
+    record = audit_extracted_claims(
+        documentation,
+        audit_table,
+        client=resolved_client,
+        max_attempts=max_attempts,
+        evaluated_at=now,
+    )
+    config = getattr(resolved_client, "config", None)
+    record["extraction"]["model"] = (getattr(config, "model", "") or "") if config else ""
+    record["meta"] = {
+        "protocol_version": "1.1",
+        "prompt_version": "extract-v3",
+        "max_attempts": max_attempts,
+    }
+    return record
+
+
+def run_upload_audit(
+    *,
+    dataset: str,
+    csv_text: str,
+    csv_filename: str,
+    documentation: str,
+    documentation_filename: str = "",
+    client: object = None,
+    model: str = "",
+    max_attempts: int = 3,
+    uploads_base: Path = DEFAULT_UPLOADS_BASE,
+    now: datetime | None = None,
+) -> dict:
+    """Audit a user-uploaded CSV against user-supplied documentation.
+
+    The documentation goes to the model; the parsed CSV goes only to the
+    deterministic checkers. The report is persisted under ``uploads_base`` and
+    returned in full.
+
+    Raises:
+        ApiError: 400 for invalid CSV/documentation/metadata, 503 when no model
+            is configured, 409 when the generated report id is occupied.
+    """
+    try:
+        dataset_name = validate_dataset_name(dataset)
+        if documentation_filename:
+            validate_filename(
+                documentation_filename,
+                extensions=DOCUMENTATION_EXTENSIONS,
+                label="documentation",
+            )
+    except UploadError as exc:
+        raise ApiError(400, exc.code, exc.message) from None
+
+    documentation_obj = Documentation(dataset=dataset_name, text=documentation)
+    _validate_extraction_request(documentation_obj, max_attempts=max_attempts, model=model)
+
+    try:
+        parsed = parse_csv_text(csv_text, filename=csv_filename, dataset=dataset_name)
+    except UploadError as exc:
+        raise ApiError(400, exc.code, exc.message) from None
+    resolved_client = _client_for(client, model)
+    moment = now or datetime.now(UTC)
+
+    audit_record = audit_extracted_claims(
+        documentation_obj,
+        parsed.table,
+        client=resolved_client,
+        max_attempts=max_attempts,
+        evaluated_at=moment,
+    )
+
+    config = getattr(resolved_client, "config", None)
+    report = build_report(
+        audit_record,
+        audit_id=new_audit_id(moment),
+        created_at=moment,
+        source={
+            "kind": "csv-upload",
+            "csv_filename": parsed.filename,
+            "csv_chars": parsed.chars,
+            "csv_sha256": parsed.sha256,
+            "rows": parsed.rows,
+            "columns": parsed.columns,
+            "documentation_filename": documentation_filename or "",
+            "documentation_chars": len(documentation),
+            "documentation_sha256": hashlib.sha256(documentation.encode("utf-8")).hexdigest(),
+        },
+        model_id=(getattr(config, "model", "") or "") if config else "",
+        max_attempts=max_attempts,
+    )
+    report["meta"] = {
+        "protocol_version": "1.1",
+        "prompt_version": "extract-v3",
+    }
+
+    try:
+        persist_report(report, uploads_base)
+    except FileExistsError:
+        raise ApiError(
+            409, "report_exists", "this audit id is already occupied; nothing was overwritten"
+        ) from None
+    return report
+
+
+def list_upload_audits(uploads_base: Path = DEFAULT_UPLOADS_BASE) -> list[dict]:
+    return list_stored_reports(uploads_base)
+
+
+def get_upload_audit(uploads_base: Path, audit_id: str) -> dict:
+    try:
+        return load_report(uploads_base, audit_id)
+    except UploadError as exc:
+        raise ApiError(400, exc.code, exc.message) from None
+    except FileNotFoundError:
+        raise ApiError(404, "report_not_found", f"no upload audit report {audit_id!r}") from None
+
+
+def upload_report_bytes(uploads_base: Path, audit_id: str, fmt: str) -> tuple[bytes, str, str]:
+    try:
+        return stored_report_bytes(uploads_base, audit_id, fmt)
+    except UploadError as exc:
+        raise ApiError(400, exc.code, exc.message) from None
+    except FileNotFoundError:
+        raise ApiError(404, "report_not_found", f"no upload audit report {audit_id!r}") from None
 
 
 def _read_report(runs_base: Path, run_id: str) -> dict:

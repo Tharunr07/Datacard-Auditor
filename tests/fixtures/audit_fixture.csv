@@ -1,0 +1,6 @@
+id,city,date,score,group
+1,A,2024-01-01,10,control
+2,B,2024-01-02,20,treatment
+3,A,2024-01-03,30,control
+4,C,2024-01-04,40,treatment
+5,B,2024-01-05,50,control

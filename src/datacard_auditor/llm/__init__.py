@@ -41,7 +41,9 @@ from .validate import (
     looks_compound,
     normalise,
     parse_response,
+    parse_response_lenient,
     validate_claims,
+    validate_claims_individually,
 )
 
 __all__ = [
@@ -77,5 +79,7 @@ __all__ = [
     "looks_compound",
     "normalise",
     "parse_response",
+    "parse_response_lenient",
     "validate_claims",
+    "validate_claims_individually",
 ]

@@ -46,7 +46,7 @@ Explicitly **unsupported**, each with a documented error, never a fabricated suc
 | Requested | Response | Reason |
 |---|---|---|
 | LLM extraction over HTTP (`"method": "llm"`) | `501 extraction_not_supported` | Requires operator-run CLI with server-side credentials; exposing model calls over HTTP would put secret handling in the browser path |
-| Arbitrary file upload (dataset bytes) | `400`/`422` | Backend loads pinned local materializations only (`table_io`); there is no upload ingestion path to reuse |
+| Arbitrary file upload (dataset bytes) | `400` | Only CSV **text** is accepted, by `POST /api/upload-audits`; multipart/binary upload and non-CSV formats have no ingestion path |
 | Any dataset not in `registry.csv` | `404 unknown_dataset` | Registry is the closed world; nothing outside it is scored |
 | A registry dataset with no materialized data | `422 dataset_not_materialized` | Checkers need the downloaded table; the API never fetches |
 | Rewriting history (overwrite an existing report) | `409 report_exists` | Same rule as `EvaluationArtifactExistsError` |
@@ -113,6 +113,33 @@ Errors: `400 bad_request` (malformed JSON, missing/wrong-typed `dataset`, oversi
 `404 unknown_dataset`, `422 dataset_not_materialized`, `501 extraction_not_supported`,
 `409 report_exists`.
 
+### `POST /api/extraction-audits`
+Request: `{"documentation": {"dataset": "<registry dataset_name>", "text": "<verbatim documentation>"}, "model": "<optional override id>", "max_attempts": <1..10, default 3>}`.
+Runs the existing extraction pipeline on **documentation only**, then dispatches every accepted claim to its deterministic checker against the dataset's materialised table and maps each observation to a verdict. Returns `200 {dataset, method: "llm+deterministic", status, created_at, extraction: {status, attempts, failure_kind, errors, rejected, claim_count, model}, summary, claims: [...]}`. Model labels (`testability`, `approximation`) are recorded but advisory: they cannot suppress, downgrade, or override a checker result. Malformed claims are listed in `extraction.rejected` while valid claims are still verified. Errors mirror `/api/extractions`, plus `422 dataset_not_materialized` / `table_load_error` when the table cannot be read.
+
+### `POST /api/upload-audits`
+Upload a CSV dataset **as text** plus its documentation, then run the same extraction → deterministic verification pipeline. The browser reads the chosen files; the API accepts no filesystem paths and writes no temporary upload files.
+
+Request (JSON object, ≤1 MiB):
+`{"dataset": "<display name>", "csv": "<CSV text>", "csv_filename": "data.csv", "documentation": "<verbatim documentation>", "documentation_filename": "<optional .md/.markdown/.txt>", "model": "<optional override>", "max_attempts": <1..10, default 3>}`.
+
+CSV rules (`src/datacard_auditor/uploads.py`): `.csv` filename only; ≤512000 characters, ≤50000 data rows, ≤500 columns; UTF-8 text (a BOM is removed, NUL/replacement characters rejected); header row required with non-empty, unique names; every row must have the header's field count. Cells are kept verbatim; only exactly empty cells become missing, and a column is converted to int/float only when every non-empty value is an unambiguous strict integer/decimal. Leading-zero identifiers such as `00123` therefore stay text. Unsupported/malformed input is `400 invalid_upload` with a human-readable message.
+
+Behavior: documentation goes to the extraction pipeline; the parsed table goes only to the deterministic checkers. Per-claim parse/validation failures are listed in `extraction.rejected` while the remaining claims are still verified. Model labels remain advisory (see `POST /api/extraction-audits`).
+
+`201 {"audit": {id, dataset, method: "llm+deterministic", status, created_at, model, max_attempts, source: {csv_filename, csv_chars, csv_sha256, rows, columns, documentation_*}, counts: {extracted, checked, rejected, review_required, by_verdict}, summary, extraction: {..., rejected[]}, claims: [...], meta}}`.
+
+Storage: reports persist as `<uploads_base>/<audit id>/upload-audit.json` and `upload-audit.csv` (`uploads_base` defaults to `evaluation/uploads`, overridable when constructing the server). The uploaded CSV itself is **not** stored. Reports are kept as local audit artifacts until an operator deletes them; ids are `<UTC timestamp>-<6 hex>`, and no automatic deletion happens behind the user's back. Writes are atomic and a failed write removes its temporary file.
+
+### `GET /api/upload-audits`
+`200 {"audits": [{id, dataset, status, created_at, counts, formats: ["json","csv"]}]}` newest first.
+
+### `GET /api/upload-audits/{id}`
+`200 {"audit": {...full report...}}`. `400` malformed id, `404` absent.
+
+### `GET /api/upload-audits/{id}/download?format=json|csv`
+Bytes of the stored JSON or CSV report with `Content-Disposition: attachment`. `400` for any other format or malformed id, `404` when absent. Ids are regex-validated and resolved directly under the reports base, so no guessed path can reach another file.
+
 ### `GET /api/audits`
 `200 {"runs": [...]}` newest first, from `evaluation/llm/*/deterministic-audit.json`. Each entry
 is the run record **without** the claims array (`claim_count` instead).
@@ -139,11 +166,12 @@ format, `404` when absent. The bytes are exactly the persisted artifact.
 | Method \ path | `/api/health`, `/api/datasets`, `/api/audits`, `/api/reports`, …ids… | anything else |
 |---|---|---|
 | `GET` | as above | `404 unknown_route` |
-| `POST` | only `/api/audits` and `/api/extractions` | `405 method_not_allowed` |
+| `POST` | only `/api/audits`, `/api/extractions`, `/api/extraction-audits` and `/api/upload-audits` | `405 method_not_allowed` |
 | `OPTIONS` | `204` CORS preflight on any path | `204` |
 | others | `405 method_not_allowed` | `404`/`405` |
 
-`POST /api/audits` is the only writer; every other defined endpoint is read-only.
+`POST /api/audits` and `POST /api/upload-audits` are the only writers; every other defined
+endpoint is read-only.
 
 ## 5. Frontend mapping
 

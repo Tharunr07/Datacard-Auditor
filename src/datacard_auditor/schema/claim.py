@@ -194,15 +194,34 @@ def _infer_approximation(row: dict[str, str], claim_type: ClaimType) -> Approxim
     An interval is only approximate when a single value is implied. For a date-range claim the
     interval *is* the claim, so ``2000 - 2026`` stays exact.
     """
-    expected = row.get("expected_value", "")
-    haystack = " ".join([expected, row.get("notes", ""), row.get("quote", "")]).lower()
+    return infer_approximation(
+        row.get("expected_value", ""),
+        notes=row.get("notes", ""),
+        quote=row.get("quote", ""),
+        claim_type=claim_type,
+    )
+
+
+def infer_approximation(
+    expected_value: str,
+    *,
+    notes: str = "",
+    quote: str = "",
+    claim_type: ClaimType,
+) -> Approximation:
+    """Derive approximation from the claim text alone, never from a model label.
+
+    Shared by register migration and by LLM-extraction audits: a model may *say* a claim is
+    approximate, but only a hedge or an interval in the text can establish it.
+    """
+    haystack = " ".join([expected_value, notes, quote]).lower()
 
     if "~" in haystack or "approx" in haystack or "tilde" in haystack:
         return Approximation.APPROXIMATE
 
     # En and em dashes are matched deliberately: Phase 1 recorded publishers writing
     # intervals as "2000 - 2026" with typographic dashes.
-    interval = re.search(r"\d\s*(?:\.\.|[-–—])\s*\d", expected)  # noqa: RUF001
+    interval = re.search(r"\d\s*(?:\.\.|[-–—])\s*\d", expected_value)  # noqa: RUF001
     if interval and claim_type is ClaimType.ROW_COUNT:
         # A count is inherently a single number, so "123-125 rows" is the publisher hedging.
         # For a value-range claim the interval *is* the claim ("ca is 0-3"), which is exact.

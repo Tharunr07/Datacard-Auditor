@@ -20,7 +20,13 @@ from datacard_auditor.llm.types import (
     LlmClient,
     LlmMessage,
 )
-from datacard_auditor.llm.validate import detect_corruption, parse_response, validate_claims
+from datacard_auditor.llm.validate import (
+    detect_corruption,
+    parse_response,
+    parse_response_lenient,
+    validate_claims,
+    validate_claims_individually,
+)
 from datacard_auditor.schema import (
     Approximation,
     Claim,
@@ -120,7 +126,15 @@ class ClaimExtractor:
         *,
         claim_id_prefix: str = "LLM",
         start_index: int = 1,
+        isolate_claim_failures: bool = False,
     ) -> ExtractionResult:
+        """Extract claims from documentation.
+
+        ``isolate_claim_failures`` keeps one malformed or invalid claim from
+        discarding the rest: per-item parse and validation errors are recorded on
+        ``ExtractionResult.rejected`` and the accepted claims are still converted.
+        The default strict behaviour is unchanged.
+        """
         corruption = detect_corruption(documentation.text)
         if corruption["corrupted"] and not self.allow_corrupted:
             return ExtractionResult(
@@ -166,12 +180,22 @@ class ClaimExtractor:
                 continue
 
             try:
-                drafts = parse_response(raw)
-                accepted = validate_claims(
-                    drafts,
-                    documentation.text,
-                    corrupted=bool(corruption["corrupted"]),
-                )
+                if isolate_claim_failures:
+                    drafts, rejected = parse_response_lenient(raw)
+                    accepted, validation_rejected = validate_claims_individually(
+                        drafts,
+                        documentation.text,
+                        corrupted=bool(corruption["corrupted"]),
+                    )
+                    rejected.extend(validation_rejected)
+                else:
+                    drafts = parse_response(raw)
+                    accepted = validate_claims(
+                        drafts,
+                        documentation.text,
+                        corrupted=bool(corruption["corrupted"]),
+                    )
+                    rejected = []
             except ExtractionError as exc:
                 last_error = exc
                 if isinstance(exc, _NON_RETRYABLE):
@@ -186,23 +210,42 @@ class ClaimExtractor:
                 logger.warning("retryable failure on attempt %s: %s", attempt, exc)
                 continue
 
-            claims = [
-                self._to_claim(
-                    draft,
-                    documentation,
-                    claim_id_prefix=claim_id_prefix,
-                    index=start_index + offset,
-                    corrupted=bool(corruption["corrupted"]),
-                )
-                for offset, draft in enumerate(accepted)
-            ]
+            claims: list[Claim] = []
+            kept_drafts: list[ExtractedClaim] = []
+            index = start_index
+            for draft in accepted:
+                try:
+                    converted = self._to_claim(
+                        draft,
+                        documentation,
+                        claim_id_prefix=claim_id_prefix,
+                        index=index,
+                        corrupted=bool(corruption["corrupted"]),
+                    )
+                    if isolate_claim_failures:
+                        # Enforce the Claim schema per claim, so one invalid
+                        # claim cannot take the whole extraction down.
+                        converted.validate()
+                except Exception as exc:
+                    if not isolate_claim_failures:
+                        raise
+                    rejected.append(
+                        f"claim ({draft.claim_type!r} at {draft.doc_location!r}): "
+                        f"{type(exc).__name__}: {exc}"
+                    )
+                    continue
+                claims.append(converted)
+                kept_drafts.append(draft)
+                index += 1
+
             return ExtractionResult(
                 dataset=documentation.dataset,
                 status=RunStatus.OK,
                 claims=claims,
-                drafts=accepted,
+                drafts=kept_drafts,
                 attempts=attempt,
                 corruption=corruption,
+                rejected=rejected,
             )
 
         return ExtractionResult(

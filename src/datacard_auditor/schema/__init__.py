@@ -8,6 +8,7 @@ from .claim import (
     REQUIRED_CLAIM_COLUMNS,
     Claim,
     claim_from_row,
+    infer_approximation,
     load_claims,
     registry_revisions,
 )
@@ -48,6 +49,7 @@ __all__ = [
     "Verdict",
     "VerdictStatus",
     "claim_from_row",
+    "infer_approximation",
     "load_claims",
     "migrate_legacy_type",
     "registry_revisions",

@@ -27,11 +27,17 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(scope="module")
 def server(tmp_path_factory):
     runs_base = tmp_path_factory.mktemp("api-runs")
-    httpd = make_server("127.0.0.1", 0, runs_base=runs_base)
+    uploads_base = tmp_path_factory.mktemp("api-uploads")
+    httpd = make_server("127.0.0.1", 0, runs_base=runs_base, uploads_base=uploads_base)
     port = httpd.server_address[1]
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
-    yield {"port": port, "runs_base": runs_base, "httpd": httpd}
+    yield {
+        "port": port,
+        "runs_base": runs_base,
+        "uploads_base": uploads_base,
+        "httpd": httpd,
+    }
     httpd.shutdown()
     httpd.server_close()
     thread.join(timeout=5)
@@ -262,6 +268,7 @@ def test_reports_list_and_download_round_trip(server) -> None:
         )
         assert status == 200
         assert media in {k.lower(): v for k, v in headers}["content-type"]
+        assert dict(headers).get("Access-Control-Allow-Origin") == "*"
         stored = (server["runs_base"] / entry["id"] / f"deterministic-audit.{fmt}").read_bytes()
         assert data == stored, "downloaded bytes must equal the stored artifact"
     status, _h, _d = request(server, "GET", f"/api/reports/{entry['id']}/download?format=xml")
@@ -447,6 +454,155 @@ def test_http_extraction_round_trip(server, monkeypatch) -> None:
     record = json.loads(data.decode("utf-8"))
     assert [c["claim_id"] for c in record["extraction"]["claims"]] == ["LLM-0001", "LLM-0002"]
     assert "verdict" not in json.dumps(record)
+
+
+def test_http_extraction_audit_reaches_a_deterministic_verdict(server, monkeypatch) -> None:
+    if not _materialized("scikit-learn/iris"):
+        pytest.skip(
+            "scikit-learn/iris is not materialized locally (pilot datasets raw dir is gitignored)"
+        )
+    if not _datasets_pkg_available():
+        pytest.skip("optional 'datasets' package is not installed (install .[hf])")
+    response = json.dumps(
+        {
+            "claims": [
+                {
+                    "quote": "The dataset holds 150 rows.",
+                    "doc_location": "README.md, Overview",
+                    "claim_type": "row count",
+                    "testability": "testable",
+                    "expected_value": "150",
+                    "count_unit": "rows",
+                }
+            ]
+        }
+    )
+    monkeypatch.setattr(service_mod, "build_client", lambda: StubExtractionClient([response]))
+    status, _headers, data = request(
+        server,
+        "POST",
+        "/api/extraction-audits",
+        {
+            "documentation": {
+                "dataset": "scikit-learn/iris",
+                "text": "The dataset holds 150 rows.",
+            }
+        },
+    )
+    assert status == 200, data[:300]
+    record = json.loads(data.decode("utf-8"))
+    assert record["method"] == "llm+deterministic"
+    assert record["claims"][0]["checker"] == "row_count_check"
+    assert record["claims"][0]["verdict"] == "CONFIRMED"
+
+
+def test_http_upload_audit_round_trip_list_get_and_download(server, monkeypatch) -> None:
+    response = json.dumps(
+        {
+            "claims": [
+                {
+                    "quote": "The dataset has 2 rows.",
+                    "doc_location": "README.md, Overview",
+                    "claim_type": "row count",
+                    "testability": "testable",
+                    "expected_value": "2",
+                    "count_unit": "rows",
+                }
+            ]
+        }
+    )
+    monkeypatch.setattr(service_mod, "build_client", lambda: StubExtractionClient([response]))
+    status, _headers, data = request(
+        server,
+        "POST",
+        "/api/upload-audits",
+        {
+            "dataset": "my-upload",
+            "csv": "code,value\n00123,1\n00456,2\n",
+            "csv_filename": "data.csv",
+            "documentation": "The dataset has 2 rows.",
+            "documentation_filename": "README.md",
+        },
+    )
+    assert status == 201, data[:300]
+    record = json.loads(data.decode("utf-8"))["audit"]
+    assert record["claims"][0]["verdict"] == "CONFIRMED"
+    assert record["source"]["rows"] == 2
+    audit_id = record["id"]
+
+    listed = get_json(server, "/api/upload-audits")
+    assert any(item["id"] == audit_id for item in listed["audits"])
+
+    fetched = get_json(server, f"/api/upload-audits/{audit_id}")
+    assert fetched["audit"]["id"] == audit_id
+
+    status, headers, body = request(
+        server, "GET", f"/api/upload-audits/{audit_id}/download?format=json"
+    )
+    assert status == 200
+    assert dict(headers).get("Content-Type") == "application/json"
+    assert json.loads(body.decode("utf-8"))["id"] == audit_id
+
+    status, headers, body = request(
+        server, "GET", f"/api/upload-audits/{audit_id}/download?format=csv"
+    )
+    assert status == 200
+    assert dict(headers).get("Content-Type") == "text/csv"
+    # The website runs on another port, so without this header the browser blocks the download.
+    assert dict(headers).get("Access-Control-Allow-Origin") == "*"
+    assert body.decode("utf-8").splitlines()[0].startswith("audit_id,dataset")
+
+
+def test_http_upload_audit_rejects_bad_csv_without_calling_a_model(server) -> None:
+    status, _headers, data = request(
+        server,
+        "POST",
+        "/api/upload-audits",
+        {
+            "dataset": "d",
+            "csv": "a,a\n1,2\n",
+            "csv_filename": "data.csv",
+            "documentation": "docs",
+        },
+    )
+    assert status == 400
+    assert "duplicate" in json.loads(data.decode("utf-8"))["message"]
+
+
+def test_http_upload_audit_rejects_malformed_fields(server) -> None:
+    base = {
+        "dataset": "d",
+        "csv": "a\n1\n",
+        "csv_filename": "data.csv",
+        "documentation": "docs",
+    }
+    for bad in (
+        {},
+        {**base, "dataset": ""},
+        {**base, "csv": ""},
+        {**base, "csv": 7},
+        {**base, "csv_filename": 7},
+        {**base, "documentation": ""},
+        {**base, "documentation_filename": 7},
+        {**base, "max_attempts": 99},
+    ):
+        status, _h, _d = request(server, "POST", "/api/upload-audits", bad)
+        assert status == 400, bad
+
+
+def test_http_upload_audit_ids_and_formats_are_validated(server) -> None:
+    status, _h, _d = request(server, "GET", "/api/upload-audits/not-an-id")
+    assert status == 400
+    status, _h, _d = request(server, "GET", "/api/upload-audits/2026-01-01T000000Z-abcdef")
+    assert status == 404
+    status, _h, _d = request(
+        server, "GET", "/api/upload-audits/2026-01-01T000000Z-abcdef/download?format=json"
+    )
+    assert status == 404
+    status, _h, _d = request(
+        server, "GET", "/api/upload-audits/2026-01-01T000000Z-abcdef/download?format=html"
+    )
+    assert status == 400
 
 
 def test_http_extraction_model_override_reaches_the_record(server, monkeypatch) -> None:

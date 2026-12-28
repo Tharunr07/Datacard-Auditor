@@ -52,6 +52,15 @@ class ApiHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_file(self, body: bytes, media_type: str, filename: str) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", media_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self._send_cors()
+        self.end_headers()
+        self.wfile.write(body)
+
     def _send_cors(self) -> None:
         # The loopback API carries no credentials and reads none, so a permissive
         # origin policy only lets a local page call it. Documented in
@@ -91,7 +100,9 @@ class ApiHandler(BaseHTTPRequestHandler):
             raise ApiError(400, "bad_request", "request body is empty")
         try:
             return json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError) as exc:
+        except UnicodeDecodeError as exc:
+            raise ApiError(400, "bad_request", "request body is not valid UTF-8 text") from exc
+        except ValueError as exc:
             raise ApiError(400, "bad_request", "request body is not valid JSON") from exc
 
     def _run_id_or_400(self, value: str) -> str:
@@ -102,6 +113,13 @@ class ApiHandler(BaseHTTPRequestHandler):
     def _claim_id_or_400(self, value: str) -> str:
         if not CLAIM_ID_RE.match(value):
             raise ApiError(400, "bad_request", f"malformed claim id {value!r}")
+        return value
+
+    def _upload_id_or_400(self, value: str) -> str:
+        from datacard_auditor.upload_reports import AUDIT_ID_RE
+
+        if not AUDIT_ID_RE.match(value):
+            raise ApiError(400, "bad_request", f"malformed audit id {value!r}")
         return value
 
     # -- routing ---------------------------------------------------------------
@@ -184,6 +202,24 @@ class ApiHandler(BaseHTTPRequestHandler):
         if parts == ["api", "reports"]:
             self._send_json(200, {"reports": service.list_reports(paths["runs_base"])})
             return
+        if parts == ["api", "upload-audits"]:
+            self._send_json(200, {"audits": service.list_upload_audits(paths["uploads_base"])})
+            return
+        if len(parts) == 3 and parts[:2] == ["api", "upload-audits"]:
+            audit_id = self._upload_id_or_400(parts[2])
+            self._send_json(
+                200,
+                {"audit": service.get_upload_audit(paths["uploads_base"], audit_id)},
+            )
+            return
+        if len(parts) == 4 and parts[:2] == ["api", "upload-audits"] and parts[3] == "download":
+            audit_id = self._upload_id_or_400(parts[2])
+            query = parse_qs(urlparse(self.path).query)
+            body, media_type, filename = service.upload_report_bytes(
+                paths["uploads_base"], audit_id, (query.get("format", [""])[0] or "")
+            )
+            self._send_file(body, media_type, filename)
+            return
         if len(parts) == 3 and parts[:2] == ["api", "audits"]:
             run_id = self._run_id_or_400(parts[2])
             self._send_json(200, {"run": service.get_run(paths["runs_base"], run_id)})
@@ -213,12 +249,7 @@ class ApiHandler(BaseHTTPRequestHandler):
             body, media_type, filename = service.report_bytes(
                 paths["runs_base"], run_id, (query.get("format", [""])[0] or "")
             )
-            self.send_response(200)
-            self.send_header("Content-Type", media_type)
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
-            self.end_headers()
-            self.wfile.write(body)
+            self._send_file(body, media_type, filename)
             return
         self._send_error(404, "unknown_route", f"no route for {self.command} {self.path}")
 
@@ -226,6 +257,12 @@ class ApiHandler(BaseHTTPRequestHandler):
         parts = [p for p in urlparse(self.path).path.split("/") if p]
         if parts == ["api", "extractions"]:
             self._route_post_extraction()
+            return
+        if parts == ["api", "extraction-audits"]:
+            self._route_post_extraction_audit()
+            return
+        if parts == ["api", "upload-audits"]:
+            self._route_post_upload_audit()
             return
         if parts != ["api", "audits"]:
             if len(parts) >= 2 and parts[0] == "api":
@@ -274,6 +311,16 @@ class ApiHandler(BaseHTTPRequestHandler):
         environment here, so a browser never sees, sends, or stores a credential — and
         when none is configured the request fails before any model is contacted.
         """
+        documentation, model, max_attempts = self._extraction_request_payload()
+        record = service.run_llm_extraction(
+            documentation,
+            model=model,
+            max_attempts=max_attempts,
+        )
+        self._send_json(200, record)
+
+    def _extraction_request_payload(self):
+        """Parse the shared body of the extraction and extraction-audit routes."""
         from datacard_auditor.llm.types import Documentation
 
         payload = self._read_json_body()
@@ -300,12 +347,68 @@ class ApiHandler(BaseHTTPRequestHandler):
         if model is not None and not isinstance(model, str):
             raise ApiError(400, "bad_request", "field 'model' must be a string")
         max_attempts = payload.get("max_attempts", 3)
-        record = service.run_llm_extraction(
+        return (
             Documentation(dataset=dataset.strip(), text=text),
-            model=(model or "").strip(),
+            (model or "").strip(),
+            max_attempts,
+        )
+
+    def _route_post_extraction_audit(self) -> None:
+        """Extract claims from documentation and verify them against the dataset.
+
+        Same credential handling as the extraction route: the provider client is
+        built server-side, and the model sees documentation only. The dataset table
+        is read afterwards by the deterministic checkers.
+        """
+        documentation, model, max_attempts = self._extraction_request_payload()
+        record = service.run_extraction_audit(
+            documentation,
+            model=model,
             max_attempts=max_attempts,
+            raw_root=self._service_paths["raw_root"],
         )
         self._send_json(200, record)
+
+    def _route_post_upload_audit(self) -> None:
+        """Audit a user-uploaded CSV against user-supplied documentation.
+
+        The body carries text, not a filesystem path: the browser reads the chosen
+        files and posts their contents. The model still sees documentation only;
+        the CSV is parsed in memory and handed to the deterministic checkers.
+        """
+        payload = self._read_json_body()
+        if not isinstance(payload, dict):
+            raise ApiError(400, "bad_request", "request body must be a JSON object")
+
+        def text_field(name: str, *, required: bool) -> str:
+            value = payload.get(name, "")
+            if value is None:
+                value = ""
+            if not isinstance(value, str):
+                raise ApiError(400, "bad_request", f"field {name!r} must be a string")
+            if required and not value.strip():
+                raise ApiError(400, "bad_request", f"field {name!r} is required")
+            return value
+
+        dataset = text_field("dataset", required=True)
+        csv_text = text_field("csv", required=True)
+        documentation = text_field("documentation", required=True)
+        csv_filename = text_field("csv_filename", required=False) or "upload.csv"
+        documentation_filename = text_field("documentation_filename", required=False)
+        model = text_field("model", required=False)
+        max_attempts = payload.get("max_attempts", 3)
+
+        record = service.run_upload_audit(
+            dataset=dataset,
+            csv_text=csv_text,
+            csv_filename=csv_filename,
+            documentation=documentation,
+            documentation_filename=documentation_filename,
+            model=model,
+            max_attempts=max_attempts,
+            uploads_base=self._service_paths["uploads_base"],
+        )
+        self._send_json(201, {"audit": record})
 
 
 def make_server(host: str = "127.0.0.1", port: int = 8000, **paths: object) -> ThreadingHTTPServer:
@@ -316,6 +419,7 @@ def make_server(host: str = "127.0.0.1", port: int = 8000, **paths: object) -> T
         "cards_dir": service.DEFAULT_CARDS_DIR,
         "raw_root": service.DEFAULT_RAW_ROOT,
         "runs_base": service.DEFAULT_RUNS_BASE,
+        "uploads_base": service.DEFAULT_UPLOADS_BASE,
     }
     defaults.update(paths)
     server = ThreadingHTTPServer((host, port), ApiHandler)

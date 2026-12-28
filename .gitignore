@@ -228,6 +228,9 @@ pilot/datasets/raw/
 # Phase 5 oracle results under evaluation/oracle/ are unaffected.
 evaluation/llm/
 
+# CSV-upload audit reports (generated local artifacts, not source).
+evaluation/uploads/
+
 # --- Datacard Auditor additions (not covered by the template above) ---
 
 # Editors

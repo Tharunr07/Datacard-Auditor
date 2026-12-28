@@ -176,15 +176,8 @@ def require_stated_scope(
             )
 
 
-def parse_response(raw: str) -> list[ExtractedClaim]:
-    """Parse raw model text into :class:`ExtractedClaim` objects.
-
-    Tolerates a fenced code block around the JSON, which models add unprompted.
-
-    Raises:
-        MalformedOutputError: if the text is not JSON, lacks a ``claims`` list, or contains
-            an item that is not an object with the required string fields.
-    """
+def _claims_payload(raw: str) -> list:
+    """Decode the response envelope and return its raw claim items."""
     if not raw or not raw.strip():
         raise MalformedOutputError("model returned an empty response")
     text = raw.strip()
@@ -205,38 +198,80 @@ def parse_response(raw: str) -> list[ExtractedClaim]:
     items = payload["claims"]
     if not isinstance(items, list):
         raise MalformedOutputError("'claims' must be a list")
+    return items
 
-    required = ("quote", "doc_location", "claim_type", "testability", "expected_value")
+
+_REQUIRED_ITEM_FIELDS = ("quote", "doc_location", "claim_type", "testability", "expected_value")
+
+
+def _claim_from_item(index: int, item: object) -> ExtractedClaim:
+    """Build one draft, raising :class:`MalformedOutputError` for that item only."""
+    if not isinstance(item, dict):
+        raise MalformedOutputError(f"claim {index} is not an object")
+    missing = [key for key in _REQUIRED_ITEM_FIELDS if not isinstance(item.get(key), str)]
+    if missing:
+        raise MalformedOutputError(f"claim {index} has non-string or missing {missing}")
+    if not item["quote"].strip():
+        raise MalformedOutputError(f"claim {index} has an empty quote")
+    if not item["doc_location"].strip():
+        raise MalformedOutputError(f"claim {index} has an empty doc_location")
+    if not item["expected_value"].strip():
+        raise MalformedOutputError(f"claim {index} has an empty expected_value")
+    return ExtractedClaim(
+        quote=item["quote"],
+        doc_location=item["doc_location"],
+        claim_type=item["claim_type"],
+        testability=item["testability"],
+        expected_value=item["expected_value"],
+        referenced_column=item.get("referenced_column", "") or "",
+        count_unit=item.get("count_unit") or None,
+        approximation=item.get("approximation") or None,
+        duplicate_expectation=item.get("duplicate_expectation") or None,
+        config=item.get("config") or "",
+        split=item.get("split") or "",
+        notes=item.get("notes", "") or "",
+    )
+
+
+def parse_response(raw: str) -> list[ExtractedClaim]:
+    """Parse raw model text into :class:`ExtractedClaim` objects.
+
+    Tolerates a fenced code block around the JSON, which models add unprompted.
+
+    Raises:
+        MalformedOutputError: if the text is not JSON, lacks a ``claims`` list, or contains
+            an item that is not an object with the required string fields.
+    """
+    return [_claim_from_item(index, item) for index, item in enumerate(_claims_payload(raw))]
+
+
+def parse_response_lenient(raw: str) -> tuple[list[ExtractedClaim], list[str]]:
+    """Parse as many drafts as possible, isolating per-item defects.
+
+    A malformed item is recorded and skipped; a malformed *envelope* (not JSON, no
+    ``claims`` list) still raises, because nothing can be recovered from it.
+
+    Returns:
+        ``(claims, rejected)`` where ``rejected`` describes each skipped item.
+    """
     claims: list[ExtractedClaim] = []
-    for index, item in enumerate(items):
-        if not isinstance(item, dict):
-            raise MalformedOutputError(f"claim {index} is not an object")
-        missing = [key for key in required if not isinstance(item.get(key), str)]
-        if missing:
-            raise MalformedOutputError(f"claim {index} has non-string or missing {missing}")
-        if not item["quote"].strip():
-            raise MalformedOutputError(f"claim {index} has an empty quote")
-        if not item["doc_location"].strip():
-            raise MalformedOutputError(f"claim {index} has an empty doc_location")
-        if not item["expected_value"].strip():
-            raise MalformedOutputError(f"claim {index} has an empty expected_value")
-        claims.append(
-            ExtractedClaim(
-                quote=item["quote"],
-                doc_location=item["doc_location"],
-                claim_type=item["claim_type"],
-                testability=item["testability"],
-                expected_value=item["expected_value"],
-                referenced_column=item.get("referenced_column", "") or "",
-                count_unit=item.get("count_unit") or None,
-                approximation=item.get("approximation") or None,
-                duplicate_expectation=item.get("duplicate_expectation") or None,
-                config=item.get("config") or "",
-                split=item.get("split") or "",
-                notes=item.get("notes", "") or "",
-            )
-        )
-    return claims
+    rejected: list[str] = []
+    for index, item in enumerate(_claims_payload(raw)):
+        try:
+            claims.append(_claim_from_item(index, item))
+        except MalformedOutputError as exc:
+            rejected.append(str(exc))
+    return claims, rejected
+
+
+def _validate_one(claim: ExtractedClaim, documentation: str, *, corrupted: bool = False) -> None:
+    """Apply every structural guardrail to one parsed claim."""
+    require_supported_type(claim.claim_type)
+    require_atomic(claim.quote)
+    require_verbatim_quote(claim.quote, documentation, corrupted=corrupted)
+    require_valid_enums(claim)
+    require_parameters(claim.claim_type, claim)
+    require_stated_scope(claim, documentation, corrupted=corrupted)
 
 
 def validate_claims(
@@ -245,17 +280,43 @@ def validate_claims(
     *,
     corrupted: bool = False,
 ) -> list[ExtractedClaim]:
-    """Apply every structural guardrail to a parsed claim list."""
+    """Apply every structural guardrail to a parsed claim list.
+
+    Strict: the first invalid claim aborts the whole extraction. Use
+    :func:`validate_claims_individually` when one bad claim must not discard the rest.
+    """
     validated: list[ExtractedClaim] = []
     for claim in claims:
-        require_supported_type(claim.claim_type)
-        require_atomic(claim.quote)
-        require_verbatim_quote(claim.quote, documentation, corrupted=corrupted)
-        require_valid_enums(claim)
-        require_parameters(claim.claim_type, claim)
-        require_stated_scope(claim, documentation, corrupted=corrupted)
+        _validate_one(claim, documentation, corrupted=corrupted)
         validated.append(claim)
     return validated
+
+
+def validate_claims_individually(
+    claims: Iterable[ExtractedClaim],
+    documentation: str,
+    *,
+    corrupted: bool = False,
+) -> tuple[list[ExtractedClaim], list[str]]:
+    """Validate claim by claim, recording each rejection instead of aborting.
+
+    Returns:
+        ``(accepted, rejected)``. An unexpected exception from one claim is caught
+        too: malformed model output must never crash the audit.
+    """
+    accepted: list[ExtractedClaim] = []
+    rejected: list[str] = []
+    for index, claim in enumerate(claims):
+        try:
+            _validate_one(claim, documentation, corrupted=corrupted)
+        except Exception as exc:
+            rejected.append(
+                f"claim {index} ({claim.claim_type!r} at {claim.doc_location!r}): "
+                f"{type(exc).__name__}: {exc}"
+            )
+            continue
+        accepted.append(claim)
+    return accepted, rejected
 
 
 __all__ = [
@@ -263,6 +324,7 @@ __all__ = [
     "looks_compound",
     "normalise",
     "parse_response",
+    "parse_response_lenient",
     "require_atomic",
     "require_parameters",
     "require_stated_scope",
@@ -270,4 +332,5 @@ __all__ = [
     "require_valid_enums",
     "require_verbatim_quote",
     "validate_claims",
+    "validate_claims_individually",
 ]
