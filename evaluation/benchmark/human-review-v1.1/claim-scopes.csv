@@ -1,0 +1,80 @@
+claim_id,scope,basis,status
+CLM-0010,split:red,quote names the red split,proposed
+CLM-0011,split:white,quote names the white split,proposed
+CLM-0014,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0015,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0016,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0017,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0018,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0019,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0020,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0021,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0046,split:train,quote names the train split,proposed
+CLM-0047,split:test,quote names the test split,proposed
+CLM-0059,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0060,file:cities.csv,claim is about the cities config,proposed
+CLM-0063,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0064,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0068,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0069,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0070,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0071,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0072,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0088,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0089,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0090,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0092,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0093,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0094,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0095,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0096,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0097,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0098,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0099,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0122,unavailable,describes files that are not published,proposed
+CLM-0123,unavailable,describes files that are not published,proposed
+CLM-0138,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0139,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0140,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0141,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0142,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0143,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0144,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0145,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0146,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0147,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0148,file:metadata.csv,the repository keeps its table in this file,proposed
+CLM-0179,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0180,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0181,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0182,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0183,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0184,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0185,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0186,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0187,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0188,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0189,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0190,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0191,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0192,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0193,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0194,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0195,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0196,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0197,file:air_quality_daily.csv,claim is about the air_quality config,proposed
+CLM-0198,file:cities.csv,claim is about the cities config,proposed
+CLM-0199,file:cities.csv,claim is about the cities config,proposed
+CLM-0200,file:cities.csv,claim is about the cities config,proposed
+CLM-0201,file:cities.csv,claim is about the cities config,proposed
+CLM-0202,file:cities.csv,claim is about the cities config,proposed
+CLM-0203,file:cities.csv,claim is about the cities config,proposed
+CLM-0214,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0215,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0216,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0217,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0218,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0219,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0220,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0221,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed
+CLM-0222,where:collected_at>=2026-09-01,card describes the 2026-08-31 snapshot,proposed

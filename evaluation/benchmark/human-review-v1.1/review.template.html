@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmark claim review</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f5;--panel:#fff;--ink:#1d2421;--mute:#5b6762;--line:#d5dbd7;--accent:#17614a;--soft:#e6efea}
+@media(prefers-color-scheme:dark){:root{--bg:#141816;--panel:#1c211f;--ink:#e6ebe8;--mute:#9ba8a2;--line:#343c38;--accent:#7cc7a9;--soft:#24332c}.stale{color:#f0a37f!important}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main,header>div{max-width:880px;margin:auto;padding:0 20px}header{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:1}
+header>div{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:10px;padding-bottom:10px}
+h1{font-size:26px;margin:28px 0 8px}h2{font-size:17px;margin:0}p{margin:8px 0}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer;background:var(--accent);color:var(--panel);border-color:var(--accent)}textarea{width:100%;min-height:42px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+article{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:16px 0;scroll-margin-top:80px}
+article.done h2::after{content:" (decided)";color:var(--accent);font-weight:400}
+.meta{color:var(--mute);font-size:14px}blockquote{margin:12px 0;padding:10px 14px;background:var(--soft);border-radius:6px;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:12px 0}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+fieldset{border:0;padding:0;margin:12px 0;display:flex;flex-wrap:wrap;gap:8px 18px}label{cursor:pointer}a{color:var(--accent)}.stale{color:#a33b12;font-weight:600}#count{margin-left:auto}
+@media(max-width:560px){dl{grid-template-columns:1fr}dd{margin-bottom:6px}#count{margin-left:0}}
+</style></head><body>
+<header><div>
+<label>Reviewer <input id="who" size="16" autocomplete="off"></label>
+<select id="kind" aria-label="Which items"><option value="flagged">Flagged claims</option><option value="extra">Unflagged, scope or script problem</option><option value="correction">Correction candidates</option><option value="">Everything</option></select>
+<label><input type="checkbox" id="open"> Undecided only</label>
+<span id="count" role="status"></span><button id="save">Export CSV</button>
+<label>Resume from CSV <input type="file" id="load" accept=".csv"></label>
+</div></header>
+<main><h1>Benchmark claim review</h1>
+<p>Judge each claim from its quote and the measurements shown. This page leaves out the checker's results, the provisional labels and the AI-generated proposals. Please don't open those until you have exported your decisions.</p>
+<p><label>Before starting, had you already seen checker results for these claims? <select id="seen"><option value="">Choose</option><option>no</option><option>some</option><option>yes</option></select></label></p>
+<h1 style="font-size:20px">Scope rule</h1>
+<p>Some quotes describe one split, file or monthly snapshot, while the local table joins several or holds a different one. Choose the rule once; you can override it on any claim.</p>
+<p><select id="rule"><option value="">Not decided yet</option><option value="claim">Judge against the part of the data the quote describes</option><option value="whole">Judge against the whole table as loaded locally</option></select></p>
+<p class="meta">CONFIRMED: the data supports the claim. CONTRADICTED: the data conflicts with it. AMBIGUOUS: the data is there, but the claim can fairly be read in ways that give different answers. CANNOT_VERIFY: the needed data is unavailable, or no data could settle it. Progress is saved in this browser; export to keep it.</p>
+<div id="list"></div></main>
+<script>
+const ITEMS=/*ITEMS*/[];
+const KEY='datacard-human-review-v1.1',V=['CONFIRMED','CONTRADICTED','AMBIGUOUS','CANNOT_VERIFY'],A=['APPLY','KEEP_ORIGINAL','UNSURE'];
+const COLS=['item_id','kind','claim_id','decision','scope_used','notes','reviewer','decided_at','scope_rule','seen_checker_output'];
+let S={who:'',seen:'',rule:'',d:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const $=id=>document.getElementById(id),keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}count()};
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+function count(){const s=ITEMS.filter(i=>!$('kind').value||i.kind===$('kind').value);$('count').textContent=s.filter(i=>S.d[i.item_id]?.decision).length+' of '+s.length+' decided'}
+function set(i,patch,box){const r=S.d[i.item_id]=Object.assign({decision:'',scope_used:'',notes:''},S.d[i.item_id],patch);r.reviewer=S.who;r.decided_at=new Date().toISOString();box.classList.toggle('done',!!r.decision);keep()}
+function card(i){const r=S.d[i.item_id]||{},box=el('article',{className:r.decision?'done':''}),dl=el('dl');
+ const row=(a,b)=>b&&dl.append(el('dt',{textContent:a}),el('dd',{textContent:b}));
+ box.append(el('h2',{textContent:i.item_id+(i.item_id!==i.claim_id?', about '+i.claim_id:'')}),el('div',{className:'meta'},i.dataset+' · '+i.claim_type+' · '+i.doc_location+' · ',el('a',{href:i.source_url,target:'_blank',rel:'noopener',textContent:'source card'})),el('blockquote',{textContent:i.quote}));
+ row('Column',i.referenced_column);row('Expected value',i.expected_value);row('Register note',i.register_note);row('Measured',i.evidence);row('Why it is here',i.why);box.append(dl);
+ if(i.updated&&r.decision&&r.decided_at<i.updated)box.append(el('p',{className:'stale',textContent:'The measurements above were added after you decided. Please check this decision again.'}));
+ const f=el('fieldset');for(const v of i.kind==='correction'?A:V)f.append(el('label',{},el('input',{type:'radio',name:i.item_id,checked:r.decision===v,onchange:()=>set(i,{decision:v},box)}),' '+v));box.append(f);
+ if(i.scopes.length){const s=el('select',{onchange:e=>set(i,{scope_used:e.target.value},box)},el('option',{value:'',textContent:'Follow the scope rule'}),...i.scopes.map(x=>el('option',{textContent:x})));s.value=r.scope_used||'';box.append(el('p',{},el('label',{},'Scope judged: ',s)))}
+ const t=el('textarea',{placeholder:i.kind==='correction'?'Reason, and the corrected value if applying':'Reason (optional)',value:r.notes||'',oninput:e=>set(i,{notes:e.target.value},box)});t.setAttribute('aria-label','Notes for '+i.item_id);box.append(t);return box}
+function draw(){const k=$('kind').value;$('list').replaceChildren(...ITEMS.filter(i=>(!k||i.kind===k)&&!($('open').checked&&S.d[i.item_id]?.decision)).map(card));count()}
+function csv(){const q=v=>/[",\r\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v;return[COLS,...ITEMS.filter(i=>S.d[i.item_id]?.decision).map(i=>{const r=S.d[i.item_id];return[i.item_id,i.kind,i.claim_id,r.decision,r.scope_used,r.notes,r.reviewer||S.who,r.decided_at,S.rule,S.seen]})].map(r=>r.map(q).join(',')).join('\n')+'\n'}
+function parse(t){const R=[[]];let c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){R.at(-1).push(c);c=''}else if(x==='\n'){R.at(-1).push(c);c='';R.push([])}else if(x!=='\r')c+=x}return R.filter(r=>r.length>1)}
+for(const[k,id]of[['who','who'],['seen','seen'],['rule','rule']]){$(id).value=S[k];$(id).oninput=e=>{S[k]=e.target.value;keep()}}
+$('kind').onchange=$('open').onchange=draw;
+$('save').onclick=()=>{if(!S.who.trim()||!S.rule||!S.seen){alert('Please fill in the reviewer name, the checker question and the scope rule first.');return}
+ const a=el('a',{href:URL.createObjectURL(new Blob([csv()],{type:'text/csv'})),download:'decisions-'+S.who.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.csv'});a.click()};
+$('load').onchange=async e=>{const f=e.target.files[0];if(!f)return;const[h,...rows]=parse(await f.text()),known=new Set(ITEMS.map(i=>i.item_id));let last;
+ for(const r of rows){const o=Object.fromEntries(h.map((k,n)=>[k,r[n]]));if(!known.has(o.item_id))continue;S.d[o.item_id]={decision:o.decision,scope_used:o.scope_used,notes:o.notes,reviewer:o.reviewer,decided_at:o.decided_at};last=o}
+ if(last){S.who=last.reviewer;S.rule=last.scope_rule;S.seen=last.seen_checker_output;$('who').value=S.who;$('rule').value=S.rule;$('seen').value=S.seen}keep();draw()};
+draw();
+</script></body></html>
