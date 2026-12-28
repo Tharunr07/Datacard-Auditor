@@ -1,14 +1,22 @@
 {
   "_comment": "Frontend constraints derived from the backend implementation. Do not edit by hand to invent formats, limits, or options; re-derive from src/ instead.",
   "datasetSource": {
-    "note": "The backend does not accept user-uploaded dataset files. Datasets load from pilot/datasets/raw/<slug> via the Hugging Face datasets library (src/datacard_auditor/checkers/table_io.py), config 'default' only.",
+    "note": "Registry audits load pilot/datasets/raw/<slug> via the Hugging Face datasets library (src/datacard_auditor/checkers/table_io.py). CSV uploads are sent as JSON text to POST /api/upload-audits and parsed in memory (src/datacard_auditor/uploads.py); no multipart or binary upload exists.",
     "registryFile": "pilot/datasets/registry.csv",
     "registryFormats": ["csv", "parquet", "json"],
     "selectionModes": ["registry", "huggingface-id"],
     "huggingfaceIdNote": "Matches the download CLI contract: python -m datacard_auditor.download --only owner/name (docs/downloading-pilot-datasets.md)."
   },
+  "uploadLimits": {
+    "note": "Mirrors src/datacard_auditor/uploads.py. Transport is JSON text (the browser reads the file), capped by the API's 1 MiB body limit.",
+    "csvExtensions": [".csv"],
+    "documentationExtensions": [".md", ".markdown", ".txt"],
+    "maxCsvBytes": 512000,
+    "maxRows": 50000,
+    "maxColumns": 500
+  },
   "documentationSource": {
-    "note": "Extraction input is documentation text (src/datacard_auditor/llm/types.py: Documentation has text only; nowhere to put dataset bytes). There is no backend upload endpoint, so files chosen here are read locally in the browser and never sent anywhere in mock mode.",
+    "note": "Extraction input is documentation text (src/datacard_auditor/llm/types.py: Documentation has text only; nowhere to put dataset bytes). Files chosen here are read locally in the browser and sent as text; the model never receives dataset contents.",
     "localReadExtensions": [".md", ".markdown", ".txt"],
     "pasteSupported": true,
     "maxChars": 200000

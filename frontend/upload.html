@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload CSV &amp; audit — DataCard Auditor</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — CSV upload audits need the loopback API <em>and</em> server-side model credentials, neither of which mock mode provides. <a href="settings.html">How this works</a></div>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="index.html">DataCard <span>Auditor</span></a>
+<nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
+</div></header>
+<main id="main">
+<div class="page-head"><div><h1>Upload CSV &amp; audit</h1><p>Bring your own CSV dataset and its documentation. The model reads documentation only; the deterministic checkers verify the claims against your data. Requires the API server <em>and</em> its credentials.</p></div></div>
+<div id="up-error"></div>
+
+<section class="card" aria-labelledby="form-h">
+<h2 id="form-h">Dataset and documentation</h2>
+<label class="field" for="up-dataset">Dataset name</label>
+<input type="text" id="up-dataset" placeholder="my-dataset" autocomplete="off" spellcheck="false">
+
+<label class="field" for="up-csv">CSV dataset file <span class="hint">(.csv only; header row required)</span></label>
+<input type="file" id="up-csv" accept=".csv">
+<p class="hint" id="up-csv-info"></p>
+
+<label class="field" for="up-doc-file">Documentation file <span class="hint">(optional — .md, .markdown or .txt)</span></label>
+<input type="file" id="up-doc-file" accept=".md,.markdown,.txt">
+<label class="field" for="up-doc-text">Documentation text</label>
+<textarea id="up-doc-text" rows="8" placeholder="Paste the dataset README or card text here…"></textarea>
+
+<label class="field" for="up-model">Model override <span class="hint">(optional — empty uses the server default)</span></label>
+<input type="text" id="up-model" autocomplete="off" spellcheck="false">
+
+<div class="toolbar">
+<button class="btn" type="button" id="up-submit">Upload &amp; run audit</button>
+<span class="hint" id="up-status" role="status" aria-live="polite"></span>
+</div>
+<p class="hint">Uploads are sent as text in a JSON request (no multipart, no temporary files). The CSV is parsed in memory and is never stored; only the audit report is kept under <code>evaluation/uploads/</code>.</p>
+</section>
+
+<section class="card" style="margin-top:1rem" aria-labelledby="out-h">
+<h2 id="out-h">Audit results <span id="up-out-tag"></span></h2>
+<div class="toolbar" id="up-downloads" hidden>
+<button class="btn secondary" type="button" id="up-dl-json">Download JSON report</button>
+<button class="btn secondary" type="button" id="up-dl-csv">Download CSV report</button>
+</div>
+<div id="up-out"><div class="empty-state"><p>No upload audit yet.</p></div></div>
+</section>
+</main>
+<footer class="page-foot">Upload twice is blocked while a request is in flight. Verdicts come only from the deterministic checkers.</footer>
+<script src="assets/app.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/validation.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CONFIG = null;
+  var csvText = "";
+  var csvFilename = "";
+  var docFilename = "";
+  var lastAuditId = "";
+  var busy = false;
+
+  function el(id) { return document.getElementById(id); }
+  function showError(html) { el("up-error").innerHTML = html; }
+  function clearError() { el("up-error").innerHTML = ""; }
+
+  function readFile(file) {
+    return DCA_VALIDATE.readFileAsText(file);
+  }
+
+  DCA_VALIDATE.getConfig().then(function (config) {
+    CONFIG = config;
+
+    el("up-csv").addEventListener("change", function () {
+      var file = this.files && this.files[0];
+      var info = el("up-csv-info");
+      csvText = ""; csvFilename = "";
+      if (!file) { info.textContent = ""; return; }
+      var check = DCA_VALIDATE.validateCsvFile(file, CONFIG);
+      if (!check.ok) {
+        this.value = ""; info.textContent = "";
+        showError('<div class="notice bad" role="alert"><strong>CSV rejected.</strong> ' +
+          DCA.esc(check.errors.join(" ")) + "</div>");
+        return;
+      }
+      clearError();
+      readFile(file).then(function (text) {
+        csvText = text; csvFilename = file.name;
+        info.textContent = file.name + " — " + DCA_VALIDATE.fmtBytes(file.size) +
+          " (read locally; parsed in memory by the server)";
+      }).catch(function (err) {
+        showError('<div class="notice bad" role="alert">' + DCA.esc(err.message) + "</div>");
+      });
+    });
+
+    el("up-doc-file").addEventListener("change", function () {
+      var file = this.files && this.files[0];
+      if (!file) { docFilename = ""; return; }
+      var check = DCA_VALIDATE.validateDocFile(file, CONFIG);
+      if (!check.ok) {
+        this.value = ""; docFilename = "";
+        showError('<div class="notice bad" role="alert"><strong>Documentation file rejected.</strong> ' +
+          DCA.esc(check.errors.join(" ")) + "</div>");
+        return;
+      }
+      clearError();
+      readFile(file).then(function (text) {
+        el("up-doc-text").value = text;
+        docFilename = file.name;
+      }).catch(function (err) {
+        showError('<div class="notice bad" role="alert">' + DCA.esc(err.message) + "</div>");
+      });
+    });
+  }).catch(function (err) {
+    showError('<div class="notice bad" role="alert"><strong>Setup data failed to load.</strong> ' +
+      DCA.esc(err.message) + "</div>");
+  });
+
+  function verdictCards(summary) {
+    var by = (summary && summary.by_verdict) || {};
+    function card(label, key, cls) {
+      return '<div class="card"><p class="stat-label"><span class="badge ' + cls + '">' + label +
+        '</span></p><p class="stat">' + (by[key] || 0) + "</p></div>";
+    }
+    return card("Confirmed", "CONFIRMED", "ok") +
+      card("Contradicted", "CONTRADICTED", "bad") +
+      card("Ambiguous", "AMBIGUOUS", "warn") +
+      card("Cannot verify", "CANNOT_VERIFY", "neutral");
+  }
+
+  function renderAudit(audit) {
+    lastAuditId = audit.id || "";
+    el("up-downloads").hidden = !lastAuditId;
+    var extraction = audit.extraction || {};
+    var rejected = extraction.rejected || [];
+    var html = '<div class="grid cards-4">' + verdictCards(audit.summary) + "</div>" +
+      "<p class='hint'>Audit <span class='mono'>" + DCA.esc(audit.id || "?") + "</span> · dataset " +
+      DCA.esc(audit.dataset || "?") + " · " + DCA.esc(String((audit.counts || {}).extracted || 0)) +
+      " extracted, " + DCA.esc(String((audit.counts || {}).checked || 0)) + " checked, " +
+      DCA.esc(String((audit.counts || {}).review_required || 0)) + " requiring review.</p>";
+
+    if (rejected.length) {
+      html += '<div class="notice warn"><strong>Some claims were rejected and not verified:</strong><ul>' +
+        rejected.map(function (r) { return "<li>" + DCA.esc(r) + "</li>"; }).join("") + "</ul></div>";
+    }
+
+    if (!(audit.claims || []).length) {
+      html += '<div class="notice warn"><strong>No verified claims.</strong> ' +
+        DCA.esc((extraction.errors || []).join(" ") || "The model returned nothing usable.") + "</div>";
+      el("up-out").innerHTML = html;
+      return;
+    }
+
+    html += '<table class="data"><thead><tr>' +
+      "<th scope='col'>Claim</th><th scope='col'>Verdict</th>" +
+      "<th scope='col'>Expected</th><th scope='col'>Observed</th>" +
+      "<th scope='col'>Reason</th></tr></thead><tbody>" +
+      audit.claims.map(function (c) {
+        var review = c.review_required
+          ? ' <span class="badge warn" title="A model label disagreed with deterministic verification">Review</span>'
+          : "";
+        return "<tr><td><span class='mono'>" + DCA.esc(c.claim_id) + "</span>" + review +
+          "<br><span class='hint'>" + DCA.esc(c.claim_type) + "</span><br>" +
+          DCA.esc(c.quote || "") + "</td><td>" + DCA.verdictBadge(c.verdict) +
+          "</td><td>" + DCA.esc(c.expected_value || "—") +
+          "</td><td>" + DCA.esc(DCA.fmtObserved(c.observed_value) || "—") +
+          "</td><td>" + DCA.esc(c.reason || "") +
+          (c.evidence
+            ? "<details><summary class='hint'>Evidence</summary><div class='hint'>" +
+              DCA.esc(c.evidence).replace(/\n/g, "<br>") + "</div></details>"
+            : "") +
+          "</td></tr>";
+      }).join("") + "</tbody></table>";
+    el("up-out").innerHTML = html;
+  }
+
+  function download(fmt) {
+    if (!lastAuditId) return;
+    DCA_API.current().downloadUploadReport(lastAuditId, fmt).then(function (dl) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(dl.blob);
+      a.download = dl.filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }).catch(function (err) {
+      showError('<div class="notice bad" role="alert"><strong>Download failed.</strong> ' +
+        DCA.esc(err.message) + "</div>");
+    });
+  }
+
+  el("up-dl-json").addEventListener("click", function () { download("json"); });
+  el("up-dl-csv").addEventListener("click", function () { download("csv"); });
+
+  el("up-submit").addEventListener("click", function () {
+    if (busy) return;
+    clearError();
+    if (DCA.isMockMode()) {
+      showError('<div class="notice bad" role="alert"><strong>Upload audits need real mode.</strong> ' +
+        "Mock mode has no model and no deterministic backend. Switch to real mode in Settings with a running API server.</div>");
+      return;
+    }
+    var dataset = el("up-dataset").value.trim();
+    var documentation = el("up-doc-text").value;
+    if (!dataset) {
+      showError('<div class="notice bad" role="alert">Dataset name is required.</div>');
+      return;
+    }
+    if (!csvText) {
+      showError('<div class="notice bad" role="alert">Choose a CSV file first.</div>');
+      return;
+    }
+    var docCheck = DCA_VALIDATE.validateDocText(documentation, CONFIG);
+    if (!docCheck.ok) {
+      showError('<div class="notice bad" role="alert">' + DCA.esc(docCheck.errors.join(" ")) + "</div>");
+      return;
+    }
+
+    busy = true;
+    var button = this;
+    button.disabled = true;
+    el("up-status").textContent = "Uploading, extracting and verifying…";
+    DCA_API.current().uploadAudit({
+      dataset: dataset,
+      csvText: csvText,
+      csvFilename: csvFilename,
+      documentation: docCheck.text,
+      documentationFilename: docFilename,
+      model: el("up-model").value
+    }).then(function (audit) {
+      busy = false;
+      button.disabled = false;
+      el("up-status").textContent = "";
+      el("up-out-tag").innerHTML = "";
+      renderAudit(audit);
+    }).catch(function (err) {
+      busy = false;
+      button.disabled = false;
+      el("up-status").textContent = "";
+      showError('<div class="notice bad" role="alert"><strong>Upload audit failed.</strong> ' +
+        DCA.esc(err.message) + "</div>");
+    });
+  });
+})();
+</script>
+</body>
+</html>

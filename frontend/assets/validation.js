@@ -50,6 +50,25 @@
     return { ok: errors.length === 0, errors: errors };
   }
 
+  // CSV dataset chosen in the browser for a real upload audit: extension + non-empty + cap.
+  function validateCsvFile(file, config) {
+    var errors = [];
+    if (!file) {
+      errors.push("No CSV file selected.");
+      return { ok: false, errors: errors };
+    }
+    var limits = (config && config.uploadLimits) || {};
+    var allowed = limits.csvExtensions || [".csv"];
+    if (allowed.indexOf(extOf(file.name)) < 0) {
+      errors.push("Unsupported dataset type “" + file.name + "”. Use " + allowed.join(", ") + ".");
+    }
+    if (file.size === 0) errors.push("The CSV file is empty.");
+    if (limits.maxCsvBytes && file.size > limits.maxCsvBytes) {
+      errors.push("The CSV file is larger than the " + fmtBytes(limits.maxCsvBytes) + " upload limit.");
+    }
+    return { ok: errors.length === 0, errors: errors };
+  }
+
   function validateDocText(text, config) {
     var errors = [];
     var body = (text || "").trim();
@@ -113,6 +132,7 @@
 
   window.DCA_VALIDATE = {
     getConfig: getConfig,
+    validateCsvFile: validateCsvFile,
     validateDocFile: validateDocFile,
     validateDocText: validateDocText,
     validateDatasetSource: validateDatasetSource,

@@ -14,7 +14,7 @@
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
 </div></header>
 <main id="main">
-<div class="page-head"><div><h1>New audit</h1><p>Four steps. Nothing is sent anywhere in mock mode.</p></div></div>
+<div class="page-head"><div><h1>New audit</h1><p data-real="Four steps. Checks the recorded claims for a downloaded dataset.">Four steps. Nothing is sent anywhere in mock mode.</p></div></div>
 <ol class="steps" id="steps" aria-label="Audit setup progress">
 <li data-step="1" aria-current="step">1 · Dataset</li>
 <li data-step="2">2 · Documentation</li>
@@ -71,12 +71,12 @@
 <p class="error-text" id="submit-error" hidden></p>
 <div class="toolbar">
 <button class="btn secondary" type="button" data-prev="3">Back</button>
-<button class="btn" type="button" id="submit-btn">Start mock audit</button>
+<button class="btn" type="button" id="submit-btn" data-real="Start audit">Start mock audit</button>
 </div>
 <p class="hint" id="submit-note">Submitting twice is blocked: the button disables while a submission is in flight, and refresh-safe state lives in the run record.</p>
 </section>
 </main>
-<footer class="page-foot">Mock mode — this wizard exercises the workflow against bundled sample data only.</footer>
+<footer class="page-foot" data-real="Audits run on this computer through the local API.">Mock mode — this wizard exercises the workflow against bundled sample data only.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script src="assets/validation.js"></script>
@@ -112,7 +112,7 @@
     var sel = document.getElementById("ds-registry");
     function render(list) {
       sel.innerHTML = '<option value="">— choose —</option>' + list.map(function (d) {
-        var label = d.id + " (" + (d.claims != null ? d.claims : d.gold_claims) + " gold claims, " + DCA.esc(d.format) + ")";
+        var label = DCA.esc(d.id) + " (" + (d.claims != null ? d.claims : d.gold_claims) + " gold claims, " + DCA.esc(d.format) + ")";
         if (d.materialized === false) label += " — data not downloaded";
         return '<option value="' + DCA.esc(d.id) + '">' + label + "</option>";
       }).join("");
@@ -186,9 +186,13 @@
       "<dt>Model</dt><dd>" + DCA.esc(state.config.model || "(server default)") + "</dd>" +
       "<dt>Retries</dt><dd>" + DCA.esc(String(state.config.max_attempts)) + "</dd>" +
       "<dt>Output</dt><dd>" + DCA.esc(state.config.out_dir || "(fresh timestamped directory)") + "</dd></dl>" +
-      '<div class="notice warn"><strong>What happens next (mock mode):</strong> a simulated run is ' +
-      "created from bundled sample data so you can walk the results screens. No model is called and " +
-      "nothing is audited for real.</div>";
+      (DCA.isMockMode()
+        ? '<div class="notice warn"><strong>What happens next (mock mode):</strong> a simulated run is ' +
+          "created from bundled sample data so you can walk the results screens. No model is called and " +
+          "nothing is audited for real.</div>"
+        : '<div class="notice"><strong>What happens next:</strong> the checkers test the claims already ' +
+          "recorded for this dataset. Only the length and a hash of your pasted text are saved, and no model " +
+          'is called. To extract claims from your own documentation, use <a href="upload.html">Upload CSV</a>.</div>');
   }
 
   function submit() {
@@ -208,7 +212,7 @@
     }).catch(function (err) {
       submitting = false;
       btn.disabled = false;
-      btn.textContent = "Start mock audit";
+      btn.textContent = DCA.isMockMode() ? "Start mock audit" : "Start audit";
       fail("submit-error", [err.message || String(err)]);
     });
   }

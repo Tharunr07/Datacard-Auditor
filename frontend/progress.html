@@ -14,12 +14,12 @@
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
 </div></header>
 <main id="main">
-<div class="page-head"><div><h1>Audit runs</h1><p>Track a run without losing it — this page polls mock state, never a backend.</p></div>
+<div class="page-head"><div><h1>Audit runs</h1><p data-real="Runs saved by the local API. Audits finish before they appear here.">Track a run without losing it — this page polls mock state, never a backend.</p></div>
 <div><a class="btn" href="new-audit.html">New Audit</a></div></div>
 <section class="card" aria-labelledby="active-h"><h2 id="active-h">Active run</h2><div id="active-run"><p>Loading…</p></div></section>
-<section class="card" style="margin-top:1rem" aria-labelledby="all-h"><h2 id="all-h">All mock runs</h2><div id="all-runs"><p>Loading…</p></div></section>
+<section class="card" style="margin-top:1rem" aria-labelledby="all-h"><h2 id="all-h" data-real="All runs">All mock runs</h2><div id="all-runs"><p>Loading…</p></div></section>
 </main>
-<footer class="page-foot">Mock mode — simulated run states only.</footer>
+<footer class="page-foot" data-real="Runs come from the local API.">Mock mode — simulated run states only.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>
@@ -31,8 +31,8 @@
     var box = document.getElementById("active-run");
     var pct = run.status === "completed" ? 100 : (run.status === "running" ? 60 : 10);
     box.innerHTML =
-      "<p><strong>" + DCA.esc(run.dataset) + "</strong> " + DCA.runStatusBadge(run.status) + " " + DCA.mockBadge() + "</p>" +
-      '<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Simulated run progress"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      "<p><strong>" + DCA.esc(run.dataset) + "</strong> " + DCA.runStatusBadge(run.status) + " " + DCA.dataBadge() + "</p>" +
+      '<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + (DCA.isMockMode() ? "Simulated run" : "Run") + ' progress"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
       "<p class='hint'>" + DCA.esc(run.id) + (run.progress ? " · simulated step: " + DCA.esc(run.progress.detail) : "") + "</p>" +
       "<div class='toolbar'>" +
       (run.status !== "completed" ? '<button class="btn secondary" type="button" id="advance-btn">Advance one simulated step</button>' : "") +
@@ -41,7 +41,9 @@
       '<a class="btn secondary" href="index.html">Back to dashboard</a></div>' +
       (run.status !== "completed"
         ? '<div class="notice warn"><strong>Simulated progress.</strong> The backend exposes no progress API; these steps stand in for queued → extracting → scoring → completed.</div>'
-        : '<div class="notice ok"><strong>Simulated run complete.</strong> Results below are sample data for UI development.</div>');
+        : DCA.isMockMode()
+          ? '<div class="notice ok"><strong>Simulated run complete.</strong> Results below are sample data for UI development.</div>'
+          : '<div class="notice ok"><strong>Audit complete.</strong> The verdicts come from the deterministic checkers.</div>');
     var adv = document.getElementById("advance-btn");
     if (adv) adv.addEventListener("click", function () {
       adv.disabled = true;
@@ -57,9 +59,14 @@
       }
       box.innerHTML = "<ul>" + runs.map(function (r) {
         return "<li><a href='progress.html?run=" + encodeURIComponent(r.id) + "'>" + DCA.esc(r.id) + "</a> — " +
-          DCA.esc(r.dataset) + " " + DCA.runStatusBadge(r.status) + " " + DCA.mockBadge() + "</li>";
+          DCA.esc(r.dataset) + " " + DCA.runStatusBadge(r.status) + " " + DCA.dataBadge() + "</li>";
       }).join("") + "</ul>";
-    });
+    }).catch(showListError);
+  }
+  function showListError(err) {
+    var html = '<div class="notice bad" role="alert"><strong>Could not list runs.</strong> ' + DCA.esc(err.message) + "</div>";
+    document.getElementById("all-runs").innerHTML = html;
+    if (!params().get("run")) document.getElementById("active-run").innerHTML = "<p>No run to show.</p>";
   }
   function tick() {
     var id = params().get("run");
@@ -68,7 +75,7 @@
         document.getElementById("active-run").innerHTML = runs.length
           ? "<p>Tracking latest: <a href='progress.html?run=" + encodeURIComponent(runs[0].id) + "'>" + DCA.esc(runs[0].id) + "</a></p>"
           : '<div class="empty-state"><p>No runs yet.</p></div>';
-      });
+      }).catch(showListError);
       refreshList();
       return;
     }

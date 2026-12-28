@@ -22,13 +22,13 @@
 <section class="card" style="margin-top:1rem" aria-labelledby="meta-h"><h2 id="meta-h">How it was checked</h2><div id="claim-meta"></div></section>
 <p><a class="btn secondary" href="results.html" id="back-link">Back to results</a></p>
 </main>
-<footer class="page-foot">Mock mode unless the claim panel states a repository source.</footer>
+<footer class="page-foot" data-real="This claim was checked by the deterministic checkers, through the local API.">Mock mode unless the claim panel states a repository source.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>
 (function () {
   "use strict";
-  var VERDICT_LABEL = { CONFIRMED: "Supported", CONTRADICTED: "Conflicting", AMBIGUOUS: "Inconclusive", CANNOT_VERIFY: "Cannot verify" };
+  var VERDICT_LABEL = { CONFIRMED: "Confirmed", CONTRADICTED: "Contradicted", AMBIGUOUS: "Ambiguous", CANNOT_VERIFY: "Cannot verify" };
   var params = new URLSearchParams(window.location.search);
   var runId = params.get("run"), claimId = params.get("claim");
 
@@ -48,7 +48,7 @@
       var c = found;
       document.getElementById("claim-title").textContent = c.claim_id;
       document.getElementById("claim-sub").textContent = c.dataset + " · " + c.claim_type;
-      document.getElementById("claim-badges").innerHTML = DCA.verdictBadge(c.verdict) + " " + DCA.mockBadge();
+      document.getElementById("claim-badges").innerHTML = DCA.verdictBadge(c.verdict) + " " + DCA.dataBadge();
       document.getElementById("claim-body").innerHTML =
         "<blockquote><p>" + DCA.esc(c.quote || "(no claim text)") + "</p></blockquote>" +
         "<dl class='kv'><dt>Status</dt><dd>" + DCA.esc(VERDICT_LABEL[c.verdict] || c.verdict) +
@@ -57,11 +57,11 @@
           : c.verdict === "AMBIGUOUS" ? "the evidence does not settle it."
           : "there is no measurable target for this assertion.") + "</dd>" +
         "<dt>Expected</dt><dd>" + DCA.esc(c.expected_value || "—") + "</dd>" +
-        "<dt>Observed</dt><dd>" + DCA.esc(c.observed_value || "—") + "</dd></dl>";
+        "<dt>Observed</dt><dd>" + DCA.esc(DCA.fmtObserved(c.observed_value) || "—") + "</dd></dl>";
       document.getElementById("claim-evidence").innerHTML =
         "<pre class='evidence'>" + DCA.esc(c.evidence || "No evidence recorded.") + "</pre>" +
         (c.notes ? "<p class='hint'>Note: " + DCA.esc(c.notes) + "</p>" : "") +
-        "<p class='hint'>Factual evidence above is distinct from any model-generated explanation: sample runs carry none.</p>";
+        "<p class='hint'>This evidence comes from the checker, not from a model.</p>";
       document.getElementById("claim-meta").innerHTML =
         "<dl class='kv'><dt>Validation method</dt><dd>" + DCA.esc(c.checker || "—") + "</dd>" +
         "<dt>Column</dt><dd>" + DCA.esc(c.referenced_column || "—") + "</dd>" +

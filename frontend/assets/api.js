@@ -12,8 +12,8 @@
   "use strict";
 
   var MISSING_ENDPOINTS = [
-    "POST /api/audits with method=llm — LLM extraction over HTTP (501; use the operator CLI with server-side credentials)",
-    "Arbitrary dataset file upload — the backend loads pinned local materializations only"
+    "Multipart or binary dataset upload — CSV text is accepted by POST /api/upload-audits",
+    "Non-CSV dataset formats (XLSX, JSON, database) — CSV only in this release"
   ];
 
   function latency() {
@@ -146,12 +146,6 @@
     }
   };
 
-  /* ---- Still unsupported over HTTP (documented in docs/backend-http-api.md §2) ---- */
-
-  var MISSING_ENDPOINTS = [
-    "Arbitrary dataset file upload — the backend loads pinned local materializations only"
-  ];
-
   /* ---- Real service: fetch() against the loopback API. Fails closed. ---- */
 
   function apiError(prefix, status, body) {
@@ -280,6 +274,58 @@
         throw net;
       });
     },
+    uploadAudit: function (spec) {
+      var base = this.baseUrl();
+      if (!base) {
+        return Promise.reject(Object.assign(
+          new Error("No API base URL configured. Set one in Settings, then switch to real mode."),
+          { code: "NO_BACKEND" }));
+      }
+      spec = spec || {};
+      return fetch(base + "/api/upload-audits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dataset: spec.dataset || "",
+          csv: spec.csvText || "",
+          csv_filename: spec.csvFilename || "upload.csv",
+          documentation: spec.documentation || "",
+          documentation_filename: spec.documentationFilename || "",
+          model: spec.model || "",
+          max_attempts: spec.maxAttempts || 3
+        })
+      }).then(function (r) {
+        if (!r.ok) {
+          return r.text().then(function (t) { throw apiError("POST /api/upload-audits", r.status, t); });
+        }
+        return r.json();
+      }).then(function (p) {
+        return normaliseRun(p.audit);
+      }).catch(function (err) {
+        if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
+        var net = new Error("Backend unreachable at " + base + ". Is the API server running?");
+        net.code = "NO_BACKEND";
+        throw net;
+      });
+    },
+    downloadUploadReport: function (id, format) {
+      var base = this.baseUrl();
+      if (!base) return Promise.reject(Object.assign(new Error("No API base URL configured."), { code: "NO_BACKEND" }));
+      return fetch(base + "/api/upload-audits/" + encodeURIComponent(id) + "/download?format=" + encodeURIComponent(format))
+        .then(function (r) {
+          if (!r.ok) {
+            return r.text().then(function (t) { throw apiError("GET upload report download", r.status, t); });
+          }
+          return r.blob().then(function (blob) {
+            return { blob: blob, filename: "upload-audit-" + id + "." + format, mock: false };
+          });
+        }).catch(function (err) {
+          if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
+          var net = new Error("Backend unreachable at " + base + ". Is the API server running?");
+          net.code = "NO_BACKEND";
+          throw net;
+        });
+    },
     listDatasets: function () {
       return this._get("/api/datasets").then(function (p) { return p.datasets || []; });
     },
@@ -368,6 +414,21 @@
     return Promise.reject(Object.assign(
       new Error("LLM extraction needs the loopback API and its server-side credentials. " +
         "Mock mode has no model by design — switch to real mode with a running API server."),
+      { code: "LLM_MOCK_UNAVAILABLE" }));
+  };
+
+  // A CSV upload audit needs both a model and the deterministic checkers, so it is
+  // unavailable in mock mode rather than simulated.
+  MockService.uploadAudit = function () {
+    return Promise.reject(Object.assign(
+      new Error("CSV upload audits need the loopback API and its server-side credentials. " +
+        "Mock mode has no model by design — switch to real mode with a running API server."),
+      { code: "LLM_MOCK_UNAVAILABLE" }));
+  };
+
+  MockService.downloadUploadReport = function () {
+    return Promise.reject(Object.assign(
+      new Error("Upload reports come from the loopback API; there are none in mock mode."),
       { code: "LLM_MOCK_UNAVAILABLE" }));
   };
 

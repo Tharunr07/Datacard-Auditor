@@ -1,0 +1,78 @@
+{
+ "claims": [
+  {
+   "quote": "The dataset contains 30 rows, one per day.",
+   "doc_location": "harbour-bikes.md, Overview",
+   "claim_type": "row count",
+   "testability": "testable",
+   "expected_value": "30",
+   "referenced_column": "",
+   "notes": "",
+   "count_unit": "rows"
+  },
+  {
+   "quote": "It covers 2024-06-01 to 2024-06-30.",
+   "doc_location": "harbour-bikes.md, Overview",
+   "claim_type": "date range",
+   "testability": "testable",
+   "expected_value": "2024-06-01 to 2024-06-30",
+   "referenced_column": "date",
+   "notes": ""
+  },
+  {
+   "quote": "There are no missing values.",
+   "doc_location": "harbour-bikes.md, Overview",
+   "claim_type": "missing values",
+   "testability": "testable",
+   "expected_value": "0 missing",
+   "referenced_column": "",
+   "notes": ""
+  },
+  {
+   "quote": "No duplicate rows were found.",
+   "doc_location": "harbour-bikes.md, Overview",
+   "claim_type": "duplicates",
+   "testability": "testable",
+   "expected_value": "0 duplicate rows",
+   "referenced_column": "",
+   "notes": "",
+   "duplicate_expectation": "none"
+  },
+  {
+   "quote": "`station` is one of Harbour, Market or Station.",
+   "doc_location": "harbour-bikes.md, Columns",
+   "claim_type": "value range",
+   "testability": "testable",
+   "expected_value": "{Harbour, Market, Station}",
+   "referenced_column": "station",
+   "notes": ""
+  },
+  {
+   "quote": "`rentals` ranges from 0 to 200.",
+   "doc_location": "harbour-bikes.md, Columns",
+   "claim_type": "value range",
+   "testability": "testable",
+   "expected_value": "0..200",
+   "referenced_column": "rentals",
+   "notes": ""
+  },
+  {
+   "quote": "`temp_c` is usually around 18 degrees.",
+   "doc_location": "harbour-bikes.md, Columns",
+   "claim_type": "value range",
+   "testability": "testable",
+   "expected_value": "about 18",
+   "referenced_column": "temp_c",
+   "notes": ""
+  },
+  {
+   "quote": "`humidity` ranges from 0 to 100 percent.",
+   "doc_location": "harbour-bikes.md, Columns",
+   "claim_type": "value range",
+   "testability": "testable",
+   "expected_value": "0..100",
+   "referenced_column": "humidity",
+   "notes": ""
+  }
+ ]
+}

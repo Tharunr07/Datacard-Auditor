@@ -7,7 +7,9 @@
 
   var NAV = [
     ["index.html", "Dashboard"],
+    ["demo.html", "Demo"],
     ["new-audit.html", "New audit"],
+    ["upload.html", "Upload CSV"],
     ["extraction.html", "LLM extract"],
     ["progress.html", "Runs"],
     ["results.html", "Results"],
@@ -79,9 +81,9 @@
 
   function verdictBadge(verdict) {
     var map = {
-      CONFIRMED: ["ok", "Supported"],
-      CONTRADICTED: ["bad", "Conflicting"],
-      AMBIGUOUS: ["warn", "Inconclusive"],
+      CONFIRMED: ["ok", "Confirmed"],
+      CONTRADICTED: ["bad", "Contradicted"],
+      AMBIGUOUS: ["warn", "Ambiguous"],
       CANNOT_VERIFY: ["neutral", "Cannot verify"]
     };
     var entry = map[verdict] || ["neutral", verdict || "Unknown"];
@@ -107,8 +109,30 @@
     }
   }
 
+  // Checkers record lists and pairs in Python notation; show them as plain text.
+  function fmtObserved(value) {
+    var text = String(value == null ? "" : value);
+    var inner = /^[(\[](.*)[)\]]$/.exec(text);
+    if (!inner) return text;
+    return inner[1].replace(/'([^']*)'/g, "$1").replace(/,\s*$/, "")
+      .replace(/^([^,]+), ([^,]+)$/, text.charAt(0) === "(" ? "$1 to $2" : "$1, $2");
+  }
+
   function mockBadge() {
     return '<span class="badge mock">Mock data</span>';
+  }
+
+  // Labels data by where it came from, so an API result is never tagged as mock.
+  function dataBadge() {
+    return isMockMode() ? mockBadge() : '<span class="badge info">API data</span>';
+  }
+
+  // Static copy is written for mock mode. data-real holds the wording for real mode.
+  function applyModeText() {
+    if (isMockMode()) return;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-real]"), function (el) {
+      el.textContent = el.getAttribute("data-real");
+    });
   }
 
   window.DCA = {
@@ -120,12 +144,15 @@
     verdictBadge: verdictBadge,
     runStatusBadge: runStatusBadge,
     fmtDate: fmtDate,
+    fmtObserved: fmtObserved,
     mockBadge: mockBadge,
+    dataBadge: dataBadge,
     currentPage: currentPage
   };
 
   document.addEventListener("DOMContentLoaded", function () {
     renderNav();
     renderMockBanner();
+    applyModeText();
   });
 })();

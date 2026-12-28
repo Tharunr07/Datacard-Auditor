@@ -20,9 +20,9 @@
 <h2 id="mode-h">Backend connection</h2>
 <div id="mode-box"><p>Loading…</p></div>
 <div class="toolbar">
-<label class="hint" for="api-base">Backend base URL (reserved for a future API; unused while no backend exists)</label>
-<input type="text" id="api-base" placeholder="e.g. http://localhost:8000" autocomplete="off" spellcheck="false">
-<button class="btn secondary" type="button" id="api-save">Save</button>
+<label class="hint" for="api-base">Local API address</label>
+<input type="text" id="api-base" placeholder="http://127.0.0.1:8000" autocomplete="off" spellcheck="false">
+<button class="btn" type="button" id="api-real">Use the local API</button>
 <button class="btn secondary" type="button" id="api-mock">Use mock mode</button>
 </div>
 <p class="hint" id="api-note" role="status" aria-live="polite"></p>
@@ -45,11 +45,11 @@
 <h3>Mock (explicitly labeled everywhere it appears)</h3>
 <ul>
 <li>Audit submission, run progress, results tables, claim outcomes, report downloads, and run history — all simulated from bundled sample data in this browser while in mock mode.</li>
-<li>Switch to real mode (append <code>?api=real</code> to any page URL once, with a base URL saved above) to call the loopback API at <code>python -m datacard_auditor.api</code>; every failure then surfaces as an error state, never as mock data.</li>
+<li>To use real data, start the API with <code>python -m datacard_auditor.api</code> and select “Use the local API” above; every failure then surfaces as an error state, never as mock data.</li>
 </ul>
 <h3>Missing backend capabilities</h3>
 <ul id="missing-list"></ul>
-<p class="hint">Implemented since: the nine endpoints above. Still unsupported: LLM extraction over HTTP and arbitrary dataset file upload.</p>
+<p class="hint">Still unsupported: multipart/binary dataset upload and non-CSV dataset formats. LLM extraction and CSV upload audits run through the loopback API.</p>
 </section>
 
 <section class="card" style="margin-top:1rem" aria-labelledby="sec-h">
@@ -64,8 +64,8 @@
 <section class="card" style="margin-top:1rem" aria-labelledby="limits-h">
 <h2 id="limits-h">Limitations</h2>
 <ul>
-<li>The backend loads datasets from pinned local materializations — it cannot audit an arbitrary uploaded file. File choice in the wizard only supplies documentation text, read locally.</li>
-<li>Verdicts shown on mock runs are illustrative. Real verdicts come only from the deterministic checker pipeline, which this UI cannot invoke without a backend.</li>
+<li>Registry audits load pinned local materializations; CSV uploads are accepted as text by <code>POST /api/upload-audits</code>. The wizard's file choice supplies documentation text only.</li>
+<li>Verdicts shown on mock runs are illustrative. Real verdicts come only from the deterministic checkers, which need the local API.</li>
 <li>Recall ceilings (258 raw, 240 MVP) describe the gold register, not any model.</li>
 </ul>
 </section>
@@ -115,13 +115,23 @@
     document.getElementById("meth-box").innerHTML =
       '<div class="notice bad" role="alert"><strong>Could not load methodology data.</strong> ' + DCA.esc(err.message) + "</div>";
   });
-  document.getElementById("api-save").addEventListener("click", function () {
-    try { window.localStorage.setItem("dca-api-base", document.getElementById("api-base").value.trim()); } catch (e) {}
-    document.getElementById("api-note").textContent = "Saved. Takes effect only if a backend API ever exists; mock mode continues until then.";
+  var baseInput = document.getElementById("api-base");
+  baseInput.value = DCA_API.forMode("real").baseUrl();
+  document.getElementById("api-real").addEventListener("click", function () {
+    var base = baseInput.value.trim() || "http://127.0.0.1:8000";
+    if (!/^https?:\/\/[^\s/]+/.test(base)) {
+      document.getElementById("api-note").textContent = "Enter an address that starts with http:// or https://.";
+      return;
+    }
+    try {
+      window.localStorage.setItem("dca-api-base", base);
+      window.localStorage.setItem("dca-api-mode", "real");
+    } catch (e) {}
+    window.location.href = "settings.html";
   });
   document.getElementById("api-mock").addEventListener("click", function () {
     try { window.localStorage.setItem("dca-api-mode", "mock"); } catch (e) {}
-    document.getElementById("api-note").textContent = "Mock mode enabled.";
+    window.location.href = "settings.html";
   });
 })();
 </script>

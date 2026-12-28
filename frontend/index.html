@@ -26,14 +26,19 @@
 <section class="card" aria-labelledby="method-h"><h2 id="method-h">Methodology at a glance</h2><div id="method-box"><p>Loading…</p></div></section>
 </div>
 
+<section class="card" style="margin-top:1rem" aria-labelledby="demo-h">
+<h2 id="demo-h">See how it works</h2>
+<p>The <a href="demo.html">demo</a> checks eight claims about a small made-up dataset and shows the evidence for each verdict. It needs no setup.</p>
+</section>
+
 <section class="card" style="margin-top:1rem" aria-labelledby="onboard-h">
 <h2 id="onboard-h">First time here?</h2>
 <ol>
-<li><strong>Pick a dataset</strong> from the pilot register, or name a Hugging Face dataset id — the backend loads data from pinned local materializations, not from uploaded files.</li>
+<li><strong>Pick a dataset</strong> from the pilot register, or name a Hugging Face dataset id — the backend loads data from pinned local materializations, not from uploaded files. To audit your own data, use <a href="upload.html">Upload CSV</a>.</li>
 <li><strong>Provide its documentation text</strong> (paste it, or let the browser read a local <code>.md</code>/<code>.txt</code> file). Text never leaves your machine in mock mode.</li>
 <li><strong>Review findings</strong> claim by claim, with the exact quoted evidence for each.</li>
 </ol>
-<p class="hint">Mock mode is on: runs below are simulated so the workflow is exercisable. Real runs need a configured model and credentials on the server — never in the browser.</p>
+<p class="hint" data-real="Runs come from the local API. Model credentials stay on the server, never in the browser.">Mock mode is on: runs below are simulated so the workflow is exercisable. Real runs need a configured model and credentials on the server — never in the browser.</p>
 </section>
 
 <section class="card" style="margin-top:1rem" aria-labelledby="hist-h">
@@ -41,7 +46,7 @@
 <p><a href="history.html">Full audit history</a></p>
 </section>
 </main>
-<footer class="page-foot">DataCard Auditor · Protocol 1.1 · Mock mode — sample figures are labeled and never presented as measurements.</footer>
+<footer class="page-foot" data-real="DataCard Auditor · Protocol 1.1 · Connected to the local API.">DataCard Auditor · Protocol 1.1 · Mock mode — sample figures are labeled and never presented as measurements.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>
@@ -63,7 +68,7 @@
       "Canonical register: " + reg.total + " claims (" + reg.mvp + " MVP) · " +
       "Protocol " + m.protocol_version + " · Prompt " + m.prompt_version;
     var cards = [
-      ["Total audits (mock runs)", null, "mock-runs"],
+      [DCA.isMockMode() ? "Total audits (mock runs)" : "Total audits", null, "mock-runs"],
       ["Claims in register", String(reg.total), null],
       ["MVP claims", String(reg.mvp), null],
       ["Datasets covered", String(reg.datasets.length), null]
@@ -91,12 +96,12 @@
     }
     var r = runs[0];
     latest.innerHTML = "<p><strong>" + DCA.esc(r.dataset) + "</strong> " +
-      DCA.runStatusBadge(r.status) + " " + DCA.mockBadge() + "</p>" +
+      DCA.runStatusBadge(r.status) + " " + DCA.dataBadge() + "</p>" +
       "<p class='hint'>" + DCA.esc(r.id) + " · started " + DCA.esc(DCA.fmtDate(r.created_at)) + "</p>" +
       '<p><a class="btn secondary" href="results.html?run=' + encodeURIComponent(r.id) + '">Open results</a></p>';
     recent.innerHTML = "<ul>" + runs.slice(0, 5).map(function (x) {
       return "<li><a href='results.html?run=" + encodeURIComponent(x.id) + "'>" +
-        DCA.esc(x.dataset) + "</a> — " + DCA.runStatusBadge(x.status) + " " + DCA.mockBadge() +
+        DCA.esc(x.dataset) + "</a> — " + DCA.runStatusBadge(x.status) + " " + DCA.dataBadge() +
         " <span class='hint'>" + DCA.esc(DCA.fmtDate(x.created_at)) + "</span></li>";
     }).join("") + "</ul>";
   }).catch(function (err) {

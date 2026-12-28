@@ -19,7 +19,9 @@ DATA = FRONTEND / "data"
 
 PAGES = [
     "index.html",
+    "demo.html",
     "new-audit.html",
+    "upload.html",
     "extraction.html",
     "progress.html",
     "results.html",
@@ -110,6 +112,40 @@ def test_extraction_page_hooks_exist() -> None:
         assert hook in parsed.ids, f"extraction page missing #{hook}"
 
 
+def test_upload_page_hooks_exist() -> None:
+    parsed = _parse("upload.html")
+    for hook in (
+        "up-dataset",
+        "up-csv",
+        "up-csv-info",
+        "up-doc-file",
+        "up-doc-text",
+        "up-model",
+        "up-submit",
+        "up-status",
+        "up-out",
+        "up-downloads",
+        "up-dl-json",
+        "up-dl-csv",
+    ):
+        assert hook in parsed.ids, f"upload page missing #{hook}"
+    text = (FRONTEND / "upload.html").read_text(encoding="utf-8")
+    assert 'accept=".csv"' in text
+    assert "evaluation/uploads/" in text  # storage behavior is stated to the user
+
+
+def test_api_results_are_not_labelled_as_mock() -> None:
+    for page in ("index.html", "progress.html", "results.html", "claim.html", "history.html"):
+        text = (FRONTEND / page).read_text(encoding="utf-8")
+        assert "DCA.mockBadge()" not in text, f"{page} must label data by its source"
+        assert "DCA.dataBadge()" in text
+
+
+def test_real_mode_can_be_chosen_in_settings() -> None:
+    parsed = _parse("settings.html")
+    assert {"api-base", "api-real", "api-mock"} <= parsed.ids
+
+
 def test_results_and_claim_hooks_exist() -> None:
     parsed = _parse("results.html")
     for hook in ("summary-cards", "claims-table-wrap", "page-info", "prev-page", "next-page"):
@@ -170,6 +206,22 @@ def test_config_lists_backend_derived_constraints() -> None:
     assert ".md" in config["documentationSource"]["localReadExtensions"]
     assert config["extractionConfig"]["frozen"]["prompt_version"] == "extract-v3"
     assert config["resultContracts"]["reportFormats"] == ["json", "csv"]
+    assert config["uploadLimits"]["csvExtensions"] == [".csv"]
+    assert config["uploadLimits"]["maxCsvBytes"] == 512000
+
+
+def test_upload_limits_match_the_backend() -> None:
+    import sys
+
+    sys.path.insert(0, str(PROJECT_ROOT / "src"))
+    from datacard_auditor import uploads
+
+    config = _json("config.json")["uploadLimits"]
+    assert config["maxCsvBytes"] == uploads.MAX_CSV_CHARS
+    assert config["maxRows"] == uploads.MAX_CSV_ROWS
+    assert config["maxColumns"] == uploads.MAX_CSV_COLUMNS
+    assert tuple(config["csvExtensions"]) == uploads.CSV_EXTENSIONS
+    assert tuple(config["documentationExtensions"]) == uploads.DOCUMENTATION_EXTENSIONS
 
 
 def test_no_secrets_anywhere_in_the_frontend() -> None:
@@ -204,6 +256,7 @@ def test_frontend_paths_match_server_routes() -> None:
         ("/api/datasets", '"api", "datasets"'),
         ("/api/audits", '"api", "audits"'),
         ("/api/extractions", '"api", "extractions"'),
+        ("/api/upload-audits", '"api", "upload-audits"'),
         ("/api/reports", '"api", "reports"'),
     ):
         assert parts in server, f"server never routes {route}"

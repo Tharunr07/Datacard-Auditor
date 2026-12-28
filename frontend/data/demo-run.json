@@ -1,0 +1,401 @@
+{
+ "scripted_extraction": true,
+ "dataset": "harbour-bikes",
+ "rows": 30,
+ "columns": [
+  "date",
+  "station",
+  "rentals",
+  "temp_c",
+  "rider_type"
+ ],
+ "documentation": "# Harbour Bikes: daily rentals, June 2024\n\nDaily bike rentals from a small city scheme. This dataset is made up for the demo.\n\n## Overview\n\n- The dataset contains 30 rows, one per day.\n- It covers 2024-06-01 to 2024-06-30.\n- There are no missing values.\n- No duplicate rows were found.\n\n## Columns\n\n- `station` is one of Harbour, Market or Station.\n- `rentals` ranges from 0 to 200.\n- `temp_c` is usually around 18 degrees.\n- `humidity` ranges from 0 to 100 percent.\n",
+ "csv": "date,station,rentals,temp_c,rider_type\n2024-06-01,Harbour,95,13.3,casual\n2024-06-02,Market,98,14.9,member\n2024-06-03,Station,111,14.6,casual\n2024-06-04,Harbour,112,13.0,member\n2024-06-05,Market,109,13.1,casual\n2024-06-06,Station,93,13.5,member\n2024-06-07,Harbour,137,15.2,casual\n2024-06-08,Market,102,14.2,member\n2024-06-09,Station,148,16.5,casual\n2024-06-10,Harbour,121,16.6,member\n2024-06-11,Market,110,18.4,casual\n2024-06-12,Station,122,,member\n2024-06-13,Harbour,103,15.6,casual\n2024-06-14,Market,141,16.5,member\n2024-06-15,Station,128,16.2,casual\n2024-06-16,Harbour,126,18.3,member\n2024-06-17,Market,110,18.2,casual\n2024-06-18,Station,214,16.5,member\n2024-06-19,Harbour,133,19.2,casual\n2024-06-20,Market,136,18.0,member\n2024-06-21,Station,125,18.8,casual\n2024-06-22,Harbour,151,20.4,member\n2024-06-23,Market,137,,casual\n2024-06-24,Station,158,19.9,member\n2024-06-25,Harbour,132,20.9,casual\n2024-06-26,Market,129,22.2,member\n2024-06-27,Station,153,20.2,casual\n2024-06-28,Harbour,137,19.4,member\n2024-06-29,Market,145,19.2,casual\n2024-06-30,Station,152,22.3,member\n",
+ "status": "completed",
+ "rejected": [],
+ "summary": {
+  "total": 8,
+  "by_verdict": {
+   "CONFIRMED": 4,
+   "CONTRADICTED": 2,
+   "AMBIGUOUS": 1,
+   "CANNOT_VERIFY": 1
+  }
+ },
+ "claims": [
+  {
+   "claim_id": "DEMO-0001",
+   "dataset": "harbour-bikes",
+   "claim_type": "row count",
+   "quote": "The dataset contains 30 rows, one per day.",
+   "doc_location": "harbour-bikes.md, Overview",
+   "testability": "testable",
+   "referenced_column": "",
+   "expected_value": "30",
+   "observed_value": "30",
+   "verdict": "CONFIRMED",
+   "checker": "row_count_check",
+   "reason": "supported_exact_full_scan: an exhaustive scan of an exact, unambiguous claim matched",
+   "evidence": [
+    {
+     "source": "urn:checker:row_count_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "row_count: rows in harbour-bikes | observed=30 | expected='30'"
+    },
+    {
+     "source": "urn:checker:row_count_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "unit: claim unit is rows; local artifact is a materialised table | observed='rows'"
+    }
+   ],
+   "label_decisions": [
+    {
+     "field": "testability",
+     "stated": "testable",
+     "used": "testable",
+     "rule": "kept: a deterministic checker is dispatched",
+     "review_required": false
+    },
+    {
+     "field": "approximation",
+     "stated": "exact",
+     "used": "exact",
+     "rule": "kept: consistent with the claim text",
+     "review_required": false
+    }
+   ],
+   "review_required": false
+  },
+  {
+   "claim_id": "DEMO-0002",
+   "dataset": "harbour-bikes",
+   "claim_type": "date range",
+   "quote": "It covers 2024-06-01 to 2024-06-30.",
+   "doc_location": "harbour-bikes.md, Overview",
+   "testability": "testable",
+   "referenced_column": "date",
+   "expected_value": "2024-06-01 to 2024-06-30",
+   "observed_value": "('2024-06-01', '2024-06-30')",
+   "verdict": "CONFIRMED",
+   "checker": "date_range_check",
+   "reason": "supported_exact_full_scan: an exhaustive scan of an exact, unambiguous claim matched",
+   "evidence": [
+    {
+     "source": "urn:checker:date_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "column: date: physical=string semantic=temporal | observed='string'"
+    },
+    {
+     "source": "urn:checker:date_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "parsed: 30 of 30 values parsed as dates | observed=30"
+    },
+    {
+     "source": "urn:checker:date_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "observed_range: min=2024-06-01 max=2024-06-30 | observed=('2024-06-01', '2024-06-30')"
+    }
+   ],
+   "label_decisions": [
+    {
+     "field": "testability",
+     "stated": "testable",
+     "used": "testable",
+     "rule": "kept: a deterministic checker is dispatched",
+     "review_required": false
+    },
+    {
+     "field": "approximation",
+     "stated": "exact",
+     "used": "exact",
+     "rule": "kept: consistent with the claim text",
+     "review_required": false
+    }
+   ],
+   "review_required": false
+  },
+  {
+   "claim_id": "DEMO-0003",
+   "dataset": "harbour-bikes",
+   "claim_type": "missing values",
+   "quote": "There are no missing values.",
+   "doc_location": "harbour-bikes.md, Overview",
+   "testability": "testable",
+   "referenced_column": "",
+   "expected_value": "0 missing",
+   "observed_value": "2",
+   "verdict": "CONTRADICTED",
+   "checker": "missing_values_check",
+   "reason": "contradicted_exact: an observed value conflicts with an exact claim",
+   "evidence": [
+    {
+     "source": "urn:checker:missing_values_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "missing: date: null=0 nan=0 empty_string=0 | observed=0"
+    },
+    {
+     "source": "urn:checker:missing_values_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "missing: station: null=0 nan=0 empty_string=0 | observed=0"
+    },
+    {
+     "source": "urn:checker:missing_values_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "missing: rentals: null=0 nan=0 empty_string=0 | observed=0"
+    },
+    {
+     "source": "urn:checker:missing_values_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "missing: temp_c: null=2 nan=0 empty_string=0 | observed=2"
+    },
+    {
+     "source": "urn:checker:missing_values_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "missing: rider_type: null=0 nan=0 empty_string=0 | observed=0"
+    },
+    {
+     "source": "urn:checker:missing_values_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "total: total missing across 5 column(s) | observed=2"
+    }
+   ],
+   "label_decisions": [
+    {
+     "field": "testability",
+     "stated": "testable",
+     "used": "testable",
+     "rule": "kept: a deterministic checker is dispatched",
+     "review_required": false
+    },
+    {
+     "field": "approximation",
+     "stated": "exact",
+     "used": "exact",
+     "rule": "kept: consistent with the claim text",
+     "review_required": false
+    }
+   ],
+   "review_required": false
+  },
+  {
+   "claim_id": "DEMO-0004",
+   "dataset": "harbour-bikes",
+   "claim_type": "duplicates",
+   "quote": "No duplicate rows were found.",
+   "doc_location": "harbour-bikes.md, Overview",
+   "testability": "testable",
+   "referenced_column": "",
+   "expected_value": "0 duplicate rows",
+   "observed_value": "0",
+   "verdict": "CONFIRMED",
+   "checker": "duplicates_check",
+   "reason": "supported_exact_full_scan: an exhaustive scan of an exact, unambiguous claim matched",
+   "evidence": [
+    {
+     "source": "urn:checker:duplicates_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "duplicates: 0 duplicate row(s) over 0 column(s) (all) | observed=0"
+    },
+    {
+     "source": "urn:checker:duplicates_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "distinct: 30 distinct row(s) of 30 | observed=30"
+    }
+   ],
+   "label_decisions": [
+    {
+     "field": "testability",
+     "stated": "testable",
+     "used": "testable",
+     "rule": "kept: a deterministic checker is dispatched",
+     "review_required": false
+    },
+    {
+     "field": "approximation",
+     "stated": "exact",
+     "used": "exact",
+     "rule": "kept: consistent with the claim text",
+     "review_required": false
+    }
+   ],
+   "review_required": false
+  },
+  {
+   "claim_id": "DEMO-0005",
+   "dataset": "harbour-bikes",
+   "claim_type": "value range",
+   "quote": "`station` is one of Harbour, Market or Station.",
+   "doc_location": "harbour-bikes.md, Columns",
+   "testability": "testable",
+   "referenced_column": "station",
+   "expected_value": "{Harbour, Market, Station}",
+   "observed_value": "['Harbour', 'Market', 'Station']",
+   "verdict": "CONFIRMED",
+   "checker": "value_range_check",
+   "reason": "supported_exact_full_scan: an exhaustive scan of an exact, unambiguous claim matched",
+   "evidence": [
+    {
+     "source": "urn:checker:value_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "column: station: physical=string semantic=text | observed='string'"
+    },
+    {
+     "source": "urn:checker:value_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "observed_values: 3 distinct present value(s) | observed=3 | sample=['Harbour', 'Market', 'Station']"
+    }
+   ],
+   "label_decisions": [
+    {
+     "field": "testability",
+     "stated": "testable",
+     "used": "testable",
+     "rule": "kept: a deterministic checker is dispatched",
+     "review_required": false
+    },
+    {
+     "field": "approximation",
+     "stated": "exact",
+     "used": "exact",
+     "rule": "kept: consistent with the claim text",
+     "review_required": false
+    }
+   ],
+   "review_required": false
+  },
+  {
+   "claim_id": "DEMO-0006",
+   "dataset": "harbour-bikes",
+   "claim_type": "value range",
+   "quote": "`rentals` ranges from 0 to 200.",
+   "doc_location": "harbour-bikes.md, Columns",
+   "testability": "testable",
+   "referenced_column": "rentals",
+   "expected_value": "0..200",
+   "observed_value": "1",
+   "verdict": "CONTRADICTED",
+   "checker": "value_range_check",
+   "reason": "contradicted_exact: an observed value conflicts with an exact claim | notes: examples: [214]",
+   "evidence": [
+    {
+     "source": "urn:checker:value_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "column: rentals: physical=int64 semantic=measure | observed='int64'"
+    },
+    {
+     "source": "urn:checker:value_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "observed_values: 27 distinct present value(s) | observed=27 | sample=['137', '110', '95', '98', '111', '112', '109', '93']"
+    },
+    {
+     "source": "urn:checker:value_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "numeric_summary: 30 numeric value(s), 0 non-numeric | observed=(93.0, 214.0)"
+    }
+   ],
+   "label_decisions": [
+    {
+     "field": "testability",
+     "stated": "testable",
+     "used": "testable",
+     "rule": "kept: a deterministic checker is dispatched",
+     "review_required": false
+    },
+    {
+     "field": "approximation",
+     "stated": "exact",
+     "used": "exact",
+     "rule": "kept: consistent with the claim text",
+     "review_required": false
+    }
+   ],
+   "review_required": false
+  },
+  {
+   "claim_id": "DEMO-0007",
+   "dataset": "harbour-bikes",
+   "claim_type": "value range",
+   "quote": "`temp_c` is usually around 18 degrees.",
+   "doc_location": "harbour-bikes.md, Columns",
+   "testability": "testable",
+   "referenced_column": "temp_c",
+   "expected_value": "about 18",
+   "observed_value": "25",
+   "verdict": "AMBIGUOUS",
+   "checker": "value_range_check",
+   "reason": "inconclusive_ambiguous_interpretation: the claim admits more than one reading: expected value is a bare number with no operator, set, or interval",
+   "evidence": [
+    {
+     "source": "urn:checker:value_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "column: temp_c: physical=float64 semantic=measure | observed='float64'"
+    },
+    {
+     "source": "urn:checker:value_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "observed_values: 25 distinct present value(s) | observed=25 | sample=['16.5', '19.2', '13.3', '14.9', '14.6', '13.0', '13.1', '13.5']"
+    },
+    {
+     "source": "urn:checker:value_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "excluded_missing: 2 missing value(s) excluded from the comparison | observed=2"
+    }
+   ],
+   "label_decisions": [
+    {
+     "field": "testability",
+     "stated": "testable",
+     "used": "testable",
+     "rule": "kept: a deterministic checker is dispatched",
+     "review_required": false
+    },
+    {
+     "field": "approximation",
+     "stated": "exact",
+     "used": "exact",
+     "rule": "kept: consistent with the claim text",
+     "review_required": false
+    }
+   ],
+   "review_required": false
+  },
+  {
+   "claim_id": "DEMO-0008",
+   "dataset": "harbour-bikes",
+   "claim_type": "value range",
+   "quote": "`humidity` ranges from 0 to 100 percent.",
+   "doc_location": "harbour-bikes.md, Columns",
+   "testability": "testable",
+   "referenced_column": "humidity",
+   "expected_value": "0..100",
+   "observed_value": null,
+   "verdict": "CANNOT_VERIFY",
+   "checker": "value_range_check",
+   "reason": "not_applicable_no_target: the claim has no checkable target here: no column identified for a value range claim",
+   "evidence": [
+    {
+     "source": "urn:checker:value_range_check",
+     "retrieved_on": "2024-07-01",
+     "quote": "columns: date, station, rentals, temp_c, rider_type"
+    }
+   ],
+   "label_decisions": [
+    {
+     "field": "testability",
+     "stated": "testable",
+     "used": "testable",
+     "rule": "kept: a deterministic checker is dispatched",
+     "review_required": false
+    },
+    {
+     "field": "approximation",
+     "stated": "exact",
+     "used": "exact",
+     "rule": "kept: consistent with the claim text",
+     "review_required": false
+    }
+   ],
+   "review_required": false
+  }
+ ]
+}

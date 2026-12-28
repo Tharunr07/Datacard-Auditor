@@ -14,11 +14,11 @@
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
 </div></header>
 <main id="main">
-<div class="page-head"><div><h1>Reports</h1><p>Only the backend's formats — JSON and CSV (<code>extraction-results.json/.csv</code>) — are offered. Generation happens locally from the selected mock run.</p></div></div>
+<div class="page-head"><div><h1>Reports</h1><p>Only the backend's formats — JSON and CSV (<code>extraction-results.json/.csv</code>) — are offered. <span data-real="Files come from the saved audit.">Generation happens locally from the selected mock run.</span></p></div></div>
 <div id="report-error"></div>
 <section class="card" aria-labelledby="gen-h">
 <h2 id="gen-h">Generate a report</h2>
-<label class="field" for="run-select">Mock run</label>
+<label class="field" for="run-select" data-real="Audit">Mock run</label>
 <select id="run-select"></select>
 <label class="field" for="fmt-select">Format</label>
 <select id="fmt-select"><option value="json">JSON — extraction-results.json</option><option value="csv">CSV — extraction-results.csv</option></select>
@@ -31,7 +31,7 @@
 <h2 id="avail-h">Available reports</h2><div id="report-list"><p>Loading…</p></div>
 </section>
 </main>
-<footer class="page-foot">Mock mode — generated files are sample data, confirmed only after the download starts.</footer>
+<footer class="page-foot" data-real="Reports are downloaded from the local API.">Mock mode — generated files are sample data, confirmed only after the download starts.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>

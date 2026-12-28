@@ -44,14 +44,13 @@
 <div id="empty-box"></div>
 </section>
 </main>
-<footer class="page-foot">Mock mode — sample claims are illustrative and never presented as measurements.</footer>
+<footer class="page-foot" data-real="Verdicts come from the deterministic checkers, through the local API.">Mock mode — sample claims are illustrative and never presented as measurements.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>
 (function () {
   "use strict";
   var run = null, page = 1;
-  var VERDICT_LABEL = { CONFIRMED: "Supported", CONTRADICTED: "Conflicting", AMBIGUOUS: "Inconclusive", CANNOT_VERIFY: "Cannot verify" };
 
   function filtered() {
     var q = document.getElementById("q").value.trim().toLowerCase();
@@ -89,10 +88,9 @@
           encodeURIComponent(c.claim_id) + "'>" + DCA.esc(c.claim_id) + "</a><br>" +
           "<span class='hint'>" + DCA.esc((c.quote || "").slice(0, 90)) + "</span></td>" +
           "<td>" + DCA.esc(c.claim_type) + "</td>" +
-          "<td>" + DCA.verdictBadge(c.verdict) + '<br><span class="hint">' +
-          DCA.esc(VERDICT_LABEL[c.verdict] || c.verdict) + "</span></td>" +
+          "<td>" + DCA.verdictBadge(c.verdict) + "</td>" +
           "<td>" + DCA.esc(c.expected_value || "—") + "</td>" +
-          "<td>" + DCA.esc(c.observed_value || "—") + "</td></tr>";
+          "<td>" + DCA.esc(DCA.fmtObserved(c.observed_value) || "—") + "</td></tr>";
       }).join("") + "</tbody></table>";
   }
 
@@ -100,16 +98,18 @@
     document.getElementById("run-title").textContent = "Results — " + run.dataset;
     document.getElementById("run-sub").textContent =
       run.id + " · " + run.status + " · finished " + DCA.fmtDate(run.finished_at || run.created_at);
-    document.getElementById("mock-tag").innerHTML = DCA.mockBadge();
+    document.getElementById("mock-tag").innerHTML = DCA.dataBadge();
     var s = run.summary, cards = [
       ["Claims evaluated", String(s.total)],
-      ["Supported (confirmed)", String(s.by_verdict.CONFIRMED || 0)],
-      ["Conflicting (contradicted)", String(s.by_verdict.CONTRADICTED || 0)],
-      ["Inconclusive + cannot verify", String((s.by_verdict.AMBIGUOUS || 0) + (s.by_verdict.CANNOT_VERIFY || 0))]
+      ["Confirmed", String(s.by_verdict.CONFIRMED || 0)],
+      ["Contradicted", String(s.by_verdict.CONTRADICTED || 0)],
+      ["Ambiguous or cannot verify", String((s.by_verdict.AMBIGUOUS || 0) + (s.by_verdict.CANNOT_VERIFY || 0))]
     ];
     document.getElementById("summary-cards").innerHTML = cards.map(function (c) {
       return '<div class="card"><p class="stat-label">' + DCA.esc(c[0]) + '</p><p class="stat">' + DCA.esc(c[1]) + "</p></div>";
-    }).join("") + '<div class="notice warn"><strong>Sample data.</strong> These outcomes illustrate the interface; they are not measurements of any dataset.</div>';
+    }).join("") + (DCA.isMockMode()
+      ? '<div class="notice warn"><strong>Sample data.</strong> These outcomes illustrate the interface; they are not measurements of any dataset.</div>'
+      : "");
     var types = {};
     run.claims.forEach(function (c) { types[c.claim_type] = true; });
     document.getElementById("f-type").innerHTML = '<option value="">All types</option>' +

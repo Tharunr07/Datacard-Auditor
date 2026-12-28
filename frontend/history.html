@@ -14,10 +14,10 @@
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
 </div></header>
 <main id="main">
-<div class="page-head"><div><h1>Audit history</h1><p>Mock runs persist in this browser only. There is no server-side history: the backend writes per-run artifact files and keeps no index.</p></div></div>
+<div class="page-head"><div><h1>Audit history</h1><p data-real="Audits saved by the local API on this computer.">Mock runs persist in this browser only. Switch to the local API in Settings to see saved audits.</p></div></div>
 <div id="history-error"></div>
 <section class="card" aria-labelledby="mock-h">
-<h2 id="mock-h">Mock runs (this browser) <span id="mock-tag"></span></h2>
+<h2 id="mock-h"><span data-real="Saved audits">Mock runs (this browser)</span> <span id="mock-tag"></span></h2>
 <div class="toolbar" role="search">
 <label class="hint" for="q">Search dataset or run id</label>
 <input type="search" id="q" placeholder="e.g. tabular-demo, run-…">
@@ -36,7 +36,7 @@
 </ul>
 </section>
 </main>
-<footer class="page-foot">Mock runs never leave this browser; repository records are never modified here.</footer>
+<footer class="page-foot" data-real="Saved audits are never changed here.">Mock runs never leave this browser; repository records are never modified here.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>
@@ -57,8 +57,8 @@
     var box = document.getElementById("mock-runs");
     if (!list.length) {
       box.innerHTML = runs.length
-        ? '<div class="empty-state" role="status"><p>No mock runs match.</p></div>'
-        : '<div class="empty-state"><p>No mock runs yet.</p><p><a class="btn" href="new-audit.html">Start one</a></p></div>';
+        ? '<div class="empty-state" role="status"><p>No runs match.</p></div>'
+        : '<div class="empty-state"><p>No runs yet.</p><p><a class="btn" href="new-audit.html">Start one</a></p></div>';
       return;
     }
     box.innerHTML = '<table class="data"><thead><tr><th scope="col">Run</th><th scope="col">Dataset</th>' +
@@ -72,7 +72,7 @@
             : "<a href='progress.html?run=" + encodeURIComponent(r.id) + "'>Track</a>") + "</td></tr>";
       }).join("") + "</tbody></table>";
   }
-  document.getElementById("mock-tag").innerHTML = DCA.mockBadge();
+  document.getElementById("mock-tag").innerHTML = DCA.dataBadge();
   document.getElementById("q").addEventListener("input", render);
   document.getElementById("f-status").addEventListener("change", render);
   DCA_API.current().listRuns().then(function (r) { runs = r; render(); }).catch(function (err) {
