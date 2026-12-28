@@ -16,10 +16,11 @@ import csv
 import hashlib
 import json
 from dataclasses import asdict, is_dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from enum import Enum
 from pathlib import Path
 
+from datacard_auditor._compat import UTC
 from datacard_auditor.checkers import table_io
 from datacard_auditor.checkers.base import CheckResult
 from datacard_auditor.checkers.registry import checker_for

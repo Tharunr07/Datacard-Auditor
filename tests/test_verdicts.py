@@ -8,11 +8,12 @@ validated verdict.
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
+from datacard_auditor._compat import UTC
 from datacard_auditor.checkers import (
     FULL_SCAN,
     SAMPLE_SCAN,

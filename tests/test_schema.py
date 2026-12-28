@@ -15,11 +15,12 @@ from __future__ import annotations
 import csv
 import json
 import re
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
 
+from datacard_auditor._compat import UTC
 from datacard_auditor.schema import (
     ALL_TYPES,
     MVP_TYPES,

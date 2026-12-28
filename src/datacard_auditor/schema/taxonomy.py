@@ -13,7 +13,7 @@ not demand is the failure mode this taxonomy exists to avoid. Extraction method 
 
 from __future__ import annotations
 
-from enum import StrEnum
+from datacard_auditor._compat import StrEnum
 
 TAXONOMY_VERSION = "1.0"
 
