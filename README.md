@@ -357,6 +357,10 @@ Full detail, including exact failure counts and how the two runs diverged, is in
 
 Deterministic checking is unaffected: it depends on no provider and consumed no tokens.
 
+## Author
+
+Tharun R ([@Tharunr07](https://github.com/Tharunr07))
+
 ## License
 
 MIT. See [`LICENSE`](LICENSE).

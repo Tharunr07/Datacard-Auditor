@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Audit data cards for completeness, consistency, and quality."
 requires-python = ">=3.10"
 license = "MIT"
+authors = [{ name = "Tharun R" }]
 license-files = ["LICENSE"]
 dependencies = []
 

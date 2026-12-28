@@ -166,7 +166,7 @@ class TestModelIdIsNeverSubstituted:
             "example-vendor/example-model-slug",
             "example-vendor/example-model-slug:free",
             "openai/gpt-oss-120b",
-            "anthropic/claude-test-alias",
+            "anthropic/test-model-alias",
         ],
     )
     def test_configured_model_reaches_the_request_verbatim(self, model):
@@ -460,7 +460,7 @@ class TestGroqIsUnaffected:
         assert config.max_output_tokens == DEFAULT_MAX_OUTPUT_TOKENS
 
     def test_the_anthropic_default_is_unchanged(self):
-        config = LlmConfig.from_env({ENV_API_KEY: SECRET, ENV_MODEL: "claude-test"})
+        config = LlmConfig.from_env({ENV_API_KEY: SECRET, ENV_MODEL: "test-model"})
 
         assert config.base_url == DEFAULT_BASE_URL == "https://api.anthropic.com"
         assert config.api_style == API_STYLE_ANTHROPIC

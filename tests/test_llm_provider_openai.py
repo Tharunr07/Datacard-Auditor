@@ -104,7 +104,7 @@ class TestGroqConfiguration:
         assert LlmConfig.from_env(env).api_style == API_STYLE_ANTHROPIC
 
     def test_anthropic_default_is_unchanged(self):
-        config = LlmConfig.from_env({ENV_API_KEY: SECRET, ENV_MODEL: "claude-test"})
+        config = LlmConfig.from_env({ENV_API_KEY: SECRET, ENV_MODEL: "test-model"})
         assert config.base_url == "https://api.anthropic.com"
         assert config.api_style == API_STYLE_ANTHROPIC
         assert config.endpoint == "https://api.anthropic.com/v1/messages"

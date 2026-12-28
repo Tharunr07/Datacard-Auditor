@@ -9,7 +9,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-import os
 from datetime import datetime
 from pathlib import Path
 
@@ -313,10 +312,11 @@ def test_a_failed_write_cleans_up_its_temporary_file_and_directory(
     other_id = "2026-01-01T000000Z-abcdef"
     report["id"] = other_id
 
-    def broken_replace(src, dst):
+    def broken_replace(self, target):
         raise OSError("disk full")
 
-    monkeypatch.setattr(os, "replace", broken_replace)
+    # Patched on Path, not os: Python 3.10's pathlib keeps its own reference to os.replace.
+    monkeypatch.setattr(Path, "replace", broken_replace)
     with pytest.raises(OSError, match="disk full"):
         upload_reports.persist_report(report, tmp_path)
     assert not (tmp_path / other_id).exists()
