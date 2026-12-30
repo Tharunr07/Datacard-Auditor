@@ -202,7 +202,15 @@ def test_checkers_and_baseline_are_run_and_compared(bench: dict, tmp_path: Path)
     assert accuracy["A"] == 1
     assert accuracy["D"] == accuracy["E_always_confirmed"] == pytest.approx(1 / 3)
     assert results["comparisons"]["A minus D"]["all"]["difference"] == pytest.approx(2 / 3)
-    names = {"A-1.json", "C-1.json", "C-2.json", "D-1.json", "D-2.json", "results.json"}
+    names = {
+        "A-1.json",
+        "C-1.json",
+        "C-2.json",
+        "D-1.json",
+        "D-2.json",
+        "results.json",
+        "identity.json",
+    }
     assert {p.name for p in out.iterdir()} == names
     with pytest.raises(FileExistsError):
         evaluate(**bench, conditions=["A"], out=out)
@@ -306,7 +314,7 @@ def test_command_guards(
     message: str,
 ) -> None:
     # Stand in for a reviewed benchmark; every case must stop before any claim is judged.
-    monkeypatch.setattr(run_module, "load_labels", lambda path: [])
+    monkeypatch.setattr(run_module, "load_labels", lambda path, **kw: [])
     monkeypatch.setattr(run_module, "_git", lambda *a: status if a[0] == "status" else "abc123")
     monkeypatch.setattr(run_module, "evaluate", lambda **kw: pytest.fail("must not run"))
     out = tmp_path / "out"
@@ -314,3 +322,51 @@ def test_command_guards(
     assert main(args) == 2
     assert message in capsys.readouterr().err
     assert not out.exists()
+
+
+class DownAfter:
+    """Answers a set number of times, then fails like a provider that hit its daily limit."""
+
+    def __init__(self, answers: int) -> None:
+        self.left = answers
+        self.calls = 0
+
+    def complete(self, messages, *, max_tokens: int = 4000) -> str:
+        self.calls += 1
+        if self.left <= 0:
+            raise ProviderError("HTTP 429 daily limit")
+        self.left -= 1
+        return AlwaysConfirmed().complete(messages)
+
+
+def test_a_stopped_evaluation_continues_without_repeating_finished_runs(
+    bench: dict, tmp_path: Path
+) -> None:
+    out = tmp_path / "out"
+    common = {**bench, "conditions": ["A", "C", "D"], "out": out, "model": "stub", "runs": 2}
+    # Each run is three requests, so the limit lands inside the second run of C.
+    first = DownAfter(4)
+    stopped = evaluate(**common, client=first)
+    assert set(stopped["incomplete"]) == {"C", "D"}
+    assert not (out / "D-1.json").exists()
+    assert first.calls == 4 + 3  # one batch, tried three times, and then nothing more
+
+    kept = (out / "C-1.json").read_bytes()
+    second = DownAfter(100)
+    done = evaluate(**common, client=second, resume=True)
+    assert not done["incomplete"]
+    assert second.calls == 9
+    assert (out / "C-1.json").read_bytes() == kept
+    assert (out / "C-2.earlier-1.json").exists()
+    assert done["conditions"]["D"]["summary"]["all"]["runs"] == 2
+
+
+def test_continuing_with_other_settings_is_refused(bench: dict, tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    common = {**bench, "conditions": ["A", "C"], "out": out, "runs": 1}
+    evaluate(**common, client=AlwaysConfirmed(), model="one")
+    with pytest.raises(RunError, match="model changed"):
+        evaluate(**common, client=AlwaysConfirmed(), model="two", resume=True)
+    with pytest.raises(RunError, match="no evaluation"):
+        missing = {**common, "out": tmp_path / "none"}
+        evaluate(**missing, client=AlwaysConfirmed(), model="one", resume=True)

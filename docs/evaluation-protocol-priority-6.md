@@ -1,6 +1,6 @@
 # Priority 6 evaluation protocol: verdict accuracy and direct-LLM baseline
 
-Status: **draft design, 2026-12-28. No evaluation has been run and there are no results.** The scorer and baseline code exist and are tested on made-up claims with a stubbed model.
+Status: **2026-12-28. No evaluation has been run and there are no results.** The first evaluation uses the short route described below. The scorer and baseline code exist and are tested on made-up claims with a stubbed model.
 
 This protocol covers whether a verdict is right. [`llm-evaluation-protocol.md`](llm-evaluation-protocol.md) covers whether claims are extracted, and stays unchanged.
 
@@ -10,12 +10,47 @@ This protocol covers whether a verdict is right. [`llm-evaluation-protocol.md`](
 2. How much accuracy is lost when an LLM must extract the claim first?
 3. Does the auditor beat asking an LLM directly for the verdict?
 
-## Conditions that must be met first
+## Change of plan: the short route
 
-No accuracy figure is produced until all of these hold:
+**Decided on 2026-12-28 by the project owner, before any checker had been scored against these labels.** The full review is 175 items. The owner chose to do only the blind check of 40. This changes what can be claimed, so it replaces the conditions in the next section for the first evaluation:
+
+- **What is scored:** the 134 claims the script did not flag and that have no known scope or script problem. The 40 are a random sample of them.
+- **What is left out:** the 86 flagged claims and the 38 with a scope or script problem. They are listed in the benchmark's `excluded.csv` and reported as excluded. None of the 11 correction candidates is applied; seven of them concern claims that stay in, with the register's original wording.
+- **Labels:** the person's decision is used for each of the 40. The other 94 labels are the script's, and are always described that way. The benchmark's status is `sample-checked`, not `human-reviewed`.
+- **If more than one of the 40 differs** from the script's label, the 94 are not good enough to score. The work stops there and the owner decides what to do.
+- **No second reviewer.** Agreement between people is not measured.
+- **Scope:** each claim is judged against the file or split its quote describes.
+- **Code:** the run may use uncommitted code. Its results then record that, with a hash of the source files.
+
+The 134 are not a fair sample of all 258. They are the claims a simple script could settle, so they are easier:
+
+| Claim type | Claims |
+|---|---:|
+| Column presence/types | 108 |
+| Outside the MVP taxonomy, or documentation presence (no checker exists) | 16 |
+| Row count, missing values, date range, duplicates, value range | 10 |
+
+So the results must report four figures together: all 134, the 108 column claims, the 10 other claims a checker can test, and the 40 a person judged. The headline figure planned below, non-column claims, would rest on 26 claims here, 16 of which no checker handles. It is reported but is not the headline. Each figure stands next to the trivial baselines.
+
+The full review can still be done later. Its result would replace this one, not be merged with it.
+
+### A provisional run came first
+
+**Recorded on 2026-12-28, before the run.** The project owner asked to continue before doing the blind check. So the checkers are first scored on the same 134 claims with labels that no person has checked. This is a second change of plan, and it has a cost: the owner will have seen overall figures before judging the 40.
+
+- The benchmark version is `v1.2-provisional`, with the status `provisional`. The evaluation accepts it only with `--allow-provisional`.
+- Every place that shows a figure from this run says the labels were made by a script and that no person has checked them.
+- Only totals are published. The answers for single claims stay in the run's own folder, which the reviewer should not open before finishing the 40.
+- The checkers must not be changed because of this run. The run records a hash of the source files, so a later change can be seen.
+- An AI coding tool also judged these claims, at the owner's request. Its overall agreement with the labels is reported as a second machine opinion. It had access to this repository, so it may have seen the labels, and it does not count as a review.
+- When the blind check is done, the `sample-checked` result replaces this one in the README, on the results page and on the website.
+
+## Conditions for the full evaluation
+
+No accuracy figure for the whole benchmark is produced until all of these hold:
 
 - [ ] A person has decided the 124 claims and 11 correction candidates in `evaluation/benchmark/human-review-v1.1/`.
-- [ ] A person has checked the remaining 134 labels, at least by sample. These came from the same script, and preparing the review turned up likely errors among its unflagged labels. Proposed: a random 40, judged blind; if more than one is wrong, review all 134.
+- [ ] A person has checked the remaining 134 labels, at least by sample. These came from the same script, and preparing the review turned up likely errors among its unflagged labels. A random 40 are ready to judge blind in the same pack; if more than one is wrong, review all 134.
 - [ ] A second person has judged a random 30 claims blind. Report raw agreement and Cohen's kappa, and settle differences by discussion.
 - [ ] The decisions are published as a new benchmark version. v1.1-corrected stays as it is.
 - [ ] Each claim in that version records the file or split it is judged against.
@@ -134,10 +169,30 @@ Show the size of a run. This calls no model and shows no verdict:
 python -m datacard_auditor.verdict_eval --manifest evaluation/benchmark/v1.1-corrected/manifest.json --scopes evaluation/benchmark/human-review-v1.1/claim-scopes.csv --plan
 ```
 
-After the review, run it on the new benchmark version. `--live` allows model calls, which may cost money:
+For the short route, after the blind check:
 
 ```powershell
-python -m datacard_auditor.verdict_eval --manifest <new manifest.json> --conditions A,B,C,D --live
+python evaluation/benchmark/human-review-v1.1/make_reviewed_version.py <decisions.csv> --short
+python -m datacard_auditor.verdict_eval --manifest evaluation/benchmark/v1.2-short/manifest.json --conditions A --allow-dirty
+python -m datacard_auditor.verdict_eval.report evaluation/verdicts/<run>/results.json
+```
+
+The last command writes `docs/evaluation-results.md`, the results section of the README and the figures on the website.
+
+To add the comparison with asking an LLM directly, run this yourself in a terminal in the project folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\compare_with_llm.ps1
+```
+
+It asks for the API key without showing it, keeps it only while it runs, and sends nothing until you type yes. By default it uses `openai/gpt-oss-120b` through OpenRouter; `-BaseUrl` and `-Model` change that. For the 134 claims it makes 108 requests (18 each for C and D, three times), with about 0.25 million input tokens at four characters per token. Tables of numbers use more tokens than that, so allow for 0.5 million. Answers are capped at 0.9 million tokens in total.
+
+If the provider stops part-way, for example at a daily limit, the finished runs are kept. Add `-Resume` with the folder it names to continue. The code, benchmark, model and prompts must be unchanged.
+
+After the full review, `make_reviewed_version.py` in the review folder creates the new benchmark version. Run the evaluation on it. `--live` allows model calls, which may cost money:
+
+```powershell
+python -m datacard_auditor.verdict_eval --manifest evaluation/benchmark/v1.2-reviewed/manifest.json --conditions A,B,C,D --live
 ```
 
 The command stops before doing anything if the labels are not marked as reviewed or the code is not committed. Raw output and scores go to a new folder in `evaluation/verdicts/`. The new manifest needs `label_status`, and its `files` need `claims_corrected`, `expected_verdicts` and `claim_scopes`.

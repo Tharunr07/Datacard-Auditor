@@ -286,6 +286,8 @@ def run_baseline(
                     break
             if error and pending:
                 run.provider_errors.append(f"{dataset} {scope}: {error}".strip())
+                # The run can no longer be scored, so more requests would only use up quota.
+                return run
     return run
 
 

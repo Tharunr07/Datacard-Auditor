@@ -25,6 +25,13 @@ TYPE_TOKENS = frozenset(
 )
 #: Value of ``label_status`` a benchmark manifest must carry before its labels can be scored.
 REVIEWED_STATUS = "human-reviewed"
+#: A person judged a random sample blind, and the rest are machine-made labels that sample supports.
+SAMPLE_STATUS = "sample-checked"
+SCORABLE = (REVIEWED_STATUS, SAMPLE_STATUS)
+#: Machine-made labels that no person has checked. Scored only when the caller asks for it.
+PROVISIONAL_STATUS = "provisional"
+#: Claims about sources or documents, which no checker handles.
+NO_CHECKER_TYPES = frozenset({"non-mvp (outside MVP taxonomy)", "documentation presence"})
 
 Predictions = Mapping[str, "str | None"]
 
@@ -45,7 +52,7 @@ class ScoringConfig:
 
 @dataclass(frozen=True)
 class Label:
-    """One benchmark claim and the verdict a person settled on."""
+    """One benchmark claim and its expected verdict."""
 
     claim_id: str
     dataset: str
@@ -54,16 +61,18 @@ class Label:
     quote: str = ""
     referenced_column: str = ""
     expected_value: str = ""
+    #: ``human`` when a person judged this claim, otherwise how the label was made.
+    source: str = ""
 
     def __post_init__(self) -> None:
         if self.verdict not in VERDICTS:
             raise ValueError(f"{self.claim_id}: unknown verdict {self.verdict!r}")
 
 
-def load_labels(manifest_path: str | Path) -> list[Label]:
-    """Load labels for a benchmark version whose manifest says a person reviewed them.
+def load_labels(manifest_path: str | Path, *, allow_provisional: bool = False) -> list[Label]:
+    """Load labels for a benchmark version whose manifest says a person reviewed or sampled them.
 
-    The manifest needs ``label_status: "human-reviewed"`` and, under ``files``, entries named
+    The manifest needs a ``label_status`` listed in :data:`SCORABLE` and, under ``files``, entries named
     ``claims_corrected`` and ``expected_verdicts`` with paths relative to the repository root.
 
     Raises:
@@ -73,9 +82,9 @@ def load_labels(manifest_path: str | Path) -> list[Label]:
     path = Path(manifest_path).resolve()
     manifest = json.loads(path.read_text(encoding="utf-8"))
     status = manifest.get("label_status")
-    if status != REVIEWED_STATUS:
+    if status not in SCORABLE and not (allow_provisional and status == PROVISIONAL_STATUS):
         raise ProvisionalLabelsError(
-            f"{path.name} has label_status {status!r}, not {REVIEWED_STATUS!r}: "
+            f"{path.name} has label_status {status!r}, not one of {SCORABLE}: "
             "these verdicts are provisional and must not be used to report accuracy"
         )
     root = next((p for p in path.parents if (p / "pyproject.toml").is_file()), path.parent)
@@ -96,6 +105,7 @@ def load_labels(manifest_path: str | Path) -> list[Label]:
             quote=c["quote"],
             referenced_column=c["referenced_column"],
             expected_value=c["expected_value"],
+            source=verdicts[claim_id].get("label_source") or "",
         )
         for claim_id, c in claims.items()
     ]
@@ -110,6 +120,8 @@ GROUPS: dict[str, Callable[[Label], bool]] = {
     "all": lambda x: True,
     "non_column": lambda x: x.claim_type != COLUMN_TYPE,
     "column": lambda x: x.claim_type == COLUMN_TYPE,
+    "other_checkable": lambda x: x.claim_type not in {COLUMN_TYPE, *NO_CHECKER_TYPES},
+    "human_checked": lambda x: x.source == "human",
     "column_typed": lambda x: x.claim_type == COLUMN_TYPE and _states_type(x),
     "column_descriptive": lambda x: x.claim_type == COLUMN_TYPE and not _states_type(x),
 }
@@ -333,7 +345,9 @@ def match_pipeline(
 
 __all__ = [
     "GROUPS",
+    "PROVISIONAL_STATUS",
     "REVIEWED_STATUS",
+    "SAMPLE_STATUS",
     "VERDICTS",
     "Label",
     "ProvisionalLabelsError",

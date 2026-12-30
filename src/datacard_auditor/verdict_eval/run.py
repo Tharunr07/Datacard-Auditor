@@ -11,6 +11,7 @@ no verdict. Conditions B, C and D call the configured model and need ``--live``.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import subprocess
@@ -203,9 +204,49 @@ def _git(*args: str) -> str:
     return done.stdout.strip()
 
 
+def source_digest(root: Path = ROOT) -> str:
+    """Hash of the package's source, so a run on uncommitted code can still be traced."""
+    digest = hashlib.sha256()
+    for path in sorted((root / "src").rglob("*.py")):
+        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()
+
+
+#: What must be unchanged for a stopped evaluation to be continued.
+IDENTITY = (
+    "source_sha256",
+    "benchmark_version",
+    "manifest_sha256",
+    "scope_rule",
+    "extract_prompt",
+    "direct_prompt",
+)
+
+
+def _check_identity(out: Path, identity: Mapping[str, object]) -> None:
+    path = out / "identity.json"
+    if not path.is_file():
+        raise RunError(f"{out} holds no evaluation to continue")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    changed = sorted(k for k in identity if saved.get(k) != identity[k])
+    if changed:
+        raise RunError(f"cannot continue: {', '.join(changed)} changed since that evaluation began")
+
+
+def _set_aside(path: Path) -> None:
+    """Keep a file that is about to be replaced, under the next free numbered name."""
+    if path.exists():
+        number = 1
+        while (kept := path.with_name(f"{path.stem}.earlier-{number}.json")).exists():
+            number += 1
+        path.rename(kept)
+
+
 def _write(path: Path, record: object) -> None:
     with path.open("x", encoding="utf-8", newline="\n") as f:
         json.dump(record, f, ensure_ascii=False, indent=1)
+        f.write("\n")
 
 
 def evaluate(
@@ -222,14 +263,26 @@ def evaluate(
     runs: int = 3,
     provenance: Mapping[str, object] | None = None,
     scoring: ScoringConfig | None = None,
+    resume: bool = False,
 ) -> dict:
-    """Run the conditions, save raw output, then score. ``out`` must not exist yet."""
+    """Run the conditions, save raw output, then score.
+
+    ``out`` must not exist yet, unless ``resume`` is set. Resuming keeps every complete model run
+    already saved there and repeats only the lost ones. It is refused if the code, benchmark,
+    model or prompts have changed since, because mixed runs could not be compared.
+    """
     if LLM_CONDITIONS & set(conditions) and client is None:
         raise RunError("conditions B, C and D need a model client")
     if [c.claim_id for c in claims] != [x.claim_id for x in labels]:
         raise RunError("the claims and the labels do not list the same claims in the same order")
     scoring = scoring or ScoringConfig()
-    out.mkdir(parents=True, exist_ok=False)
+    identity = {k: (provenance or {}).get(k) for k in IDENTITY} | {"model": model, "runs": runs}
+    if resume:
+        _check_identity(out, identity)
+        _set_aside(out / "results.json")
+    else:
+        out.mkdir(parents=True, exist_ok=False)
+        _write(out / "identity.json", identity)
 
     finished: dict[str, list[dict]] = {}
     incomplete: dict[str, list[str]] = {}
@@ -237,6 +290,7 @@ def evaluate(
     if "A" in conditions:
         # Deterministic, so one run is enough.
         finished["A"] = [run_checkers(claims, scopes, tables)]
+        _set_aside(out / "A-1.json")
         _write(out / "A-1.json", {"predictions": finished["A"][0]})
     for name in ("B", "C", "D"):
         if name not in conditions:
@@ -244,6 +298,18 @@ def evaluate(
         assert client is not None
         for number in range(1, runs + 1):
             path = out / f"{name}-{number}.json"
+            if incomplete:
+                # The provider has just failed, most likely on a limit. Stop spending requests.
+                incomplete.setdefault(name, []).append(f"run {number}: not started")
+                continue
+            if path.exists():
+                saved = json.loads(path.read_text(encoding="utf-8"))
+                if saved["complete"]:
+                    finished.setdefault(name, []).append(saved["predictions"])
+                    if name == "B":
+                        extra.setdefault("B", []).append(saved["extra_claims"])
+                    continue
+                _set_aside(path)
             if name == "B":
                 result = run_pipeline(labels, documentation_for, tables, client)
                 _write(path, result)
@@ -300,8 +366,14 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--scope-rule", choices=SCOPE_RULES, default="claim")
     p.add_argument("--scopes", type=Path, help="defaults to claim_scopes in the manifest")
     p.add_argument("--out", type=Path, help="defaults to evaluation/verdicts/<UTC time>")
+    p.add_argument("--resume", type=Path, help="continue a stopped evaluation in this folder")
     p.add_argument("--plan", action="store_true", help="show the size of a run and stop")
     p.add_argument("--live", action="store_true", help="allow calls to the configured model")
+    p.add_argument(
+        "--allow-provisional",
+        action="store_true",
+        help="score labels no person has checked; the results are marked provisional",
+    )
     p.add_argument("--allow-dirty", action="store_true", help="run with uncommitted code")
     return p
 
@@ -311,9 +383,12 @@ def _run(args: argparse.Namespace) -> int:
     if not conditions or set(conditions) - set("ABCD") or args.runs < 1:
         raise RunError("choose conditions from A, B, C and D, and at least one run")
     # Checked first, so provisional labels stop the run before anything is computed.
-    labels = [] if args.plan else load_labels(args.manifest)
+    labels = (
+        [] if args.plan else load_labels(args.manifest, allow_provisional=args.allow_provisional)
+    )
 
-    files = json.loads(args.manifest.read_text(encoding="utf-8"))["files"]
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    files = manifest["files"]
     claims = load_claims(ROOT / files["claims_corrected"]["path"])
     listed: dict[str, str] = {}
     if args.scope_rule == "claim":
@@ -351,7 +426,7 @@ def _run(args: argparse.Namespace) -> int:
         model = client.config.model
 
     started = datetime.now(UTC)
-    out = args.out or OUT / started.strftime("%Y-%m-%dT%H%M%SZ")
+    out = args.resume or args.out or OUT / started.strftime("%Y-%m-%dT%H%M%SZ")
     results = evaluate(
         claims=claims,
         labels=labels,
@@ -363,11 +438,17 @@ def _run(args: argparse.Namespace) -> int:
         client=client,
         model=model,
         runs=args.runs,
+        resume=bool(args.resume),
         provenance={
             "started": started.isoformat(timespec="seconds"),
             "commit": commit,
             "uncommitted_changes": dirty,
+            "source_sha256": source_digest(),
+            "benchmark_version": manifest.get("benchmark_version", ""),
+            "label_status": manifest.get("label_status", ""),
+            "review": manifest.get("review", {}),
             "manifest": str(args.manifest),
+            "manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
             "scope_rule": args.scope_rule,
             "extract_prompt": EXTRACT_PROMPT_VERSION,
             "direct_prompt": DIRECT_PROMPT_VERSION,
@@ -379,7 +460,9 @@ def _run(args: argparse.Namespace) -> int:
         cells = ", ".join(f"{g} {s[g]['mean_accuracy']:.3f}" for g in s)
         print(f"{name}: {cells}")
     for name, errors in results["incomplete"].items():
-        print(f"{name}: not scored, {len(errors)} provider failure(s)")
+        print(f"{name}: not scored yet. {errors[0]}")
+    if results["incomplete"]:
+        print(f"Continue later with the same settings and: --resume {out}")
     return 1 if results["incomplete"] else 0
 
 
