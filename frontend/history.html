@@ -3,40 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Audit history — DataCard Auditor</title>
+<title>Saved audits — DataCard Auditor</title>
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — history below mixes your local mock runs with labeled repository records. <a href="settings.html">How this works</a></div>
+<div class="mock-banner" id="mock-banner" role="note"><strong>Sample data</strong>: these audits are samples, kept in this browser. <a href="settings.html">Connect the local API</a></div>
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="index.html">DataCard <span>Auditor</span></a>
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
 </div></header>
 <main id="main">
-<div class="page-head"><div><h1>Audit history</h1><p data-real="Audits saved by the local API on this computer.">Mock runs persist in this browser only. Switch to the local API in Settings to see saved audits.</p></div></div>
+<div class="page-head"><div><h1>Saved audits</h1><p data-real="Every audit you have run on this computer.">Sample audits, kept in this browser only.</p></div>
+<div class="toolbar" style="margin:0"><a class="btn" href="upload.html">Audit a CSV</a><a class="btn secondary" href="reports.html">Download reports</a></div></div>
 <div id="history-error"></div>
 <section class="card" aria-labelledby="mock-h">
-<h2 id="mock-h"><span data-real="Saved audits">Mock runs (this browser)</span> <span id="mock-tag"></span></h2>
-<div class="toolbar" role="search">
-<label class="hint" for="q">Search dataset or run id</label>
-<input type="search" id="q" placeholder="e.g. tabular-demo, run-…">
+<h2 id="mock-h">Audits <span id="mock-tag"></span></h2>
+<div class="toolbar" role="search" id="history-search" hidden>
+<label class="hint" for="q">Search</label>
+<input type="search" id="q" placeholder="Dataset or audit ID">
 <label class="hint" for="f-status">Status</label>
-<select id="f-status"><option value="">All statuses</option><option>queued</option><option>running</option><option>completed</option><option>failed</option></select>
+<select id="f-status"><option value="">All</option><option>queued</option><option>running</option><option>completed</option><option>failed</option></select>
 </div>
 <div id="mock-runs"><p>Loading…</p></div>
 </section>
-<section class="card" style="margin-top:1rem" aria-labelledby="repo-h">
-<h2 id="repo-h">Repository records (real, committed)</h2>
-<p class="hint">Not runs of this UI — preserved evidence from the project itself. Never edited, never relabelled.</p>
+<details class="card" style="margin-top:16px">
+<summary>Earlier project runs</summary>
+<p class="hint">These are records kept in the repository, not audits from this website. They are never edited.</p>
 <ul>
-<li><strong>4/19 live run</strong> <span class="badge info">repository record</span> — 4 of 19 cards, 10 extracted claims, 0 matched, quota-limited. Artifact: <code>evaluation/llm/extraction-results.json</code> (prompt <code>extract-v1</code>, protocol <code>1.0</code>).</li>
-<li><strong>7/19 run</strong> <span class="badge info">documentary record only</span> — 77 extractions, 1 match; no surviving artifact.</li>
-<li><strong>Deterministic oracle sample</strong> <span class="badge info">repository record</span> — 10 checker findings bundled in <code>frontend/data/oracle-sample.json</code>, sourced from committed <code>evaluation/oracle/results.csv</code>. <a href="settings.html#records">Why these are shown</a></li>
+<li><strong>Extraction run, 4 of 19 cards.</strong> 10 claims extracted, 0 matched. It stopped at the provider's daily limit. Saved in <code>evaluation/llm/extraction-results.json</code>.</li>
+<li><strong>Extraction run, 7 of 19 cards.</strong> 77 claims extracted, 1 matched. Only the written record survives.</li>
+<li><strong>Checker sample.</strong> 10 results from <code>evaluation/oracle/results.csv</code>. <a href="settings.html#records">Where the data on this site comes from</a></li>
 </ul>
-</section>
+</details>
 </main>
-<footer class="page-foot" data-real="Saved audits are never changed here.">Mock runs never leave this browser; repository records are never modified here.</footer>
+<footer class="page-foot" data-real="Saved audits are never changed here.">Sample audits never leave this browser.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>
@@ -55,27 +56,25 @@
   function render() {
     var list = filtered();
     var box = document.getElementById("mock-runs");
+    document.getElementById("history-search").hidden = runs.length < 2;
     if (!list.length) {
       box.innerHTML = runs.length
-        ? '<div class="empty-state" role="status"><p>No runs match.</p></div>'
-        : '<div class="empty-state"><p>No runs yet.</p><p><a class="btn" href="new-audit.html">Start one</a></p></div>';
+        ? '<p class="empty-state" role="status">No audits match.</p>'
+        : '<div class="empty"><p>No audits yet. Each one you run is saved and listed here.</p><a class="btn secondary" href="upload.html">Audit a CSV</a></div>';
       return;
     }
-    box.innerHTML = '<table class="data"><thead><tr><th scope="col">Run</th><th scope="col">Dataset</th>' +
-      '<th scope="col">Status</th><th scope="col">Started</th><th scope="col">Finished</th><th scope="col">Open</th></tr></thead><tbody>' +
-      list.map(function (r) {
-        return "<tr><td class='mono'>" + DCA.esc(r.id) + "</td><td>" + DCA.esc(r.dataset) + "</td><td>" +
-          DCA.runStatusBadge(r.status) + "</td><td>" + DCA.esc(DCA.fmtDate(r.created_at)) + "</td><td>" +
-          DCA.esc(r.finished_at ? DCA.fmtDate(r.finished_at) : "—") + "</td><td>" +
-          (r.status === "completed"
-            ? "<a href='results.html?run=" + encodeURIComponent(r.id) + "'>Results</a>"
-            : "<a href='progress.html?run=" + encodeURIComponent(r.id) + "'>Track</a>") + "</td></tr>";
-      }).join("") + "</tbody></table>";
+    box.innerHTML = DCA.auditTable(list);
   }
   document.getElementById("mock-tag").innerHTML = DCA.dataBadge();
   document.getElementById("q").addEventListener("input", render);
   document.getElementById("f-status").addEventListener("change", render);
-  DCA_API.current().listRuns().then(function (r) { runs = r; render(); }).catch(function (err) {
+  Promise.all([DCA_API.current().listRuns(), DCA_API.current().listUploadAudits()]).then(function (both) {
+    runs = both[0].concat(both[1].map(function (u) { u.upload = true; return u; })).sort(function (a, b) {
+      return (b.created_at || "").localeCompare(a.created_at || "");
+    });
+    render();
+  }).catch(function (err) {
+    document.getElementById("mock-runs").innerHTML = '<p class="empty-state">Nothing to show.</p>';
     document.getElementById("history-error").innerHTML =
       '<div class="notice bad" role="alert"><strong>Could not load history.</strong> ' + DCA.esc(err.message) + "</div>";
   });

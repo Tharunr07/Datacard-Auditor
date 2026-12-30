@@ -12,8 +12,8 @@
   "use strict";
 
   var MISSING_ENDPOINTS = [
-    "Multipart or binary dataset upload — CSV text is accepted by POST /api/upload-audits",
-    "Non-CSV dataset formats (XLSX, JSON, database) — CSV only in this release"
+    "Datasets must be CSV files of up to 500 KB, 50,000 rows and 500 columns.",
+    "Excel, JSON and database files are not supported."
   ];
 
   function latency() {
@@ -59,7 +59,7 @@
         var found = null;
         runs.forEach(function (r) { if (r.id === id) found = r; });
         if (!found) {
-          var err = new Error("Mock run not found: " + id);
+          var err = new Error("Sample audit not found: " + id);
           err.code = "NOT_FOUND";
           throw err;
         }
@@ -103,9 +103,9 @@
       return this.getRun(id).then(function (run) {
         if (run.status === "queued") {
           run.status = "running";
-          run.progress = { step: "extracting", detail: "Simulated: reading documentation." };
+          run.progress = { step: "extracting", detail: "reading documentation" };
         } else if (run.status === "running" && run.progress && run.progress.step === "extracting") {
-          run.progress = { step: "scoring", detail: "Simulated: matching extracted claims." };
+          run.progress = { step: "scoring", detail: "checking claims" };
         } else if (run.status === "running") {
           run.status = "completed";
           run.progress = null;
@@ -137,7 +137,7 @@
       }
       return this.getRun(id).then(function (run) {
         if (run.status !== "completed") {
-          var err = new Error("Report unavailable: mock run is " + run.status + ", not completed.");
+          var err = new Error("Report unavailable: this sample audit is " + run.status + ", not completed.");
           err.code = "NOT_READY";
           throw err;
         }
@@ -148,10 +148,16 @@
 
   /* ---- Real service: fetch() against the loopback API. Fails closed. ---- */
 
+  var NO_KEY = "No model key is set, so the README cannot be read. Stop the program and start it with: " +
+    "python -m datacard_auditor.web --ask-key";
+
   function apiError(prefix, status, body) {
     var detail = "";
     try {
       var parsed = JSON.parse(body);
+      if (parsed && /^(credential|model)_not_configured$/.test(parsed.error)) {
+        return Object.assign(new Error(NO_KEY), { code: "API_ERROR", status: status });
+      }
       if (parsed && parsed.error) detail = ": " + parsed.error + " — " + (parsed.message || "");
     } catch (e) {
       if (body) detail = ": HTTP " + status;
@@ -160,6 +166,14 @@
     err.code = status === 404 ? "NOT_FOUND" : "API_ERROR";
     err.status = status;
     return err;
+  }
+
+  function unreachable(base) {
+    if (window.DCA.servedWithApi()) {
+      return "DataCard Auditor has stopped. Start it again with: python -m datacard_auditor.web";
+    }
+    return "The local API is not answering at " + base + ". Start it with: python -m datacard_auditor.api. " +
+      "Or switch to sample data in Settings.";
   }
 
   function toCsv(run) {
@@ -203,6 +217,7 @@
     mode: "real",
     missingEndpoints: MISSING_ENDPOINTS.slice(),
     baseUrl: function () {
+      if (window.DCA.servedWithApi()) return window.location.origin;
       try {
         var q = new URLSearchParams(window.location.search);
         return (q.get("apiBase") || window.localStorage.getItem("dca-api-base") || "").replace(/\/$/, "");
@@ -224,7 +239,7 @@
         return r.json();
       }).catch(function (err) {
         if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
-        var net = new Error("Backend unreachable at " + base + " (" + (err && err.message || err) + "). Is the API server running?");
+        var net = new Error(unreachable(base));
         net.code = "NO_BACKEND";
         throw net;
       });
@@ -269,7 +284,7 @@
         };
       }).catch(function (err) {
         if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
-        var net = new Error("Backend unreachable at " + base + ". Is the API server running?");
+        var net = new Error(unreachable(base));
         net.code = "NO_BACKEND";
         throw net;
       });
@@ -303,9 +318,17 @@
         return normaliseRun(p.audit);
       }).catch(function (err) {
         if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
-        var net = new Error("Backend unreachable at " + base + ". Is the API server running?");
+        var net = new Error(unreachable(base));
         net.code = "NO_BACKEND";
         throw net;
+      });
+    },
+    listUploadAudits: function () {
+      return this._get("/api/upload-audits").then(function (p) { return p.audits || []; });
+    },
+    getUploadAudit: function (id) {
+      return this._get("/api/upload-audits/" + encodeURIComponent(id)).then(function (p) {
+        return normaliseRun(p.audit);
       });
     },
     downloadUploadReport: function (id, format) {
@@ -321,7 +344,7 @@
           });
         }).catch(function (err) {
           if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
-          var net = new Error("Backend unreachable at " + base + ". Is the API server running?");
+          var net = new Error(unreachable(base));
           net.code = "NO_BACKEND";
           throw net;
         });
@@ -358,7 +381,7 @@
       }).then(function (p) { return normaliseRun(p.run); })
       .catch(function (err) {
         if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
-        var net = new Error("Backend unreachable at " + base + " (" + (err && err.message || err) + "). Is the API server running?");
+        var net = new Error(unreachable(base));
         net.code = "NO_BACKEND";
         throw net;
       });
@@ -401,7 +424,7 @@
           });
         }).catch(function (err) {
           if (err && (err.code === "NOT_FOUND" || err.code === "API_ERROR")) throw err;
-          var net = new Error("Backend unreachable at " + base + ". Is the API server running?");
+          var net = new Error(unreachable(base));
           net.code = "NO_BACKEND";
           throw net;
         });
@@ -413,7 +436,7 @@
   MockService.startExtraction = function () {
     return Promise.reject(Object.assign(
       new Error("LLM extraction needs the loopback API and its server-side credentials. " +
-        "Mock mode has no model by design — switch to real mode with a running API server."),
+        "Sample data has no model. Connect the API in Settings."),
       { code: "LLM_MOCK_UNAVAILABLE" }));
   };
 
@@ -422,13 +445,21 @@
   MockService.uploadAudit = function () {
     return Promise.reject(Object.assign(
       new Error("CSV upload audits need the loopback API and its server-side credentials. " +
-        "Mock mode has no model by design — switch to real mode with a running API server."),
+        "Sample data has no model. Connect the API in Settings."),
+      { code: "LLM_MOCK_UNAVAILABLE" }));
+  };
+
+  // Mock mode never stores uploads, so there is nothing to list or reopen.
+  MockService.listUploadAudits = function () { return Promise.resolve([]); };
+  MockService.getUploadAudit = function () {
+    return Promise.reject(Object.assign(
+      new Error("CSV audits are saved by the local API. Turn it on in Settings to open this one."),
       { code: "LLM_MOCK_UNAVAILABLE" }));
   };
 
   MockService.downloadUploadReport = function () {
     return Promise.reject(Object.assign(
-      new Error("Upload reports come from the loopback API; there are none in mock mode."),
+      new Error("Upload reports come from the loopback API; there are none with sample data."),
       { code: "LLM_MOCK_UNAVAILABLE" }));
   };
 
@@ -445,6 +476,7 @@
 
   window.DCA_API = {
     MISSING_ENDPOINTS: MISSING_ENDPOINTS,
+    NO_KEY: NO_KEY,
     forMode: function (mode) { return mode === "real" ? RealService : MockService; },
     current: function () {
       return (window.DCA && window.DCA.isMockMode()) ? MockService : RealService;

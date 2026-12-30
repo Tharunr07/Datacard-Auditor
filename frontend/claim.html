@@ -8,7 +8,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — claim shown is sample data unless stated otherwise. <a href="settings.html">How this works</a></div>
+<div class="mock-banner" id="mock-banner" role="note"><strong>Sample data</strong>: this claim is a sample. <a href="settings.html">Connect the local API</a></div>
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="index.html">DataCard <span>Auditor</span></a>
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
@@ -17,12 +17,14 @@
 <div class="page-head"><div><h1 id="claim-title">Claim detail</h1><p id="claim-sub">Loading…</p></div>
 <div id="claim-badges"></div></div>
 <div id="claim-error"></div>
+<div id="claim-sections" hidden>
 <section class="card" aria-labelledby="what-h"><h2 id="what-h">What was claimed</h2><div id="claim-body"></div></section>
 <section class="card" style="margin-top:1rem" aria-labelledby="ev-h"><h2 id="ev-h">Evidence</h2><div id="claim-evidence"></div></section>
 <section class="card" style="margin-top:1rem" aria-labelledby="meta-h"><h2 id="meta-h">How it was checked</h2><div id="claim-meta"></div></section>
-<p><a class="btn secondary" href="results.html" id="back-link">Back to results</a></p>
+</div>
+<p><a class="btn secondary" href="history.html" id="back-link">Back</a></p>
 </main>
-<footer class="page-foot" data-real="This claim was checked by the deterministic checkers, through the local API.">Mock mode unless the claim panel states a repository source.</footer>
+<footer class="page-foot" data-real="This claim was checked by the deterministic checkers, through the local API.">Sample data only.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>
@@ -33,6 +35,7 @@
   var runId = params.get("run"), claimId = params.get("claim");
 
   function missing(what) {
+    document.getElementById("claim-sub").textContent = "";
     document.getElementById("claim-error").innerHTML =
       '<div class="notice bad" role="alert"><strong>Cannot show this claim.</strong> ' + DCA.esc(what) + "</div>";
   }
@@ -46,11 +49,12 @@
       run.claims.forEach(function (c) { if (c.claim_id === claimId) found = c; });
       if (!found) { missing("Claim " + claimId + " is not part of run " + runId + "."); return; }
       var c = found;
+      document.getElementById("claim-sections").hidden = false;
       document.getElementById("claim-title").textContent = c.claim_id;
       document.getElementById("claim-sub").textContent = c.dataset + " · " + c.claim_type;
       document.getElementById("claim-badges").innerHTML = DCA.verdictBadge(c.verdict) + " " + DCA.dataBadge();
       document.getElementById("claim-body").innerHTML =
-        "<blockquote><p>" + DCA.esc(c.quote || "(no claim text)") + "</p></blockquote>" +
+        "<blockquote>" + (DCA.inline(c.quote) || "(no claim text)") + "</blockquote>" +
         "<dl class='kv'><dt>Status</dt><dd>" + DCA.esc(VERDICT_LABEL[c.verdict] || c.verdict) +
         " — " + (c.verdict === "CONFIRMED" ? "the documented expectation held."
           : c.verdict === "CONTRADICTED" ? "the documented expectation did not hold."

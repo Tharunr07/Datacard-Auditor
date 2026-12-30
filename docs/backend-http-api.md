@@ -82,13 +82,14 @@ Conventions: `2xx` with JSON bodies; errors as `{"error": code, "message": text}
 writes; only `POST /api/audits` writes, and only a **new** timestamped directory.
 
 ### `GET /api/health`
-`200 {"status": "ok", "protocol_version": "1.1", "prompt_version": "extract-v3", "method": "deterministic"}`.
-Powers the settings-page connectivity check. Asserts nothing about model availability.
+`200 {"status": "ok", "protocol_version": "1.1", "prompt_version": "extract-v3", "method": "deterministic", "model_ready": false}`.
+Powers the settings-page connectivity check. `model_ready` says whether a model name and key are
+set on the server. It does not test them and never returns them.
 
 ### `GET /api/datasets`
 `200 {"datasets": [...]}` — one entry per registry row: `id` (= `dataset_name`), `platform`,
 `format`, `license`, `revision`, `materialized` (bool: raw dir loads), `gold_claims` (count in
-the frozen register), `card` (bool: transcription present). Powers the wizard's dataset step.
+the frozen register), `card` (bool: transcription present). Powers the benchmark datasets page.
 
 ### `POST /api/audits`
 Request (JSON object, ≤1 MiB):
@@ -178,6 +179,6 @@ endpoint is read-only.
 `frontend/assets/api.js` `RealService` implements these endpoints with `fetch()` against a
 configurable base URL and no credential handling. Mock mode stays the default and stays labeled;
 real mode fails closed (network or 4xx/5xx surfaces as the page's error state, never as mock
-data). The dedicated `extraction.html` page drives `POST /api/extractions`; the audit wizard
+data). The dedicated `extraction.html` page drives `POST /api/extractions`; the benchmark datasets page
 stays deterministic-only so the two methods can never be confused. `MISSING_ENDPOINTS` now
 names only what remains unsupported (LLM extraction is supported; arbitrary file upload is not).

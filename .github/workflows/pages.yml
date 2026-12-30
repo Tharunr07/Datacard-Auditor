@@ -1,0 +1,36 @@
+# Publishes the website to GitHub Pages. It never runs by itself: start it from the Actions tab,
+# after setting Settings > Pages > Source to "GitHub Actions".
+name: Publish website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the website's files
+        run: |
+          mkdir site
+          cp -r frontend/*.html frontend/assets frontend/data site/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v5

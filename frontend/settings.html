@@ -3,72 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Settings &amp; about — DataCard Auditor</title>
+<title>Settings — DataCard Auditor</title>
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — this page explains what is real, what is simulated, and what is missing. <a href="#records">Repository records</a></div>
+<div class="mock-banner" id="mock-banner" role="note"><strong>Sample data</strong>: connect the local API below to see real results.</div>
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="index.html">DataCard <span>Auditor</span></a>
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
 </div></header>
 <main id="main">
-<div class="page-head"><div><h1>Settings &amp; about</h1><p>Methodology, limitations, and secure configuration.</p></div></div>
+<div class="page-head"><div><h1>Settings</h1><p>How this website is connected, and what its results are based on.</p></div></div>
 
 <section class="card" aria-labelledby="mode-h">
-<h2 id="mode-h">Backend connection</h2>
+<h2 id="mode-h">Where results come from</h2>
 <div id="mode-box"><p>Loading…</p></div>
+<div id="api-setup">
+<p>The easy way: run <code>python -m datacard_auditor.web</code> in the project folder. It opens this website already connected, so nothing needs setting here.</p>
+<p>To connect this copy of the website instead, start <code>python -m datacard_auditor.api</code> and select <strong>Use the local API</strong>.</p>
 <div class="toolbar">
-<label class="hint" for="api-base">Local API address</label>
+<label class="hint" for="api-base">API address</label>
 <input type="text" id="api-base" placeholder="http://127.0.0.1:8000" autocomplete="off" spellcheck="false">
 <button class="btn" type="button" id="api-real">Use the local API</button>
-<button class="btn secondary" type="button" id="api-mock">Use mock mode</button>
+<button class="btn secondary" type="button" id="api-mock">Use sample data</button>
 </div>
 <p class="hint" id="api-note" role="status" aria-live="polite"></p>
+</div>
 </section>
 
-<section class="card" style="margin-top:1rem" aria-labelledby="meth-h">
-<h2 id="meth-h">Methodology (frozen)</h2>
-<div id="meth-box"><p>Loading…</p></div>
+<section class="card" style="margin-top:16px" aria-labelledby="sec-h">
+<h2 id="sec-h">Model key</h2>
+<p>Auditing your own CSV needs a language model. Start with <code>python -m datacard_auditor.web --ask-key</code> and paste the key into that window. It stays hidden and is forgotten when the program stops. This website has no field for it and never sees it. To use another provider or model, set <code>DATACARD_LLM_API_KEY</code>, <code>DATACARD_LLM_MODEL</code> and <code>DATACARD_LLM_BASE_URL</code> first. The project's <code>docs/operator-llm-setup.md</code> has the steps.</p>
 </section>
 
-<section class="card" style="margin-top:1rem" aria-labelledby="records">
-<h2 id="records">What is real, what is mock, what is missing</h2>
-<h3>Real repository data shown here</h3>
+<section class="card" style="margin-top:16px" aria-labelledby="records">
+<h2 id="records">What is real and what is a sample</h2>
 <ul>
-<li>Register figures (258 claims, 240 MVP, per-dataset counts) — recomputed from <code>pilot/annotations/claims.csv</code> when the data bundle was built.</li>
-<li>Frozen versions and advisory cap (protocol 1.1, <code>extract-v3</code>, cap 57) — read from code constants, not copied.</li>
-<li>Deterministic oracle findings — 10 rows from committed <code>evaluation/oracle/results.csv</code>.</li>
-<li>Historical run descriptions — read-only summaries of preserved artifacts.</li>
+<li><strong>Real:</strong> the benchmark figures on the home page, the demo's checks, and every audit made through the API.</li>
+<li><strong>Sample:</strong> audits you start before connecting the API. They are always labelled, and an API error never falls back to sample data.</li>
+<li><strong>Accuracy:</strong> see the benchmark section of the <a href="index.html#accuracy">home page</a>.</li>
 </ul>
-<h3>Mock (explicitly labeled everywhere it appears)</h3>
-<ul>
-<li>Audit submission, run progress, results tables, claim outcomes, report downloads, and run history — all simulated from bundled sample data in this browser while in mock mode.</li>
-<li>To use real data, start the API with <code>python -m datacard_auditor.api</code> and select “Use the local API” above; every failure then surfaces as an error state, never as mock data.</li>
-</ul>
-<h3>Missing backend capabilities</h3>
+<h3>Limits</h3>
 <ul id="missing-list"></ul>
-<p class="hint">Still unsupported: multipart/binary dataset upload and non-CSV dataset formats. LLM extraction and CSV upload audits run through the loopback API.</p>
 </section>
 
-<section class="card" style="margin-top:1rem" aria-labelledby="sec-h">
-<h2 id="sec-h">Secure configuration guidance</h2>
-<ul>
-<li>API credentials (<code>DATACARD_LLM_API_KEY</code>) and the model id (<code>DATACARD_LLM_MODEL</code>) live <strong>only</strong> in the server environment. This frontend has no field for them, never reads them, and never sends them anywhere.</li>
-<li>Do not put secrets in frontend configuration, URLs, or local storage. The saved base URL above is a plain hostname, never a credential.</li>
-<li>A future benchmark needs both variables set server-side; until then every run here stays mock and labeled.</li>
-</ul>
-</section>
-
-<section class="card" style="margin-top:1rem" aria-labelledby="limits-h">
-<h2 id="limits-h">Limitations</h2>
-<ul>
-<li>Registry audits load pinned local materializations; CSV uploads are accepted as text by <code>POST /api/upload-audits</code>. The wizard's file choice supplies documentation text only.</li>
-<li>Verdicts shown on mock runs are illustrative. Real verdicts come only from the deterministic checkers, which need the local API.</li>
-<li>Recall ceilings (258 raw, 240 MVP) describe the gold register, not any model.</li>
-</ul>
-</section>
+<details class="card" style="margin-top:16px">
+<summary>Technical details</summary>
+<div id="meth-box"><p>Loading…</p></div>
+<p class="hint">The benchmark figures are recomputed from <code>pilot/annotations/claims.csv</code>. The frozen versions come from the code. Of the 258 benchmark claims, 240 are of a type the tool can extract, which limits recall for any model.</p>
+</details>
 </main>
 <footer class="page-foot">DataCard Auditor · no secrets in the browser, ever.</footer>
 <script src="assets/app.js"></script>
@@ -86,20 +70,20 @@
     var m = pair[0], reg = pair[1];
     var real = !DCA.isMockMode();
     var modeBox = "<dl class='kv'><dt>Mode</dt><dd>" +
-      (real ? "Real — loopback API" : "Mock (no backend connected)") + "</dd>" +
-      "<dt>Saved base URL</dt><dd>" + DCA.esc(DCA_API.forMode("real").baseUrl() || "(none)") + "</dd>" +
-      "<dt>Connectivity</dt><dd id='health-line'>not checked</dd></dl>";
+      (real ? "Local API" : "Sample data") + "</dd>" +
+      "<dt>API address</dt><dd>" + DCA.esc(DCA_API.forMode("real").baseUrl() || "(none)") + "</dd>" +
+      "<dt>Connection</dt><dd id='health-line'>not checked</dd></dl>";
     document.getElementById("mode-box").innerHTML = modeBox;
     if (real) {
       DCA_API.current().health().then(function (h) {
         document.getElementById("health-line").textContent =
-          "reachable — protocol " + h.protocol_version + ", prompt " + h.prompt_version +
-          ", method " + h.method;
+          "working, protocol " + h.protocol_version + ", prompt " + h.prompt_version +
+          ", method " + h.method + (h.model_ready === undefined ? "" : h.model_ready ? ", model key set" : ", no model key set");
       }).catch(function (err) {
-        document.getElementById("health-line").textContent = "unreachable: " + err.message;
+        document.getElementById("health-line").textContent = "not answering: " + err.message;
       });
     } else {
-      document.getElementById("health-line").textContent = "not applicable in mock mode";
+      document.getElementById("health-line").textContent = "not needed for sample data";
     }
     document.getElementById("meth-box").innerHTML =
       "<dl class='kv'><dt>Protocol</dt><dd>" + DCA.esc(m.protocol_version) + "</dd>" +
@@ -110,11 +94,12 @@
       "<dt>Verdicts</dt><dd>" + m.verdicts.map(DCA.esc).join(", ") + "</dd>" +
       "<dt>Matching</dt><dd>exact quote match, multiset — no fuzzy matching</dd></dl>";
     document.getElementById("missing-list").innerHTML =
-      DCA_API.MISSING_ENDPOINTS.map(function (e) { return "<li><code>" + DCA.esc(e) + "</code></li>"; }).join("");
+      DCA_API.MISSING_ENDPOINTS.map(function (e) { return "<li>" + DCA.esc(e) + "</li>"; }).join("");
   }).catch(function (err) {
     document.getElementById("meth-box").innerHTML =
       '<div class="notice bad" role="alert"><strong>Could not load methodology data.</strong> ' + DCA.esc(err.message) + "</div>";
   });
+  document.getElementById("api-setup").hidden = DCA.servedWithApi();
   var baseInput = document.getElementById("api-base");
   baseInput.value = DCA_API.forMode("real").baseUrl();
   document.getElementById("api-real").addEventListener("click", function () {

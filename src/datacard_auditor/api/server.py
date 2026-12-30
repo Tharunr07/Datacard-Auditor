@@ -180,6 +180,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     "protocol_version": "1.1",
                     "prompt_version": "extract-v3",
                     "method": "deterministic",
+                    "model_ready": service.model_ready(),
                 },
             )
             return
@@ -411,7 +412,14 @@ class ApiHandler(BaseHTTPRequestHandler):
         self._send_json(201, {"audit": record})
 
 
-def make_server(host: str = "127.0.0.1", port: int = 8000, **paths: object) -> ThreadingHTTPServer:
+def make_server(
+    host: str = "127.0.0.1",
+    port: int = 8000,
+    *,
+    handler: type[ApiHandler] = ApiHandler,
+    server_class: type[ThreadingHTTPServer] = ThreadingHTTPServer,
+    **paths: object,
+) -> ThreadingHTTPServer:
     """Build the server. ``paths`` overrides service file locations (used by tests)."""
     defaults: dict = {
         "gold_csv": service.DEFAULT_GOLD_CSV,
@@ -422,7 +430,7 @@ def make_server(host: str = "127.0.0.1", port: int = 8000, **paths: object) -> T
         "uploads_base": service.DEFAULT_UPLOADS_BASE,
     }
     defaults.update(paths)
-    server = ThreadingHTTPServer((host, port), ApiHandler)
+    server = server_class((host, port), handler)
     server.service_paths = defaults  # type: ignore[attr-defined]
     return server
 

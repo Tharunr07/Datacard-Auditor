@@ -72,7 +72,7 @@
   function validateDocText(text, config) {
     var errors = [];
     var body = (text || "").trim();
-    if (!body) errors.push("Documentation text is required — paste it or choose a file.");
+    if (!body) errors.push("Add the README: choose its file or paste its text.");
     if (body.length > config.documentationSource.maxChars) {
       errors.push("Documentation exceeds the local-read limit; shorten it or split the audit.");
     }

@@ -8,18 +8,18 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — run states below are simulated for UI development. <a href="settings.html">How this works</a></div>
+<div class="mock-banner" id="mock-banner" role="note"><strong>Sample data</strong>: these runs are samples. <a href="settings.html">Connect the local API</a></div>
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="index.html">DataCard <span>Auditor</span></a>
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
 </div></header>
 <main id="main">
-<div class="page-head"><div><h1>Audit runs</h1><p data-real="Runs saved by the local API. Audits finish before they appear here.">Track a run without losing it — this page polls mock state, never a backend.</p></div>
+<div class="page-head"><div><h1>Audit runs</h1><p data-real="Runs saved by the local API. Audits finish before they appear here.">Step through a sample audit.</p></div>
 <div><a class="btn" href="new-audit.html">New Audit</a></div></div>
 <section class="card" aria-labelledby="active-h"><h2 id="active-h">Active run</h2><div id="active-run"><p>Loading…</p></div></section>
-<section class="card" style="margin-top:1rem" aria-labelledby="all-h"><h2 id="all-h" data-real="All runs">All mock runs</h2><div id="all-runs"><p>Loading…</p></div></section>
+<section class="card" style="margin-top:1rem" aria-labelledby="all-h"><h2 id="all-h" data-real="All runs">All sample audits</h2><div id="all-runs"><p>Loading…</p></div></section>
 </main>
-<footer class="page-foot" data-real="Runs come from the local API.">Mock mode — simulated run states only.</footer>
+<footer class="page-foot" data-real="Runs come from the local API.">Sample data only.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>
@@ -32,17 +32,17 @@
     var pct = run.status === "completed" ? 100 : (run.status === "running" ? 60 : 10);
     box.innerHTML =
       "<p><strong>" + DCA.esc(run.dataset) + "</strong> " + DCA.runStatusBadge(run.status) + " " + DCA.dataBadge() + "</p>" +
-      '<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + (DCA.isMockMode() ? "Simulated run" : "Run") + ' progress"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
-      "<p class='hint'>" + DCA.esc(run.id) + (run.progress ? " · simulated step: " + DCA.esc(run.progress.detail) : "") + "</p>" +
+      '<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + (DCA.isMockMode() ? "Sample audit" : "Run") + ' progress"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      "<p class='hint'>" + DCA.esc(run.id) + (run.progress ? ", " + DCA.esc(run.progress.detail) : "") + "</p>" +
       "<div class='toolbar'>" +
-      (run.status !== "completed" ? '<button class="btn secondary" type="button" id="advance-btn">Advance one simulated step</button>' : "") +
+      (run.status !== "completed" ? '<button class="btn secondary" type="button" id="advance-btn">Next step</button>' : "") +
       '<a class="btn" href="results.html?run=' + encodeURIComponent(run.id) + '"' +
       (run.status !== "completed" ? ' aria-disabled="true" style="opacity:.55"' : "") + ">Open results</a> " +
-      '<a class="btn secondary" href="index.html">Back to dashboard</a></div>' +
+      '<a class="btn secondary" href="index.html">Home</a></div>' +
       (run.status !== "completed"
-        ? '<div class="notice warn"><strong>Simulated progress.</strong> The backend exposes no progress API; these steps stand in for queued → extracting → scoring → completed.</div>'
+        ? '<div class="notice warn">This sample shows the stages of an audit. Real audits finish in one go.</div>'
         : DCA.isMockMode()
-          ? '<div class="notice ok"><strong>Simulated run complete.</strong> Results below are sample data for UI development.</div>'
+          ? '<div class="notice ok"><strong>Sample audit complete.</strong></div>'
           : '<div class="notice ok"><strong>Audit complete.</strong> The verdicts come from the deterministic checkers.</div>');
     var adv = document.getElementById("advance-btn");
     if (adv) adv.addEventListener("click", function () {

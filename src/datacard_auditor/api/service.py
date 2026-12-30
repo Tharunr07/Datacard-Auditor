@@ -313,6 +313,15 @@ def _validate_extraction_request(
         raise ApiError(400, "bad_request", "field 'model' must be a string")
 
 
+def model_ready() -> bool:
+    """Whether a model and a credential are set. Says nothing about whether they work."""
+    try:
+        LlmConfig.from_env()
+    except (ConfigurationError, MissingCredentialError):
+        return False
+    return True
+
+
 def _client_for(client: object, model: str) -> object:
     """Return the injected client, or build the configured one with an optional override."""
     if client is None:

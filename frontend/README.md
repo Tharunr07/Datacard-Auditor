@@ -5,12 +5,15 @@ no npm packages. The pages are static files that can call the local API.
 
 ## Run it
 
-Serve the directory (any static server; examples):
+```powershell
+python -m datacard_auditor.web            # website and API together, already connected
+python -m datacard_auditor.web --ask-key  # the same, and asks for a model key
+```
+
+Any static server also works, with sample data until an API is connected in Settings:
 
 ```powershell
-# Python (stdlib only)
 python -m http.server 8080 --directory frontend
-# then open http://localhost:8080/index.html
 ```
 
 Opening files directly (`file://`) works for pages, but `fetch()` of `data/*.json`
@@ -20,10 +23,10 @@ requires HTTP in some browsers — prefer the server above.
 
 | Area | Location |
 |---|---|
-| Pages (dashboard, demo, wizard, CSV upload, progress, results, claim, reports, history, settings, LLM extraction) | `frontend/*.html` |
+| Pages (home, demo, CSV audit, benchmark datasets, saved audits, results, claim, progress, reports, claim extraction, settings) | `frontend/*.html` |
 | Design system | `frontend/assets/styles.css` |
-| Shared app (nav, mock banner, store, badges) | `frontend/assets/app.js` |
-| Service layer (mock default-ON + real stub) | `frontend/assets/api.js` |
+| Shared app (navigation, sample-data banner, claim list, verdict filters) | `frontend/assets/app.js` |
+| Service layer (sample data by default, or the local API) | `frontend/assets/api.js` |
 | Input validation (reads `data/config.json`) | `frontend/assets/validation.js` |
 | Derived data (generated, never hand-edited) | `frontend/data/*.json` |
 | Data generator (reads repo artifacts) | `frontend/tools/build_data.py` |
@@ -34,9 +37,12 @@ requires HTTP in some browsers — prefer the server above.
   constants. `tests/test_frontend.py` re-derives the figures and fails on drift.
 - `oracle-sample.json` — 10 real rows from committed `evaluation/oracle/results.csv`,
   labeled as repository records.
-- `sample-run.json` — fully synthetic, `"mock": true`; every consumer shows the Mock badge.
+- `sample-run.json` — fully synthetic, `"mock": true`; every consumer labels it as sample data.
 - `demo-run.json` — the real pipeline run on the made-up dataset in `demo/`, with hand-written
   claims. Refresh it with `python -m datacard_auditor.demo --write`; a test fails if it is stale.
+- `evaluation.json` — the accuracy results shown on the home page. It says `pending` until
+  `python -m datacard_auditor.verdict_eval.report` writes results, and carries a
+  warning while the labels are unchecked.
 - `config.json` — constraints derived from `table_io.py`, the download CLI, and `evaluate.py`
   (documented inline per field).
 
@@ -47,11 +53,11 @@ A loopback deterministic audit API exists (`python -m datacard_auditor.api`, def
 **Use the local API** in Settings to call it, or add `?api=real` to a page address; every failure
 surfaces as an error state, never as mock data. `POST /api/extractions` runs the real
 extraction pipeline server-side (unscored drafts only; needs server credentials) and has its
-own `extraction.html` page, which refuses to run in mock mode. `upload.html` drives
+own `extraction.html` page, which needs the API. `upload.html` drives
 `POST /api/upload-audits`: the browser reads a local CSV and documentation file as text, the
 server verifies the extracted claims deterministically and stores a downloadable JSON/CSV
 report under `evaluation/uploads/`. Multipart uploads and non-CSV dataset formats remain
-unsupported. Mock mode stays the default and stays labeled.
+unsupported. Sample data stays the default and stays labeled.
 
 ## Checks
 

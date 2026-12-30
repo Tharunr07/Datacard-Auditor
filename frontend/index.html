@@ -3,50 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard — DataCard Auditor</title>
+<title>Home — DataCard Auditor</title>
 <link rel="stylesheet" href="assets/styles.css">
+<style>
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px 64px; align-items: center; padding: 24px 0 72px; }
+.hero h1 { font-size: 3rem; line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 20px; }
+.hero .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 24px; max-width: 34rem; }
+.sheet { padding: 28px 32px 20px; }
+.sheet .file { color: var(--muted); font-size: 0.875rem; margin: 0 0 16px; }
+.sheet ul { list-style: none; margin: 0; padding: 0; }
+.sheet li { display: grid; grid-template-columns: minmax(0, 1fr) 136px; gap: 4px 24px; padding: 12px 0; }
+.sheet mark { background: none; color: inherit; font-size: 1.2rem; line-height: 1.5; text-decoration: underline 2px var(--ok); text-underline-offset: 5px; }
+.sheet .bad mark { text-decoration-color: var(--bad); text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+.sheet .warn mark { text-decoration-color: var(--warn); }
+.sheet .neutral mark { text-decoration-color: var(--muted); }
+.sheet .margin { font-size: 0.875rem; color: var(--muted); border-left: 1px solid var(--border); padding-left: 16px; }
+.sheet .margin b { display: block; font-weight: 500; }
+.sheet .bad b { color: var(--bad); } .sheet .ok b { color: var(--ok); } .sheet .warn b { color: var(--warn); }
+.how { list-style: none; margin: 0; padding: 24px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 48px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.how b { font-weight: 500; display: block; margin-bottom: 4px; }
+.how li { color: var(--muted); } .how b { color: var(--text); }
+.block { margin-top: 64px; }
+.block > .page-head { margin-bottom: 16px; align-items: baseline; }
+.block h2 { font-size: 1.5rem; margin: 0; }
+.score { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px 48px; margin-top: 24px; }
+.score .big { font-size: 2.5rem; font-weight: 500; line-height: 1.1; margin: 0; font-variant-numeric: tabular-nums; }
+.bars { margin: 24px 0 0; }
+.bars h4 { font-weight: 500; font-size: 0.95rem; margin: 20px 0 8px; }
+.bars div { display: grid; grid-template-columns: 200px minmax(0, 1fr) 56px; gap: 12px; align-items: center; font-size: 0.875rem; color: var(--muted); margin: 6px 0; }
+.bars div > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.bars .track { height: 12px; background: var(--raised); border-radius: 4px; overflow: hidden; }
+.bars .track i { display: block; height: 100%; background: var(--muted); border-radius: 4px; }
+.bars .tool { color: var(--text); } .bars .tool i { background: var(--accent); }
+.score ul { margin: 12px 0 0; padding-left: 20px; } .score li { margin: 8px 0; }
+@media (max-width: 900px) { .hero, .score { grid-template-columns: minmax(0, 1fr); } .hero { padding: 0 0 48px; } .hero h1 { font-size: 2.25rem; } .how { grid-template-columns: 1fr; } .block { margin-top: 48px; } }
+@media (max-width: 600px) { .sheet { padding: 20px; } .sheet li { grid-template-columns: 1fr; } .sheet .margin { border: 0; padding: 0; } .bars div { grid-template-columns: minmax(0, 1fr) 56px; gap: 4px 12px; } .bars .track { grid-column: 1 / -1; grid-row: 2; } }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — no backend is connected. Figures below come from repository records and clearly labeled sample data, not a live audit. <a href="settings.html">How this works</a></div>
+<div class="mock-banner" id="mock-banner" role="note"><strong>Sample data</strong>: the audits below are samples. The benchmark figures are real. <a href="settings.html">Connect the local API</a></div>
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="index.html">DataCard <span>Auditor</span></a>
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
 </div></header>
 <main id="main">
-<div class="page-head">
-<div><h1>Dashboard</h1><p id="register-line">Loading register figures…</p></div>
-<div><a class="btn" href="new-audit.html">New Audit</a></div>
+<section class="hero">
+<div>
+<h1>Check a dataset's README against its data</h1>
+<p class="lead">DataCard Auditor reads what the documentation claims, tests each claim on every row, and shows the evidence.</p>
+<div class="toolbar"><a class="btn" href="upload.html">Audit a CSV</a><a class="btn secondary" href="demo.html">See the demo</a></div>
 </div>
-
-<section aria-label="Register overview"><div class="grid cards-4" id="stat-cards"></div></section>
-
-<div class="grid cards-2" style="margin-top:1rem">
-<section class="card" aria-labelledby="latest-h"><h2 id="latest-h">Latest audit status</h2><div id="latest-run"><p>Loading…</p></div></section>
-<section class="card" aria-labelledby="method-h"><h2 id="method-h">Methodology at a glance</h2><div id="method-box"><p>Loading…</p></div></section>
-</div>
-
-<section class="card" style="margin-top:1rem" aria-labelledby="demo-h">
-<h2 id="demo-h">See how it works</h2>
-<p>The <a href="demo.html">demo</a> checks eight claims about a small made-up dataset and shows the evidence for each verdict. It needs no setup.</p>
+<div class="card sheet" id="hero-example" aria-label="Example from the demo"></div>
 </section>
 
-<section class="card" style="margin-top:1rem" aria-labelledby="onboard-h">
-<h2 id="onboard-h">First time here?</h2>
-<ol>
-<li><strong>Pick a dataset</strong> from the pilot register, or name a Hugging Face dataset id — the backend loads data from pinned local materializations, not from uploaded files. To audit your own data, use <a href="upload.html">Upload CSV</a>.</li>
-<li><strong>Provide its documentation text</strong> (paste it, or let the browser read a local <code>.md</code>/<code>.txt</code> file). Text never leaves your machine in mock mode.</li>
-<li><strong>Review findings</strong> claim by claim, with the exact quoted evidence for each.</li>
+<ol class="how" aria-label="How it works">
+<li><b>1. It reads the README</b>A language model lists each claim, word for word. It never sees your data.</li>
+<li><b>2. It checks every row</b>Ordinary code tests each claim on the whole file. The model never decides a verdict.</li>
+<li><b>3. It shows what is wrong</b>Each claim gets a verdict with the numbers behind it, to download or copy.</li>
 </ol>
-<p class="hint" data-real="Runs come from the local API. Model credentials stay on the server, never in the browser.">Mock mode is on: runs below are simulated so the workflow is exercisable. Real runs need a configured model and credentials on the server — never in the browser.</p>
+
+<section class="block" aria-labelledby="hist-h">
+<div class="page-head"><h2 id="hist-h">Recent audits</h2><a href="history.html">All saved audits</a></div>
+<div class="card" id="recent-runs"><p>Loading…</p></div>
 </section>
 
-<section class="card" style="margin-top:1rem" aria-labelledby="hist-h">
-<h2 id="hist-h">Recent activity</h2><div id="recent-runs"><p>Loading…</p></div>
-<p><a href="history.html">Full audit history</a></p>
+<section aria-labelledby="bench-h" class="block">
+<div class="page-head"><h2 id="bench-h">How well does it work?</h2><span class="hint" id="register-line"></span></div>
+<div class="card" id="accuracy"><p>There is no result yet. A person is checking a sample of the benchmark's expected answers first.</p></div>
+<details class="card" style="margin-top:16px"><summary>Technical settings behind this test</summary><div id="method-box"><p>Loading…</p></div></details>
 </section>
 </main>
-<footer class="page-foot" data-real="DataCard Auditor · Protocol 1.1 · Connected to the local API.">DataCard Auditor · Protocol 1.1 · Mock mode — sample figures are labeled and never presented as measurements.</footer>
+<footer class="page-foot" data-real="Runs on this computer.">Sample audits are labelled and never presented as measurements.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>
@@ -62,21 +90,57 @@
     box.innerHTML = '<div class="notice bad" role="alert"><strong>Could not load data.</strong> ' +
       DCA.esc(err.message) + "</div>";
   }
+  // Real results from the demo run, one for each verdict, in the order the README has them.
+  loadJson("data/demo-run.json").then(function (d) {
+    var pick = d.claims.filter(function (c) {
+      var example = (/examples: \[([^\],]*)/.exec(c.reason) || [])[1];
+      c.note = c.checker === "row_count_check" ? c.observed_value + " rows found"
+        : c.checker === "missing_values_check" ? c.observed_value + " missing values"
+        : c.verdict === "AMBIGUOUS" ? "too vague to test"
+        : c.verdict === "CONTRADICTED" && example ? "the data has " + example : "";
+      return c.note;
+    });
+    var word = { CONFIRMED: ["ok", "Confirmed"], CONTRADICTED: ["bad", "Contradicted"], AMBIGUOUS: ["warn", "Ambiguous"] };
+    document.getElementById("hero-example").innerHTML =
+      '<p class="file">README of a made-up bike rental dataset, checked</p><ul>' + pick.map(function (c) {
+        var w = word[c.verdict];
+        return '<li class="' + w[0] + '"><span><mark>' + DCA.inline(c.quote) + '</mark></span><span class="margin"><b>' + w[1] + "</b>" + DCA.esc(c.note) + "</span></li>";
+      }).join("") + "</ul>";
+  }).catch(function () { document.getElementById("hero-example").hidden = true; });
+  // Filled in by verdict_eval.report once a run has been scored. Until then the page says so.
+  loadJson("data/evaluation.json").then(function (e) {
+    if (e.status !== "ready") return;
+    var pct = function (x) { return x == null ? "n/a" : (100 * x).toFixed(1) + "%"; };
+    var names = { all: "All claims", column: "Column claims", other_checkable: "Other claims it can test", human_checked: "Judged by a person" };
+    var tool = e.conditions[0], all = tool.groups.all;
+    var keys = Object.keys(names).filter(function (k) { return tool.groups[k]; });
+    var by = {};
+    e.conditions.forEach(function (c) { by[c.id] = c; });
+    // The two simple baselines are drawn once when they score the same.
+    var same = by.E_most_common && by.E_always_confirmed && keys.every(function (k) {
+      return by.E_most_common.groups[k].accuracy === by.E_always_confirmed.groups[k].accuracy;
+    });
+    var shown = e.conditions.filter(function (c) { return !(same && c.id === "E_most_common"); });
+    document.getElementById("accuracy").innerHTML =
+      (e.warning ? '<div class="notice warn" style="margin:0"><strong>Provisional result.</strong> ' + DCA.esc(e.warning.replace(/^Provisional: n/, "N")) + "</div>" : "") +
+      '<div class="score"><div><p class="big">' + all.correct + " of " + all.claims + "</p><p>claims where the tool " +
+      (e.warning ? "agreed with the script" : "gave the expected verdict") + ", or " + pct(all.accuracy) + "." +
+      (all.interval ? ' <span class="hint">95% interval: ' + pct(all.interval[0]) + " to " + pct(all.interval[1]) + ".</span>" : "") + "</p>" +
+      '<div class="bars">' + keys.map(function (k) {
+        return "<h4>" + names[k] + " (" + tool.groups[k].claims + ")</h4>" + shown.map(function (c) {
+          var g = c.groups[k];
+          return g ? '<div class="' + (c === tool ? "tool" : "") + '"><span>' + DCA.esc(c.name) + '</span><span class="track"><i style="width:' +
+            (100 * g.accuracy).toFixed(1) + '%"></i></span><span>' + pct(g.accuracy) + "</span></div>" : "";
+        }).join("");
+      }).join("") + "</div>" + (same ? '<p class="hint">Always giving the most common label scores the same as always answering Confirmed.</p>' : "") +
+      (e.comparison || []).map(function (x) { return "<p>" + DCA.esc(x) + "</p>"; }).join("") + "</div>" +
+      '<div><h3>What this does and does not show</h3><ul>' +
+      e.limits.map(function (x) { return "<li>" + DCA.esc(x) + "</li>"; }).join("") + "</ul></div></div>";
+  }).catch(function () { /* the pending text stays */ });
   Promise.all([loadJson("data/register.json"), loadJson("data/methodology.json")]).then(function (pair) {
     var reg = pair[0], m = pair[1];
     document.getElementById("register-line").textContent =
-      "Canonical register: " + reg.total + " claims (" + reg.mvp + " MVP) · " +
-      "Protocol " + m.protocol_version + " · Prompt " + m.prompt_version;
-    var cards = [
-      [DCA.isMockMode() ? "Total audits (mock runs)" : "Total audits", null, "mock-runs"],
-      ["Claims in register", String(reg.total), null],
-      ["MVP claims", String(reg.mvp), null],
-      ["Datasets covered", String(reg.datasets.length), null]
-    ];
-    document.getElementById("stat-cards").innerHTML = cards.map(function (c) {
-      return '<div class="card"><p class="stat-label">' + DCA.esc(c[0]) + "</p>" +
-        '<p class="stat" id="stat-' + c[2] + '">' + (c[1] === null ? "…" : DCA.esc(c[1])) + "</p></div>";
-    }).join("");
+      "The benchmark has " + reg.total + " claims from " + reg.datasets.length + " public datasets";
     document.getElementById("method-box").innerHTML =
       '<dl class="kv"><dt>Protocol</dt><dd>' + DCA.esc(m.protocol_version) + '</dd>' +
       '<dt>Prompt</dt><dd>' + DCA.esc(m.prompt_version) + " (advisory cap " +
@@ -84,28 +148,18 @@
       '<dt>Generation / transport</dt><dd>' + DCA.esc(m.generation_config_version) + " / " +
       DCA.esc(m.transport_config_version) + "</dd>" +
       '<dt>Matching</dt><dd>exact quote match, multiset (no fuzzy matching)</dd></dl>';
-    return DCA_API.current().listRuns();
-  }).then(function (runs) {
-    document.getElementById("stat-mock-runs").textContent = String(runs.length);
-    var latest = document.getElementById("latest-run");
-    var recent = document.getElementById("recent-runs");
-    if (!runs.length) {
-      latest.innerHTML = '<div class="empty-state"><p>No audits yet.</p><p><a class="btn" href="new-audit.html">Start your first audit</a></p></div>';
-      recent.innerHTML = '<div class="empty-state"><p>No recent activity.</p></div>';
-      return;
-    }
-    var r = runs[0];
-    latest.innerHTML = "<p><strong>" + DCA.esc(r.dataset) + "</strong> " +
-      DCA.runStatusBadge(r.status) + " " + DCA.dataBadge() + "</p>" +
-      "<p class='hint'>" + DCA.esc(r.id) + " · started " + DCA.esc(DCA.fmtDate(r.created_at)) + "</p>" +
-      '<p><a class="btn secondary" href="results.html?run=' + encodeURIComponent(r.id) + '">Open results</a></p>';
-    recent.innerHTML = "<ul>" + runs.slice(0, 5).map(function (x) {
-      return "<li><a href='results.html?run=" + encodeURIComponent(x.id) + "'>" +
-        DCA.esc(x.dataset) + "</a> — " + DCA.runStatusBadge(x.status) + " " + DCA.dataBadge() +
-        " <span class='hint'>" + DCA.esc(DCA.fmtDate(x.created_at)) + "</span></li>";
-    }).join("") + "</ul>";
+    var api = DCA_API.current();
+    return Promise.all([api.listRuns(), api.listUploadAudits()]).then(function (both) {
+      both[1].forEach(function (u) { u.upload = true; });
+      return both[0].concat(both[1]).sort(function (a, b) {
+        return (b.created_at || "").localeCompare(a.created_at || "");
+      });
+    }).then(function (runs) {
+      document.getElementById("recent-runs").innerHTML = runs.length ? DCA.auditTable(runs.slice(0, 5)) :
+        '<div class="empty"><p>Your audits will be listed here.</p><a class="btn secondary" href="upload.html">Audit your first CSV</a></div>';
+    });
   }).catch(function (err) {
-    showError(document.getElementById("stat-cards"), err);
+    showError(document.getElementById("recent-runs"), err);
   });
 })();
 </script>

@@ -8,139 +8,135 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="mock-banner" id="mock-banner" role="note"><strong>MOCK MODE</strong> — results below are bundled <em>sample</em> data for UI development, not a real audit. <a href="settings.html">How this works</a></div>
+<div class="mock-banner" id="mock-banner" role="note"><strong>Sample data</strong>: these results are samples, not a real audit. <a href="settings.html">Connect the local API</a></div>
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="index.html">DataCard <span>Auditor</span></a>
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
 </div></header>
 <main id="main">
-<div class="page-head"><div><h1 id="run-title">Audit results</h1><p id="run-sub">Loading…</p></div></div>
+<div class="page-head"><div><h1 id="run-title">Audit results</h1><p id="run-sub">Loading…</p></div>
+<div class="toolbar" id="run-downloads" style="margin:0" hidden><button class="btn secondary" type="button" id="copy-problems">Copy problems</button><button class="btn secondary" type="button" data-fmt="json">Download JSON</button><button class="btn secondary" type="button" data-fmt="csv">Download CSV</button></div></div>
 <div id="run-error"></div>
-<section aria-label="Result summary"><div class="grid cards-4" id="summary-cards"></div></section>
-<section class="card" style="margin-top:1rem" aria-labelledby="claims-h">
-<h2 id="claims-h">Claims <span id="mock-tag"></span></h2>
+<section class="card" id="claims-card" aria-labelledby="claims-h" hidden>
+<h2 class="headline" id="claims-h"><span id="run-headline">Claims</span> <span id="mock-tag"></span></h2>
+<div class="filters" id="summary-cards" role="group" aria-label="Filter by verdict"></div>
 <div class="toolbar" role="search">
-<label class="hint" for="q">Search quotes, IDs, columns</label>
-<input type="search" id="q" placeholder="e.g. missing, age, MOCK-0003">
-<label class="hint" for="f-verdict">Verdict</label>
-<select id="f-verdict">
-<option value="">All verdicts</option>
-<option>CONFIRMED</option>
-<option>CONTRADICTED</option>
-<option>AMBIGUOUS</option>
-<option>CANNOT_VERIFY</option>
-</select>
+<label class="hint" for="q">Search</label>
+<input type="search" id="q" placeholder="Quote, ID or column">
 <label class="hint" for="f-type">Claim type</label>
 <select id="f-type"><option value="">All types</option></select>
-<label class="hint" for="page-size">Per page</label>
-<select id="page-size"><option>5</option><option selected>10</option><option>25</option></select>
 </div>
 <div id="claims-table-wrap"></div>
-<div class="toolbar">
+<div id="empty-box"></div>
+<div class="toolbar" id="pager">
 <button class="btn secondary" type="button" id="prev-page">Previous</button>
 <span class="hint" id="page-info" aria-live="polite"></span>
 <button class="btn secondary" type="button" id="next-page">Next</button>
 </div>
-<div id="empty-box"></div>
 </section>
 </main>
-<footer class="page-foot" data-real="Verdicts come from the deterministic checkers, through the local API.">Mock mode — sample claims are illustrative and never presented as measurements.</footer>
+<footer class="page-foot" data-real="Verdicts come from the deterministic checkers, through the local API.">Sample data only.</footer>
 <script src="assets/app.js"></script>
 <script src="assets/api.js"></script>
 <script>
 (function () {
   "use strict";
-  var run = null, page = 1;
+  var run = null, page = 1, verdict = "", PAGE_SIZE = 25;
 
   function filtered() {
     var q = document.getElementById("q").value.trim().toLowerCase();
-    var v = document.getElementById("f-verdict").value;
     var t = document.getElementById("f-type").value;
-    return run.claims.filter(function (c) {
-      if (v && c.verdict !== v) return false;
+    return DCA.byVerdict(run.claims).filter(function (c) {
+      if (verdict && c.verdict !== verdict) return false;
       if (t && c.claim_type !== t) return false;
-      if (q) {
-        var hay = ((c.quote || "") + " " + c.claim_id + " " + (c.referenced_column || "")).toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
-      }
-      return true;
+      return !q || ((c.quote || "") + " " + c.claim_id + " " + (c.referenced_column || "")).toLowerCase().indexOf(q) >= 0;
     });
   }
 
-  function renderTable() {
+  function renderList() {
     var rows = filtered();
-    var size = parseInt(document.getElementById("page-size").value, 10) || 10;
-    var pages = Math.max(1, Math.ceil(rows.length / size));
-    if (page > pages) page = pages;
-    var slice = rows.slice((page - 1) * size, page * size);
-    document.getElementById("page-info").textContent =
-      rows.length ? ("Page " + page + " of " + pages + " · " + rows.length + " claim" + (rows.length === 1 ? "" : "s")) : "";
+    var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    page = Math.min(page, pages);
+    document.getElementById("pager").hidden = pages === 1;
+    document.getElementById("page-info").textContent = "Page " + page + " of " + pages;
     document.getElementById("prev-page").disabled = page <= 1;
     document.getElementById("next-page").disabled = page >= pages;
-    var wrap = document.getElementById("claims-table-wrap");
     document.getElementById("empty-box").innerHTML = rows.length ? "" :
-      '<div class="empty-state" role="status"><p>No claims match these filters.</p><p class="hint">Clear the search or choose “All verdicts”.</p></div>';
-    if (!rows.length) { wrap.innerHTML = ""; return; }
-    wrap.innerHTML = '<table class="data"><thead><tr><th scope="col">Claim</th><th scope="col">Type</th>' +
-      '<th scope="col">Result</th><th scope="col">Expected</th><th scope="col">Observed</th></tr></thead><tbody>' +
-      slice.map(function (c) {
-        return "<tr><td><a href='claim.html?run=" + encodeURIComponent(run.id) + "&claim=" +
-          encodeURIComponent(c.claim_id) + "'>" + DCA.esc(c.claim_id) + "</a><br>" +
-          "<span class='hint'>" + DCA.esc((c.quote || "").slice(0, 90)) + "</span></td>" +
-          "<td>" + DCA.esc(c.claim_type) + "</td>" +
-          "<td>" + DCA.verdictBadge(c.verdict) + "</td>" +
-          "<td>" + DCA.esc(c.expected_value || "—") + "</td>" +
-          "<td>" + DCA.esc(DCA.fmtObserved(c.observed_value) || "—") + "</td></tr>";
-      }).join("") + "</tbody></table>";
+      '<p class="empty-state" role="status">No claims match. Clear the search or choose another verdict.</p>';
+    document.getElementById("claims-table-wrap").innerHTML = rows.length
+      ? DCA.claimList(rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), function (c) {
+        return "claim.html?run=" + encodeURIComponent(run.id) + "&claim=" + encodeURIComponent(c.claim_id);
+      }) : "";
   }
 
   function render() {
-    document.getElementById("run-title").textContent = "Results — " + run.dataset;
-    document.getElementById("run-sub").textContent =
-      run.id + " · " + run.status + " · finished " + DCA.fmtDate(run.finished_at || run.created_at);
+    var wrong = run.summary.by_verdict.CONTRADICTED || 0;
+    document.getElementById("claims-card").hidden = false;
+    document.getElementById("run-title").textContent = run.dataset;
+    document.getElementById("run-sub").textContent = "Audited " + DCA.fmtDate(run.finished_at || run.created_at);
+    document.getElementById("run-headline").textContent = wrong
+      ? wrong + " of " + run.summary.total + " claims " + (wrong === 1 ? "does" : "do") + " not match the data"
+      : "No claim conflicts with the data";
     document.getElementById("mock-tag").innerHTML = DCA.dataBadge();
-    var s = run.summary, cards = [
-      ["Claims evaluated", String(s.total)],
-      ["Confirmed", String(s.by_verdict.CONFIRMED || 0)],
-      ["Contradicted", String(s.by_verdict.CONTRADICTED || 0)],
-      ["Ambiguous or cannot verify", String((s.by_verdict.AMBIGUOUS || 0) + (s.by_verdict.CANNOT_VERIFY || 0))]
-    ];
-    document.getElementById("summary-cards").innerHTML = cards.map(function (c) {
-      return '<div class="card"><p class="stat-label">' + DCA.esc(c[0]) + '</p><p class="stat">' + DCA.esc(c[1]) + "</p></div>";
-    }).join("") + (DCA.isMockMode()
-      ? '<div class="notice warn"><strong>Sample data.</strong> These outcomes illustrate the interface; they are not measurements of any dataset.</div>'
-      : "");
     var types = {};
     run.claims.forEach(function (c) { types[c.claim_type] = true; });
     document.getElementById("f-type").innerHTML = '<option value="">All types</option>' +
       Object.keys(types).sort().map(function (t) { return "<option>" + DCA.esc(t) + "</option>"; }).join("");
-    page = 1;
-    renderTable();
+    DCA.verdictFilters(document.getElementById("summary-cards"), run.claims, function (v) {
+      verdict = v;
+      page = 1;
+      renderList();
+    });
+    document.getElementById("run-downloads").hidden = run.status !== "completed";
+    DCA.copyProblems(document.getElementById("copy-problems"), run.dataset, run.claims);
   }
 
-  ["q", "f-verdict", "f-type", "page-size"].forEach(function (id) {
-    document.getElementById(id).addEventListener(id === "q" ? "input" : "change", function () {
-      page = 1;
-      if (run) renderTable();
+  document.getElementById("run-downloads").addEventListener("click", function (e) {
+    var fmt = e.target.getAttribute("data-fmt");
+    if (!fmt || !run) return;
+    DCA_API.current().downloadReport(run.id, fmt).then(function (dl) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(dl.blob);
+      a.download = dl.filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }).catch(function (err) {
+      document.getElementById("run-error").innerHTML =
+        '<div class="notice bad" role="alert"><strong>Download failed.</strong> ' + DCA.esc(err.message) + "</div>";
     });
   });
-  document.getElementById("prev-page").addEventListener("click", function () { page -= 1; renderTable(); });
-  document.getElementById("next-page").addEventListener("click", function () { page += 1; renderTable(); });
+
+  ["q", "f-type"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      page = 1;
+      if (run) renderList();
+    });
+  });
+  function turn(step) {
+    page += step;
+    renderList();
+    document.getElementById("claims-h").scrollIntoView({ block: "center" });
+  }
+  document.getElementById("prev-page").addEventListener("click", function () { turn(-1); });
+  document.getElementById("next-page").addEventListener("click", function () { turn(1); });
 
   var id = new URLSearchParams(window.location.search).get("run");
   if (!id) {
+    document.getElementById("run-sub").textContent = "";
     document.getElementById("run-error").innerHTML =
-      '<div class="notice bad" role="alert"><strong>No run selected.</strong> Pick one from <a href="history.html">history</a> or start a <a href="new-audit.html">new audit</a>.</div>';
+      '<div class="notice bad" role="alert"><strong>No run selected.</strong> Pick one from <a href="history.html">saved audits</a>.</div>';
   } else {
     DCA_API.current().getRun(id).then(function (r) {
       if (r.status !== "completed") {
         document.getElementById("run-error").innerHTML =
-          '<div class="notice warn" role="alert"><strong>Run is ' + DCA.esc(r.status) + '.</strong> ' +
+          '<div class="notice warn" role="alert"><strong>This audit is ' + DCA.esc(r.status) + '.</strong> ' +
           'Results appear when it completes — <a href="progress.html?run=' + encodeURIComponent(r.id) + '">track it here</a>.</div>';
       }
       run = r;
       render();
     }).catch(function (err) {
+      document.getElementById("run-sub").textContent = "";
       document.getElementById("run-error").innerHTML =
         '<div class="notice bad" role="alert"><strong>Could not open results.</strong> ' + DCA.esc(err.message) + "</div>";
     });

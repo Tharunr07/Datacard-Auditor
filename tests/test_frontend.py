@@ -84,26 +84,21 @@ def test_all_pages_exist_and_are_valid_shells() -> None:
 
 def test_dashboard_hooks_exist() -> None:
     parsed = _parse("index.html")
-    for hook in ("register-line", "stat-cards", "latest-run", "method-box", "recent-runs"):
+    for hook in ("register-line", "hero-example", "accuracy", "method-box", "recent-runs"):
         assert hook in parsed.ids, f"dashboard missing #{hook}"
 
 
-def test_wizard_hooks_exist() -> None:
+def test_benchmark_page_lists_datasets_with_one_action() -> None:
     parsed = _parse("new-audit.html")
-    for hook in (
-        "ds-registry",
-        "ds-hf",
-        "doc-file",
-        "doc-remove",
-        "doc-text",
-        "config-fields",
-        "review-box",
-        "submit-btn",
-    ):
-        assert hook in parsed.ids, f"wizard missing #{hook}"
+    for hook in ("q", "ds-list", "ds-missing", "form-error"):
+        assert hook in parsed.ids, f"benchmark page missing #{hook}"
     text = (FRONTEND / "new-audit.html").read_text(encoding="utf-8")
     assert "table_io" not in text  # implementation detail stays out of the UI copy
-    assert "materializ" in text, "wizard must explain the materialization model honestly"
+    assert "Not downloaded" in text, "datasets without data must say so"
+    # Sample findings are made up, so they must not carry a real dataset's name.
+    assert 'data-id="sample/tabular-demo"' in text
+    assert 'DCA.isMockMode() ? "" : d.materialized' in text
+    assert (PROJECT_ROOT / "docs/downloading-pilot-datasets.md").is_file()
 
 
 def test_extraction_page_hooks_exist() -> None:
@@ -131,14 +126,39 @@ def test_upload_page_hooks_exist() -> None:
         assert hook in parsed.ids, f"upload page missing #{hook}"
     text = (FRONTEND / "upload.html").read_text(encoding="utf-8")
     assert 'accept=".csv"' in text
+    # A missing file or key is named before and after the button is pressed.
+    assert "Still needed: " in text and "No model key is set" in text
     assert "evaluation/uploads/" in text  # storage behavior is stated to the user
+
+
+def test_a_provisional_result_is_never_shown_without_its_warning() -> None:
+    text = (FRONTEND / "index.html").read_text(encoding="utf-8")
+    assert "e.warning" in text and "Provisional result." in text
+    assert "e.limits.map" in text, "the limits must stay on the page, next to the score"
 
 
 def test_api_results_are_not_labelled_as_mock() -> None:
     for page in ("index.html", "progress.html", "results.html", "claim.html", "history.html"):
         text = (FRONTEND / page).read_text(encoding="utf-8")
         assert "DCA.mockBadge()" not in text, f"{page} must label data by its source"
-        assert "DCA.dataBadge()" in text
+        # The shared audit table puts the badge on each row itself.
+        assert "DCA.dataBadge()" in text or "DCA.auditTable(" in text
+    app = (FRONTEND / "assets/app.js").read_text(encoding="utf-8")
+    assert "dataBadge()" in app[app.index("function auditTable") :][:1600]
+
+
+def test_every_page_is_reachable_from_the_navigation() -> None:
+    app = (FRONTEND / "assets/app.js").read_text(encoding="utf-8")
+    nav = app[app.index("var NAV") : app.index("function currentPage")]
+    assert all(f'"{page}"' in nav for page in PAGES)
+
+
+def test_saved_csv_audits_are_listed_and_can_be_reopened() -> None:
+    api = (FRONTEND / "assets/api.js").read_text(encoding="utf-8")
+    assert api.count("listUploadAudits") >= 2
+    assert api.count("getUploadAudit") >= 2
+    assert "DCA.auditTable(" in (FRONTEND / "history.html").read_text(encoding="utf-8")
+    assert "upload.html?audit=" in (FRONTEND / "assets/app.js").read_text(encoding="utf-8")
 
 
 def test_real_mode_can_be_chosen_in_settings() -> None:

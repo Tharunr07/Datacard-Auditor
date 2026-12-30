@@ -8,7 +8,14 @@
 <style>
 .demo-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; align-items: start; }
 @media (max-width: 900px) { .demo-cols { grid-template-columns: 1fr; } }
-.demo-doc { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; }
+.demo-doc { overflow-wrap: anywhere; line-height: 1.75; font-size: 1.12rem; }
+#demo-counts { gap: 12px 24px; }
+#detail-body blockquote { font-size: 1.2rem; }
+.demo-doc h3, .demo-doc h4 { margin: 24px 0 8px; }
+.demo-doc h3, .demo-doc h4 { font-weight: 700; }
+.demo-doc h3:first-child { font-size: 1.35rem; margin-top: 16px; }
+.demo-doc ul { margin: 0; padding-left: 20px; }
+.demo-doc li { margin: 4px 0; }
 .demo-doc button {
   font: inherit; color: inherit; text-align: left; border: 0; border-bottom: 2px solid;
   border-radius: 3px; padding: 0 0.15rem; cursor: pointer; display: inline;
@@ -16,16 +23,19 @@
 .demo-doc .ok { background: var(--ok-soft); border-color: var(--ok); }
 .demo-doc .bad { background: var(--bad-soft); border-color: var(--bad); }
 .demo-doc .warn { background: var(--warn-soft); border-color: var(--warn); }
-.demo-doc .neutral { background: #eef1f5; border-color: var(--muted); }
+.demo-doc .neutral { background: var(--raised); border-color: var(--muted); }
 .demo-doc button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
-.demo-scroll { overflow-x: auto; max-height: 20rem; }
+.demo-scroll { overflow: auto; max-height: 20rem; position: relative; }
+#demo-data th { position: sticky; top: 0; background: var(--surface); }
+#demo-data .in-col { background: var(--raised); }
+#demo-data .hit { background: var(--bad-soft); color: var(--bad); font-weight: 500; }
 #demo-detail blockquote { margin: 0.6rem 0; }
 @media (min-width: 901px) { #demo-detail { position: sticky; top: 4.5rem; } }
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="mock-banner" id="mock-banner" role="note"><strong>MADE-UP DATASET</strong> — the checks on this page are real, but the data and its documentation were written for the demo.</div>
+<div class="mock-banner" id="mock-banner" role="note"><strong>Made-up dataset</strong>: the checks on this page are real, but the data and its README were written for the demo.</div>
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="index.html">DataCard <span>Auditor</span></a>
 <nav class="main-nav" id="main-nav" aria-label="Primary"></nav>
@@ -35,22 +45,24 @@
 <p id="demo-lead">Loading the demo…</p></div></div>
 <div id="demo-error"></div>
 
-<section aria-label="Verdict counts"><div class="grid cards-4" id="demo-counts"></div></section>
+<section aria-label="Verdict counts"><div class="filters" style="margin-top:0" id="demo-counts"></div></section>
 
 <div class="demo-cols">
 <section class="card" aria-labelledby="doc-h">
 <h2 id="doc-h">The documentation</h2>
-<p class="hint">Select a highlighted claim to see how it was checked.</p>
+<p class="hint">Select a highlighted claim, or use the left and right arrow keys.</p>
 <div class="demo-doc" id="demo-doc"></div>
 </section>
 <section class="card" id="demo-detail" aria-labelledby="detail-h" aria-live="polite">
-<h2 id="detail-h">The check</h2>
+<div class="page-head" style="margin:0 0 8px"><h2 id="detail-h" style="margin:0">The check</h2>
+<div class="toolbar" style="margin:0"><button class="btn secondary" type="button" id="demo-prev">Previous</button><span class="hint" id="demo-at"></span><button class="btn secondary" type="button" id="demo-next">Next</button></div></div>
 <div id="detail-body"></div>
 </section>
 </div>
 
 <section class="card" style="margin-top:1rem" aria-labelledby="data-h">
 <h2 id="data-h">The data</h2>
+<p class="hint">The column behind the selected claim is shaded, and problem cells are marked.</p>
 <div class="demo-scroll" id="demo-data" tabindex="0" role="region" aria-label="Dataset rows"></div>
 </section>
 
@@ -59,7 +71,7 @@
 <ul>
 <li><strong>Scripted:</strong> the list of claims was written by hand. In normal use, a language model reads the documentation and lists them.</li>
 <li><strong>Real:</strong> the program checked that each quote appears in the text, then tested each claim against every row. A model never decides a verdict.</li>
-<li><strong>Not shown:</strong> how accurate the tool is. The benchmark labels are still being reviewed by a person, so there is no accuracy result yet.</li>
+<li><strong>Not shown:</strong> how accurate the tool is. That is on the <a href="index.html#accuracy">home page</a>.</li>
 </ul>
 <p>Run the same demo yourself with <code>python -m datacard_auditor.demo</code>, or <a href="upload.html">audit your own CSV</a>.</p>
 </section>
@@ -76,60 +88,93 @@
     AMBIGUOUS: "The claim is too vague to settle with one check.",
     CANNOT_VERIFY: "The data has nothing to check this claim against."
   };
-  // The checkers record a count for some claims, so say what was counted.
-  var FOUND = {
-    row_count_check: "Rows found",
-    missing_values_check: "Missing values found",
-    duplicates_check: "Duplicate rows found",
-    date_range_check: "Dates found",
-    value_range_check: "Values found"
-  };
   function el(id) { return document.getElementById(id); }
-  function found(c) {
-    if (c.checker === "value_range_check" && typeof c.observed_value === "string" && /^\d+$/.test(c.observed_value)) {
-      return c.verdict === "CONTRADICTED"
-        ? ["Values outside the claim", c.observed_value]
-        : ["Distinct values found", c.observed_value];
-    }
-    return [FOUND[c.checker] || "Found", DCA.fmtObserved(c.observed_value) || "nothing to compare"];
-  }
+
+  var CLAIMS = [], current = 0;
 
   function select(claims, index) {
+    current = index;
+    el("demo-at").textContent = (index + 1) + " of " + claims.length;
+    el("demo-prev").disabled = index === 0;
+    el("demo-next").disabled = index === claims.length - 1;
     Array.prototype.forEach.call(document.querySelectorAll("#demo-doc button"), function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-i") === String(index)));
     });
-    var c = claims[index], f = found(c);
+    var c = claims[index], f = DCA.found(c);
     el("detail-body").innerHTML =
-      "<p>" + '<span class="badge ' + CLASS[c.verdict] + '">' + DCA.esc(c.verdict.replace("_", " ")) + "</span> " +
+      "<p>" + DCA.verdictBadge(c.verdict) + " " +
       DCA.esc(MEANING[c.verdict]) + "</p>" +
-      "<blockquote>" + DCA.esc(c.quote) + "</blockquote>" +
+      "<blockquote>" + DCA.inline(c.quote) + "</blockquote>" +
       "<dl class='kv'><dt>Claim type</dt><dd>" + DCA.esc(c.claim_type) + "</dd>" +
-      "<dt>Documentation says</dt><dd>" + DCA.esc(c.expected_value) + "</dd>" +
+      "<dt>README says</dt><dd>" + DCA.esc(DCA.fmtExpected(c.expected_value)) + "</dd>" +
       "<dt>" + DCA.esc(f[0]) + "</dt><dd>" + DCA.esc(f[1]) + "</dd></dl>" +
       "<h3>What the checker recorded</h3><pre class='evidence' tabindex='0'>" +
       DCA.esc(c.evidence.map(function (e) { return e.quote; }).join("\n")) + "</pre>" +
-      "<p class='hint'>" + DCA.esc(c.reason) + "</p>";
+      "<p class='hint'>" + DCA.esc(DCA.fmtReason(c.reason)) + "</p>";
+    markData(c);
   }
 
-  function renderDoc(text, claims) {
-    // Each quote is located in the raw text first, then the pieces are escaped.
-    var spots = claims.map(function (c, i) { return { at: text.indexOf(c.quote), i: i, c: c }; })
-      .filter(function (s) { return s.at >= 0; })
-      .sort(function (a, b) { return a.at - b.at; });
-    var html = "", pos = 0;
-    spots.forEach(function (s) {
-      if (s.at < pos) return;
-      html += DCA.esc(text.slice(pos, s.at)) +
-        '<button type="button" aria-pressed="false" data-i="' + s.i + '" class="' + CLASS[s.c.verdict] + '">' +
-        DCA.esc(s.c.quote) + "</button>";
-      pos = s.at + s.c.quote.length;
+  // Point at the cells the check was about: its column, and any example it named.
+  function markData(c) {
+    var named = (/examples: \[([^\]]*)\]/.exec(c.reason) || [])[1];
+    var examples = named ? named.split(",").map(function (x) { return x.trim().replace(/'/g, ""); }) : [];
+    var heads = Array.prototype.map.call(document.querySelectorAll("#demo-data th"), function (h) { return h.textContent; });
+    var col = heads.indexOf(c.referenced_column);
+    Array.prototype.forEach.call(document.querySelectorAll("#demo-data tr"), function (tr) {
+      Array.prototype.forEach.call(tr.children, function (cell, i) {
+        cell.classList.toggle("in-col", i === col);
+        var hit = (i === col && examples.indexOf(cell.textContent) >= 0) ||
+          (c.checker === "missing_values_check" && !!cell.querySelector(".badge"));
+        cell.classList.toggle("hit", cell.tagName === "TD" && hit);
+      });
     });
-    el("demo-doc").innerHTML = html + DCA.esc(text.slice(pos));
+    var first = document.querySelector("#demo-data .hit");
+    var box = el("demo-data");
+    if (first) box.scrollTop = first.parentNode.offsetTop - box.clientHeight / 2;
+  }
+
+  // Shows the README as headings, lists and paragraphs, with each claim as a button.
+  function renderDoc(text, claims) {
+    function line(raw) {
+      var spots = claims.map(function (c, i) { return { at: raw.indexOf(c.quote), i: i, c: c }; })
+        .filter(function (s) { return s.at >= 0; })
+        .sort(function (a, b) { return a.at - b.at; });
+      var html = "", pos = 0;
+      spots.forEach(function (s) {
+        if (s.at < pos) return;
+        html += DCA.inline(raw.slice(pos, s.at)) +
+          '<button type="button" aria-pressed="false" data-i="' + s.i + '" class="' + CLASS[s.c.verdict] + '">' +
+          DCA.inline(s.c.quote) + "</button>";
+        pos = s.at + s.c.quote.length;
+      });
+      return html + DCA.inline(raw.slice(pos));
+    }
+    var html = "", inList = false;
+    text.split("\n").forEach(function (raw) {
+      var item = /^- (.*)/.exec(raw), head = /^(#+) (.*)/.exec(raw);
+      if (!!item !== inList) { html += item ? "<ul>" : "</ul>"; inList = !!item; }
+      if (item) html += "<li>" + line(item[1]) + "</li>";
+      else if (head) html += head[1].length === 1 ? "<h3>" + line(head[2]) + "</h3>" : "<h4>" + line(head[2]) + "</h4>";
+      else if (raw.trim()) html += "<p>" + line(raw) + "</p>";
+    });
+    el("demo-doc").innerHTML = html + (inList ? "</ul>" : "");
     el("demo-doc").addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (b) select(claims, Number(b.getAttribute("data-i")));
     });
   }
+
+  function step(by) {
+    var next = current + by;
+    if (next >= 0 && next < CLAIMS.length) select(CLAIMS, next);
+  }
+  el("demo-prev").addEventListener("click", function () { step(-1); });
+  el("demo-next").addEventListener("click", function () { step(1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === "demo-data") return;
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
 
   fetch("data/demo-run.json").then(function (r) {
     if (!r.ok) throw new Error("HTTP " + r.status + " for data/demo-run.json");
@@ -139,13 +184,11 @@
     var by = d.summary.by_verdict;
     el("demo-lead").textContent = "This small dataset came with " + d.summary.total + " claims. The checkers confirmed " +
       (by.CONFIRMED || 0) + " and found " + (by.CONTRADICTED || 0) + " that are wrong.";
-    el("demo-counts").innerHTML = Object.keys(CLASS).map(function (v) {
-      return '<div class="card"><p class="stat-label"><span class="badge ' + CLASS[v] + '">' +
-        DCA.esc(v.replace("_", " ")) + '</span></p><p class="stat">' + (by[v] || 0) + "</p></div>";
+    el("demo-counts").innerHTML = DCA.verdictBar(by) + ["CONTRADICTED", "AMBIGUOUS", "CANNOT_VERIFY", "CONFIRMED"].map(function (v) {
+      return "<span>" + DCA.verdictBadge(v) + " <b>" + (by[v] || 0) + "</b></span>";
     }).join("");
+    CLAIMS = d.claims;
     renderDoc(d.documentation, d.claims);
-    var first = d.claims.findIndex(function (c) { return c.verdict === "CONTRADICTED"; });
-    select(d.claims, Math.max(0, first));
     var rows = d.csv.trim().split("\n").map(function (l) { return l.split(","); });
     el("demo-data").innerHTML = '<table class="data"><thead><tr>' + rows[0].map(function (h) {
       return '<th scope="col">' + DCA.esc(h) + "</th>";
@@ -154,10 +197,12 @@
         return "<td>" + (v === "" ? '<span class="badge bad">missing</span>' : DCA.esc(v)) + "</td>";
       }).join("") + "</tr>";
     }).join("") + "</tbody></table>";
+    var first = d.claims.findIndex(function (c) { return c.verdict === "CONTRADICTED"; });
+    select(d.claims, Math.max(0, first));
   }).catch(function (err) {
     el("demo-lead").textContent = "";
     el("demo-error").innerHTML = '<div class="notice bad" role="alert"><strong>The demo could not load.</strong> ' +
-      DCA.esc(err.message) + ". Serve this folder with <code>python -m http.server 8080 --directory frontend</code>.</div>";
+      DCA.esc(err.message) + ". Serve this folder with <code>python -m datacard_auditor.web</code>.</div>";
   });
 })();
 </script>
