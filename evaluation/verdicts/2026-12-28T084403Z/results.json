@@ -1,0 +1,2010 @@
+{
+ "provenance": {
+  "started": "2026-12-28T08:44:03+00:00",
+  "commit": "c11810b9a96eaa9c00c1c5e5031e0018adc63ebf",
+  "uncommitted_changes": true,
+  "source_sha256": "88e377959202f58edef2bf015f2c140e362c0f9fc854f23a73fae4c7cc614fc1",
+  "benchmark_version": "v1.2-provisional",
+  "label_status": "provisional",
+  "review": {
+   "human_labels": 0,
+   "script_labels": 134,
+   "scope_rule": "claim",
+   "excluded_claims": 124,
+   "ai_opinion": {
+    "tool": "opencode-agent",
+    "claims": 134,
+    "agreement": 0.9776119402985075,
+    "kappa": 0.9162848812994587
+   }
+  },
+  "manifest": "evaluation\\benchmark\\v1.2-provisional\\manifest.json",
+  "manifest_sha256": "47d331c82568fcf95fcb6ed78a2541d2512cc6036e86c772840a8c6c5929b63b",
+  "scope_rule": "claim",
+  "extract_prompt": "extract-v3",
+  "direct_prompt": "direct-v1"
+ },
+ "model": "",
+ "most_common_label": "CONFIRMED",
+ "incomplete": {},
+ "extra_claims": {},
+ "conditions": {
+  "A": {
+   "summary": {
+    "all": {
+     "claims": 134,
+     "runs": 1,
+     "mean_accuracy": 0.9701492537313433,
+     "range": [
+      0.9701492537313433,
+      0.9701492537313433
+     ],
+     "interval": [
+      0.9111111111111111,
+      1.0
+     ]
+    },
+    "non_column": {
+     "claims": 26,
+     "runs": 1,
+     "mean_accuracy": 0.9230769230769231,
+     "range": [
+      0.9230769230769231,
+      0.9230769230769231
+     ],
+     "interval": [
+      0.8181818181818182,
+      1.0
+     ]
+    },
+    "column": {
+     "claims": 108,
+     "runs": 1,
+     "mean_accuracy": 0.9814814814814815,
+     "range": [
+      0.9814814814814815,
+      0.9814814814814815
+     ],
+     "interval": [
+      0.922077922077922,
+      1.0
+     ]
+    },
+    "other_checkable": {
+     "claims": 10,
+     "runs": 1,
+     "mean_accuracy": 0.8,
+     "range": [
+      0.8,
+      0.8
+     ],
+     "interval": [
+      0.6470588235294118,
+      1.0
+     ]
+    },
+    "column_typed": {
+     "claims": 42,
+     "runs": 1,
+     "mean_accuracy": 0.9523809523809523,
+     "range": [
+      0.9523809523809523,
+      0.9523809523809523
+     ],
+     "interval": [
+      0.8181818181818182,
+      1.0
+     ]
+    },
+    "column_descriptive": {
+     "claims": 66,
+     "runs": 1,
+     "mean_accuracy": 1.0,
+     "range": [
+      1.0,
+      1.0
+     ],
+     "interval": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "runs": [
+    {
+     "headline_group": "non_column",
+     "groups": {
+      "all": {
+       "claims": 134,
+       "correct": 130,
+       "accuracy": 0.9701492537313433,
+       "macro_f1": 0.6752674638137193,
+       "dataset_mean_accuracy": 0.9701213818860879,
+       "no_verdict": 0,
+       "decided_rate": 0.8507462686567164,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 115,
+         "predicted": 112,
+         "precision": 1.0,
+         "recall": 0.9739130434782609,
+         "f1": 0.986784140969163
+        },
+        "CONTRADICTED": {
+         "labelled": 3,
+         "predicted": 2,
+         "precision": 1.0,
+         "recall": 0.6666666666666666,
+         "f1": 0.8
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 1,
+         "precision": 0.0,
+         "recall": null,
+         "f1": 0.0
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 16,
+         "predicted": 19,
+         "precision": 0.8421052631578947,
+         "recall": 1.0,
+         "f1": 0.9142857142857143
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 112,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 3,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 2,
+         "AMBIGUOUS": 1,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 16,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "non_column": {
+       "claims": 26,
+       "correct": 24,
+       "accuracy": 0.9230769230769231,
+       "macro_f1": 0.6731934731934732,
+       "dataset_mean_accuracy": 0.9777777777777777,
+       "no_verdict": 0,
+       "decided_rate": 0.3076923076923077,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 7,
+         "predicted": 6,
+         "precision": 1.0,
+         "recall": 0.8571428571428571,
+         "f1": 0.9230769230769231
+        },
+        "CONTRADICTED": {
+         "labelled": 3,
+         "predicted": 2,
+         "precision": 1.0,
+         "recall": 0.6666666666666666,
+         "f1": 0.8
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 1,
+         "precision": 0.0,
+         "recall": null,
+         "f1": 0.0
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 16,
+         "predicted": 17,
+         "precision": 0.9411764705882353,
+         "recall": 1.0,
+         "f1": 0.9696969696969697
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 6,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 1,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 2,
+         "AMBIGUOUS": 1,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 16,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "column": {
+       "claims": 108,
+       "correct": 106,
+       "accuracy": 0.9814814814814815,
+       "macro_f1": 0.4953271028037383,
+       "dataset_mean_accuracy": 0.9740259740259739,
+       "no_verdict": 0,
+       "decided_rate": 0.9814814814814815,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 108,
+         "predicted": 106,
+         "precision": 1.0,
+         "recall": 0.9814814814814815,
+         "f1": 0.9906542056074766
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 2,
+         "precision": 0.0,
+         "recall": null,
+         "f1": 0.0
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 106,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 2,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "other_checkable": {
+       "claims": 10,
+       "correct": 8,
+       "accuracy": 0.8,
+       "macro_f1": 0.4307692307692308,
+       "dataset_mean_accuracy": 0.9199999999999999,
+       "no_verdict": 0,
+       "decided_rate": 0.8,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 7,
+         "predicted": 6,
+         "precision": 1.0,
+         "recall": 0.8571428571428571,
+         "f1": 0.9230769230769231
+        },
+        "CONTRADICTED": {
+         "labelled": 3,
+         "predicted": 2,
+         "precision": 1.0,
+         "recall": 0.6666666666666666,
+         "f1": 0.8
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 1,
+         "precision": 0.0,
+         "recall": null,
+         "f1": 0.0
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 1,
+         "precision": 0.0,
+         "recall": null,
+         "f1": 0.0
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 6,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 1,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 2,
+         "AMBIGUOUS": 1,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "human_checked": {
+       "claims": 0,
+       "correct": 0,
+       "accuracy": null,
+       "macro_f1": null,
+       "dataset_mean_accuracy": null,
+       "no_verdict": 0,
+       "decided_rate": null,
+       "decided_accuracy": null,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "column_typed": {
+       "claims": 42,
+       "correct": 40,
+       "accuracy": 0.9523809523809523,
+       "macro_f1": 0.4878048780487805,
+       "dataset_mean_accuracy": 0.9285714285714286,
+       "no_verdict": 0,
+       "decided_rate": 0.9523809523809523,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 42,
+         "predicted": 40,
+         "precision": 1.0,
+         "recall": 0.9523809523809523,
+         "f1": 0.975609756097561
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 2,
+         "precision": 0.0,
+         "recall": null,
+         "f1": 0.0
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 40,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 2,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "column_descriptive": {
+       "claims": 66,
+       "correct": 66,
+       "accuracy": 1.0,
+       "macro_f1": 1.0,
+       "dataset_mean_accuracy": 1.0,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 66,
+         "predicted": 66,
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 66,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      }
+     },
+     "per_claim_type": {
+      "column presence/types": {
+       "claims": 108,
+       "correct": 106,
+       "accuracy": 0.9814814814814815
+      },
+      "non-mvp (outside MVP taxonomy)": {
+       "claims": 11,
+       "correct": 11,
+       "accuracy": 1.0
+      },
+      "documentation presence": {
+       "claims": 5,
+       "correct": 5,
+       "accuracy": null
+      },
+      "row count": {
+       "claims": 4,
+       "correct": 4,
+       "accuracy": null
+      },
+      "missing values": {
+       "claims": 2,
+       "correct": 2,
+       "accuracy": null
+      },
+      "date range": {
+       "claims": 2,
+       "correct": 2,
+       "accuracy": null
+      },
+      "duplicates": {
+       "claims": 1,
+       "correct": 0,
+       "accuracy": null
+      },
+      "value range": {
+       "claims": 1,
+       "correct": 0,
+       "accuracy": null
+      }
+     }
+    }
+   ]
+  },
+  "E_always_confirmed": {
+   "summary": {
+    "all": {
+     "claims": 134,
+     "runs": 1,
+     "mean_accuracy": 0.8582089552238806,
+     "range": [
+      0.8582089552238806,
+      0.8582089552238806
+     ],
+     "interval": [
+      0.7073170731707317,
+      0.9236111111111112
+     ]
+    },
+    "non_column": {
+     "claims": 26,
+     "runs": 1,
+     "mean_accuracy": 0.2692307692307692,
+     "range": [
+      0.2692307692307692,
+      0.2692307692307692
+     ],
+     "interval": [
+      0.1111111111111111,
+      0.38461538461538464
+     ]
+    },
+    "column": {
+     "claims": 108,
+     "runs": 1,
+     "mean_accuracy": 1.0,
+     "range": [
+      1.0,
+      1.0
+     ],
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "other_checkable": {
+     "claims": 10,
+     "runs": 1,
+     "mean_accuracy": 0.7,
+     "range": [
+      0.7,
+      0.7
+     ],
+     "interval": [
+      0.47058823529411764,
+      1.0
+     ]
+    },
+    "column_typed": {
+     "claims": 42,
+     "runs": 1,
+     "mean_accuracy": 1.0,
+     "range": [
+      1.0,
+      1.0
+     ],
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "column_descriptive": {
+     "claims": 66,
+     "runs": 1,
+     "mean_accuracy": 1.0,
+     "range": [
+      1.0,
+      1.0
+     ],
+     "interval": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "runs": [
+    {
+     "headline_group": "non_column",
+     "groups": {
+      "all": {
+       "claims": 134,
+       "correct": 115,
+       "accuracy": 0.8582089552238806,
+       "macro_f1": 0.3078982597054886,
+       "dataset_mean_accuracy": 0.5192802121867865,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 0.8582089552238806,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 115,
+         "predicted": 134,
+         "precision": 0.8582089552238806,
+         "recall": 1.0,
+         "f1": 0.9236947791164659
+        },
+        "CONTRADICTED": {
+         "labelled": 3,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 16,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 115,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 3,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 16,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "non_column": {
+       "claims": 26,
+       "correct": 7,
+       "accuracy": 0.2692307692307692,
+       "macro_f1": 0.1414141414141414,
+       "dataset_mean_accuracy": 0.15555555555555553,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 0.2692307692307692,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 7,
+         "predicted": 26,
+         "precision": 0.2692307692307692,
+         "recall": 1.0,
+         "f1": 0.42424242424242425
+        },
+        "CONTRADICTED": {
+         "labelled": 3,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 16,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 7,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 3,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 16,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "column": {
+       "claims": 108,
+       "correct": 108,
+       "accuracy": 1.0,
+       "macro_f1": 1.0,
+       "dataset_mean_accuracy": 1.0,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 108,
+         "predicted": 108,
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 108,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "other_checkable": {
+       "claims": 10,
+       "correct": 7,
+       "accuracy": 0.7,
+       "macro_f1": 0.4117647058823529,
+       "dataset_mean_accuracy": 0.8800000000000001,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 0.7,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 7,
+         "predicted": 10,
+         "precision": 0.7,
+         "recall": 1.0,
+         "f1": 0.8235294117647058
+        },
+        "CONTRADICTED": {
+         "labelled": 3,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 7,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 3,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "human_checked": {
+       "claims": 0,
+       "correct": 0,
+       "accuracy": null,
+       "macro_f1": null,
+       "dataset_mean_accuracy": null,
+       "no_verdict": 0,
+       "decided_rate": null,
+       "decided_accuracy": null,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "column_typed": {
+       "claims": 42,
+       "correct": 42,
+       "accuracy": 1.0,
+       "macro_f1": 1.0,
+       "dataset_mean_accuracy": 1.0,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 42,
+         "predicted": 42,
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 42,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "column_descriptive": {
+       "claims": 66,
+       "correct": 66,
+       "accuracy": 1.0,
+       "macro_f1": 1.0,
+       "dataset_mean_accuracy": 1.0,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 66,
+         "predicted": 66,
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 66,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      }
+     },
+     "per_claim_type": {
+      "column presence/types": {
+       "claims": 108,
+       "correct": 108,
+       "accuracy": 1.0
+      },
+      "non-mvp (outside MVP taxonomy)": {
+       "claims": 11,
+       "correct": 0,
+       "accuracy": 0.0
+      },
+      "documentation presence": {
+       "claims": 5,
+       "correct": 0,
+       "accuracy": null
+      },
+      "row count": {
+       "claims": 4,
+       "correct": 3,
+       "accuracy": null
+      },
+      "missing values": {
+       "claims": 2,
+       "correct": 1,
+       "accuracy": null
+      },
+      "date range": {
+       "claims": 2,
+       "correct": 2,
+       "accuracy": null
+      },
+      "duplicates": {
+       "claims": 1,
+       "correct": 1,
+       "accuracy": null
+      },
+      "value range": {
+       "claims": 1,
+       "correct": 0,
+       "accuracy": null
+      }
+     }
+    }
+   ]
+  },
+  "E_most_common": {
+   "summary": {
+    "all": {
+     "claims": 134,
+     "runs": 1,
+     "mean_accuracy": 0.8582089552238806,
+     "range": [
+      0.8582089552238806,
+      0.8582089552238806
+     ],
+     "interval": [
+      0.7073170731707317,
+      0.9236111111111112
+     ]
+    },
+    "non_column": {
+     "claims": 26,
+     "runs": 1,
+     "mean_accuracy": 0.2692307692307692,
+     "range": [
+      0.2692307692307692,
+      0.2692307692307692
+     ],
+     "interval": [
+      0.1111111111111111,
+      0.38461538461538464
+     ]
+    },
+    "column": {
+     "claims": 108,
+     "runs": 1,
+     "mean_accuracy": 1.0,
+     "range": [
+      1.0,
+      1.0
+     ],
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "other_checkable": {
+     "claims": 10,
+     "runs": 1,
+     "mean_accuracy": 0.7,
+     "range": [
+      0.7,
+      0.7
+     ],
+     "interval": [
+      0.47058823529411764,
+      1.0
+     ]
+    },
+    "column_typed": {
+     "claims": 42,
+     "runs": 1,
+     "mean_accuracy": 1.0,
+     "range": [
+      1.0,
+      1.0
+     ],
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "column_descriptive": {
+     "claims": 66,
+     "runs": 1,
+     "mean_accuracy": 1.0,
+     "range": [
+      1.0,
+      1.0
+     ],
+     "interval": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "runs": [
+    {
+     "headline_group": "non_column",
+     "groups": {
+      "all": {
+       "claims": 134,
+       "correct": 115,
+       "accuracy": 0.8582089552238806,
+       "macro_f1": 0.3078982597054886,
+       "dataset_mean_accuracy": 0.5192802121867865,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 0.8582089552238806,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 115,
+         "predicted": 134,
+         "precision": 0.8582089552238806,
+         "recall": 1.0,
+         "f1": 0.9236947791164659
+        },
+        "CONTRADICTED": {
+         "labelled": 3,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 16,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 115,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 3,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 16,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "non_column": {
+       "claims": 26,
+       "correct": 7,
+       "accuracy": 0.2692307692307692,
+       "macro_f1": 0.1414141414141414,
+       "dataset_mean_accuracy": 0.15555555555555553,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 0.2692307692307692,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 7,
+         "predicted": 26,
+         "precision": 0.2692307692307692,
+         "recall": 1.0,
+         "f1": 0.42424242424242425
+        },
+        "CONTRADICTED": {
+         "labelled": 3,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 16,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 7,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 3,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 16,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "column": {
+       "claims": 108,
+       "correct": 108,
+       "accuracy": 1.0,
+       "macro_f1": 1.0,
+       "dataset_mean_accuracy": 1.0,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 108,
+         "predicted": 108,
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 108,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "other_checkable": {
+       "claims": 10,
+       "correct": 7,
+       "accuracy": 0.7,
+       "macro_f1": 0.4117647058823529,
+       "dataset_mean_accuracy": 0.8800000000000001,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 0.7,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 7,
+         "predicted": 10,
+         "precision": 0.7,
+         "recall": 1.0,
+         "f1": 0.8235294117647058
+        },
+        "CONTRADICTED": {
+         "labelled": 3,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 7,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 3,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "human_checked": {
+       "claims": 0,
+       "correct": 0,
+       "accuracy": null,
+       "macro_f1": null,
+       "dataset_mean_accuracy": null,
+       "no_verdict": 0,
+       "decided_rate": null,
+       "decided_accuracy": null,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "column_typed": {
+       "claims": 42,
+       "correct": 42,
+       "accuracy": 1.0,
+       "macro_f1": 1.0,
+       "dataset_mean_accuracy": 1.0,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 42,
+         "predicted": 42,
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 42,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      },
+      "column_descriptive": {
+       "claims": 66,
+       "correct": 66,
+       "accuracy": 1.0,
+       "macro_f1": 1.0,
+       "dataset_mean_accuracy": 1.0,
+       "no_verdict": 0,
+       "decided_rate": 1.0,
+       "decided_accuracy": 1.0,
+       "per_verdict": {
+        "CONFIRMED": {
+         "labelled": 66,
+         "predicted": 66,
+         "precision": 1.0,
+         "recall": 1.0,
+         "f1": 1.0
+        },
+        "CONTRADICTED": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "AMBIGUOUS": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        },
+        "CANNOT_VERIFY": {
+         "labelled": 0,
+         "predicted": 0,
+         "precision": null,
+         "recall": null,
+         "f1": null
+        }
+       },
+       "confusion": {
+        "CONFIRMED": {
+         "CONFIRMED": 66,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CONTRADICTED": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "AMBIGUOUS": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        },
+        "CANNOT_VERIFY": {
+         "CONFIRMED": 0,
+         "CONTRADICTED": 0,
+         "AMBIGUOUS": 0,
+         "CANNOT_VERIFY": 0,
+         "NO_VERDICT": 0
+        }
+       }
+      }
+     },
+     "per_claim_type": {
+      "column presence/types": {
+       "claims": 108,
+       "correct": 108,
+       "accuracy": 1.0
+      },
+      "non-mvp (outside MVP taxonomy)": {
+       "claims": 11,
+       "correct": 0,
+       "accuracy": 0.0
+      },
+      "documentation presence": {
+       "claims": 5,
+       "correct": 0,
+       "accuracy": null
+      },
+      "row count": {
+       "claims": 4,
+       "correct": 3,
+       "accuracy": null
+      },
+      "missing values": {
+       "claims": 2,
+       "correct": 1,
+       "accuracy": null
+      },
+      "date range": {
+       "claims": 2,
+       "correct": 2,
+       "accuracy": null
+      },
+      "duplicates": {
+       "claims": 1,
+       "correct": 1,
+       "accuracy": null
+      },
+      "value range": {
+       "claims": 1,
+       "correct": 0,
+       "accuracy": null
+      }
+     }
+    }
+   ]
+  }
+ },
+ "comparisons": {
+  "A minus E_always_confirmed": {
+   "all": {
+    "claims": 134,
+    "difference": 0.11194029850746269,
+    "interval": [
+     0.05652173913043478,
+     0.23636363636363636
+    ],
+    "excludes_zero": true
+   },
+   "non_column": {
+    "claims": 26,
+    "difference": 0.6538461538461539,
+    "interval": [
+     0.5121951219512195,
+     0.8823529411764706
+    ],
+    "excludes_zero": true
+   },
+   "column": {
+    "claims": 108,
+    "difference": -0.018518518518518517,
+    "interval": [
+     -0.07792207792207792,
+     0.0
+    ],
+    "excludes_zero": false
+   },
+   "other_checkable": {
+    "claims": 10,
+    "difference": 0.1,
+    "interval": [
+     0.0,
+     0.17647058823529413
+    ],
+    "excludes_zero": false
+   },
+   "column_typed": {
+    "claims": 42,
+    "difference": -0.047619047619047616,
+    "interval": [
+     -0.18181818181818182,
+     0.0
+    ],
+    "excludes_zero": false
+   },
+   "column_descriptive": {
+    "claims": 66,
+    "difference": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero": false
+   }
+  },
+  "A minus E_most_common": {
+   "all": {
+    "claims": 134,
+    "difference": 0.11194029850746269,
+    "interval": [
+     0.05652173913043478,
+     0.23636363636363636
+    ],
+    "excludes_zero": true
+   },
+   "non_column": {
+    "claims": 26,
+    "difference": 0.6538461538461539,
+    "interval": [
+     0.5121951219512195,
+     0.8823529411764706
+    ],
+    "excludes_zero": true
+   },
+   "column": {
+    "claims": 108,
+    "difference": -0.018518518518518517,
+    "interval": [
+     -0.07792207792207792,
+     0.0
+    ],
+    "excludes_zero": false
+   },
+   "other_checkable": {
+    "claims": 10,
+    "difference": 0.1,
+    "interval": [
+     0.0,
+     0.17647058823529413
+    ],
+    "excludes_zero": false
+   },
+   "column_typed": {
+    "claims": 42,
+    "difference": -0.047619047619047616,
+    "interval": [
+     -0.18181818181818182,
+     0.0
+    ],
+    "excludes_zero": false
+   },
+   "column_descriptive": {
+    "claims": 66,
+    "difference": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "excludes_zero": false
+   }
+  }
+ }
+}

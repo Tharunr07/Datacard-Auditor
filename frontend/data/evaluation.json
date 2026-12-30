@@ -1,0 +1,153 @@
+{
+ "status": "ready",
+ "run": "2026-12-28T08:44:03+00:00",
+ "benchmark": "v1.2-provisional",
+ "label_status": "provisional",
+ "human_labels": 0,
+ "script_labels": 134,
+ "ai_opinion": {
+  "tool": "opencode-agent",
+  "claims": 134,
+  "agreement": 0.9776119402985075,
+  "kappa": 0.9162848812994587
+ },
+ "reviewer_saw_tool_answers": "not recorded",
+ "sample_differences": 0,
+ "excluded": 124,
+ "conditions": [
+  {
+   "id": "A",
+   "name": "DataCard Auditor",
+   "groups": {
+    "all": {
+     "claims": 134,
+     "correct": 130,
+     "accuracy": 0.9701492537313433,
+     "interval": [
+      0.9111111111111111,
+      1.0
+     ]
+    },
+    "column": {
+     "claims": 108,
+     "correct": 106,
+     "accuracy": 0.9814814814814815,
+     "interval": [
+      0.922077922077922,
+      1.0
+     ]
+    },
+    "other_checkable": {
+     "claims": 10,
+     "correct": 8,
+     "accuracy": 0.8,
+     "interval": [
+      0.6470588235294118,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "E_always_confirmed",
+   "name": "Always answering Confirmed",
+   "groups": {
+    "all": {
+     "claims": 134,
+     "correct": 115,
+     "accuracy": 0.8582089552238806,
+     "interval": [
+      0.7073170731707317,
+      0.9236111111111112
+     ]
+    },
+    "column": {
+     "claims": 108,
+     "correct": 108,
+     "accuracy": 1.0,
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "other_checkable": {
+     "claims": 10,
+     "correct": 7,
+     "accuracy": 0.7,
+     "interval": [
+      0.47058823529411764,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "id": "E_most_common",
+   "name": "Always giving the most common label",
+   "groups": {
+    "all": {
+     "claims": 134,
+     "correct": 115,
+     "accuracy": 0.8582089552238806,
+     "interval": [
+      0.7073170731707317,
+      0.9236111111111112
+     ]
+    },
+    "column": {
+     "claims": 108,
+     "correct": 108,
+     "accuracy": 1.0,
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "other_checkable": {
+     "claims": 10,
+     "correct": 7,
+     "accuracy": 0.7,
+     "interval": [
+      0.47058823529411764,
+      1.0
+     ]
+    }
+   }
+  }
+ ],
+ "contradicted": {
+  "labelled": 3,
+  "predicted": 2,
+  "precision": 1.0,
+  "recall": 0.6666666666666666,
+  "f1": 0.8
+ },
+ "llm_comparison": {},
+ "per_claim_type": {
+  "column presence/types": {
+   "claims": 108,
+   "correct": 106,
+   "accuracy": 0.9814814814814815
+  },
+  "non-mvp (outside MVP taxonomy)": {
+   "claims": 11,
+   "correct": 11,
+   "accuracy": 1.0
+  },
+  "all other types together": {
+   "claims": 15,
+   "correct": 13,
+   "accuracy": 0.8666666666666667
+  }
+ },
+ "warning": "Provisional: no person has checked these labels. A script made them, so the figures show how often the tool agrees with that script. They are not a measured accuracy.",
+ "comparison": [],
+ "limits": [
+  "A person still has to check a random 40 of these labels. The result after that check replaces this one.",
+  "An AI coding tool (opencode-agent) also judged these claims. It agreed with the script's label on 97.8% of 134. It could read this repository, so it may have seen the labels. This is a second machine opinion, not a review.",
+  "124 of the benchmark's claims are left out. They were flagged as unclear or had a known problem, and no person has settled them. The scored claims are the easier ones, so the score may be higher than on the full set.",
+  "108 of the scored claims are about columns. Always answering Confirmed does at least as well as the tool on those, so they say little about its skill.",
+  "The checkers were built using these same datasets. The score does not show how the tool does on new ones.",
+  "The comparison with asking an LLM directly has not been run."
+ ]
+}

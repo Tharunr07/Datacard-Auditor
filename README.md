@@ -7,9 +7,8 @@ quality caveats. Those descriptions are frequently wrong, stale, or absent, and 
 them at scale. DataCard Auditor extracts the factual claims a publisher makes about a dataset,
 then verifies each claim against the dataset itself and reports whether the description holds.
 
-**Status:** the checkers, extraction, CSV upload and reports work. There is no accuracy result yet,
-because the benchmark labels are still being reviewed by a person. See
-[Evaluation status](#evaluation-status).
+**Status:** the checkers, extraction, CSV upload and reports work. For accuracy, and what has and has
+not been measured, see [Evaluation status](#evaluation-status).
 
 ## Try it
 
@@ -31,10 +30,10 @@ CONTRADICTED   `rentals` ranges from 0 to 200.
 Here "found 1" means one value lies outside the stated range. The claims in the demo are written by
 hand in place of a model's answer. The checks and verdicts are real.
 
-To see the same audit as a web page, serve the website and open <http://localhost:8080/demo.html>:
+To see the same audit as a web page, start the website and choose **Demo**:
 
 ```bash
-python -m http.server 8080 --directory frontend
+python -m datacard_auditor.web
 ```
 
 ## Problem
@@ -86,8 +85,9 @@ that line.
 | Produces | `Claim` | `Outcome` |
 | Decides | nothing about truth | nothing about meaning |
 
-The model never emits `CONFIRMED`, `CONTRADICTED`, `AMBIGUOUS`, or `CANNOT_VERIFY`. Verification
-is reached only through a checker that has actually inspected the data.
+In an audit, the model never emits `CONFIRMED`, `CONTRADICTED`, `AMBIGUOUS`, or `CANNOT_VERIFY`.
+Verification is reached only through a checker that has actually inspected the data. The one place a
+model is asked for verdicts is the evaluation baseline, which exists to compare the two approaches.
 
 ## Claim types
 
@@ -135,6 +135,7 @@ pilot/
   checks/             deterministic checker run output
   findings/           finding template
 schemas/              JSON Schema for Claim and Verdict
+scripts/              runs the comparison with asking an LLM directly
 src/datacard_auditor/
   schema/             Claim and Verdict models, taxonomy v1
   checkers/           deterministic checkers (one per MVP claim type)
@@ -143,7 +144,7 @@ src/datacard_auditor/
   uploads.py          CSV upload parsing; upload_reports.py writes the reports
   api/                local HTTP API used by the website
   llm/                extraction pipeline, provider adapter, extraction evaluation
-  verdict_eval/       verdict scoring and the direct-LLM baseline
+  verdict_eval/       verdict scoring, the direct-LLM baseline and the results report
   download/           dataset retrieval
   demo.py             offline demo
 tests/                test suite, no network or credentials required
@@ -177,22 +178,28 @@ need neither.
 
 ## Using the website
 
-The website is static files that talk to a local API. Start each in its own terminal:
+One command starts the website and its API together, and opens it in your browser:
 
 ```bash
-python -m datacard_auditor.api                       # API on http://127.0.0.1:8000
-python -m http.server 8080 --directory frontend      # website on http://localhost:8080
+python -m datacard_auditor.web --ask-key
 ```
 
-The website starts in mock mode, where everything is labelled as sample data. Open **Settings** and
-select **Use the local API** for real results.
+It asks for a model key without showing it, and forgets the key when it stops. Press Enter to go on
+without one. On Windows you can double-click `scripts/start_website.cmd` instead.
 
-- **Demo** works in either mode and needs no API.
-- **Upload CSV** audits your own file and offers JSON and CSV reports. It needs the
-  [LLM settings](#llm-configuration) in the API's terminal. The model sees only the documentation.
-- **New audit** checks the recorded claims for a downloaded registry dataset, without a model.
+- **Demo** needs no key.
+- **Audit a CSV** checks your own file against its README and offers JSON and CSV reports. It needs
+  both files and a model key. `--ask-key` uses OpenRouter; for another provider, set the
+  [LLM settings](#llm-configuration) first. The model sees only the documentation.
+- **Saved audits** lists every audit. Open one to see its results and download the report.
+- **Benchmark datasets** checks the recorded claims for a downloaded registry dataset, without a model.
 
-The API listens only on your own computer. Its routes are in
+The website can also be served as plain files, for example on GitHub Pages. It then shows the demo,
+the results and labelled sample data, but cannot run audits. `.github/workflows/pages.yml` publishes
+it, only when started by hand and only after Pages is turned on in the repository settings.
+
+The API listens only on your own computer. To run it alone, use `python -m datacard_auditor.api`.
+Its routes are in
 [`docs/backend-http-api.md`](docs/backend-http-api.md).
 
 ## Testing
@@ -275,17 +282,53 @@ the full operator procedure.
 
 ## Evaluation status
 
+<!-- results:start -->
+> **Provisional: no person has checked these labels. A script made them, so the figures show how often the tool agrees with that script. They are not a measured accuracy.**
+
+DataCard Auditor agreed with the script on **130 of 134 claims (97.0%)**. The 95% interval, which allows for claims coming from the same dataset, is 91.1% to 100.0%.
+
+| | All claims (134) | Column claims (108) | Other claims a checker can test (10) |
+|---|---:|---:|---:|
+| DataCard Auditor | 97.0% | 98.1% | 80.0% |
+| Always answering Confirmed | 85.8% | 100.0% | 70.0% |
+| Always giving the most common label | 85.8% | 100.0% | 70.0% |
+
+Of the 3 claims labelled as contradicted, it found 2. It called 2 claims contradicted, and 2 of those calls match the label.
+
+### What this does and does not show
+
+- A person still has to check a random 40 of these labels. The result after that check replaces this one.
+- An AI coding tool (opencode-agent) also judged these claims. It agreed with the script's label on 97.8% of 134. It could read this repository, so it may have seen the labels. This is a second machine opinion, not a review.
+- 124 of the benchmark's claims are left out. They were flagged as unclear or had a known problem, and no person has settled them. The scored claims are the easier ones, so the score may be higher than on the full set.
+- 108 of the scored claims are about columns. Always answering Confirmed does at least as well as the tool on those, so they say little about its skill.
+- The checkers were built using these same datasets. The score does not show how the tool does on new ones.
+- The comparison with asking an LLM directly has not been run.
+
+### By claim type
+
+| Claim type | Correct |
+|---|---:|
+| column presence/types | 106 of 108 |
+| non-mvp (outside MVP taxonomy) | 11 of 11 |
+| all other types together | 13 of 15 |
+<!-- results:end -->
+
+Still open:
+
 | Question | Status |
 |---|---|
-| Does the tool reach the right verdicts? | **No result yet.** The benchmark's 258 expected verdicts are provisional until a person reviews them. |
-| Is it better than asking an LLM directly? | **Not run.** The scorer and baseline are built and tested on made-up claims only. |
+| Do the scores hold on labels a person has checked? | **Not known yet.** A person still has to check 40 of the 134 labels. |
 | Does the LLM find the claims in a dataset card? | **No valid result.** Past runs were cut short by provider limits; see below. |
 
 - The review pack is in
   [`evaluation/benchmark/human-review-v1.1/`](evaluation/benchmark/human-review-v1.1/README.md).
-- The design for the first two questions is in
+- The design of the accuracy evaluation is in
   [`docs/evaluation-protocol-priority-6.md`](docs/evaluation-protocol-priority-6.md). Its command
-  refuses to score labels that are not marked as reviewed.
+  refuses to score labels that no person has reviewed or sampled, unless `--allow-provisional` is
+  given. Every result made that way is marked provisional.
+- On Windows, `scripts/compare_with_llm.ps1` runs the LLM comparison once the 40 labels are checked.
+  It asks for an API key without showing or saving it, and sends nothing until you type `yes`. Your
+  provider may charge for the run.
 
 The checkers were developed on the same 20 datasets as the benchmark, so any future score will
 describe familiar data unless it comes from new datasets.

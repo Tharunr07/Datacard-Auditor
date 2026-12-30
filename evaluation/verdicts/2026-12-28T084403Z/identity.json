@@ -1,0 +1,10 @@
+{
+ "source_sha256": "88e377959202f58edef2bf015f2c140e362c0f9fc854f23a73fae4c7cc614fc1",
+ "benchmark_version": "v1.2-provisional",
+ "manifest_sha256": "47d331c82568fcf95fcb6ed78a2541d2512cc6036e86c772840a8c6c5929b63b",
+ "scope_rule": "claim",
+ "extract_prompt": "extract-v3",
+ "direct_prompt": "direct-v1",
+ "model": "",
+ "runs": 3
+}
