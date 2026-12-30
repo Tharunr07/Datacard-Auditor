@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import csv
 import json
+import math
+import random
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -56,6 +58,8 @@ EV: dict[str, str] = {}
 SCOPES: dict[str, list[str]] = {}
 EXTRA: dict[str, str] = {}
 UPDATED: set[str] = set()
+SAMPLE_SIZE, SAMPLE_SEED = 40, 20261228
+SECOND_SIZE, SECOND_SEED = 30, 20261229
 
 
 def ev(n, text, scopes=None):
@@ -286,6 +290,106 @@ def gather():
     ev(123, pm, ps)
 
 
+def draw_sample():
+    """The blind check: 40 random claims from those in neither the queue nor the extra list."""
+    rest = sorted(set(CLAIMS) - set(QUEUE) - set(EXTRA))
+    return sorted(random.Random(SAMPLE_SEED).sample(rest, SAMPLE_SIZE))
+
+
+def draw_second(items):
+    """The claims a second person judges too: 30 at random from everything judged except corrections."""
+    pool = sorted(i["item_id"] for i in items if i["kind"] in ("flagged", "extra", "sample"))
+    return sorted(random.Random(SECOND_SEED).sample(pool, SECOND_SIZE))
+
+
+# Descriptions that state a calculation, so the reviewer can see whether it holds.
+HEART_FORMULAS = {
+    "risk_score": ("age * chol / 1000 + trestbps / 100", lambda r: r["age"] * r["chol"] / 1000 + r["trestbps"] / 100),
+    "symptom_severity": ("cp * oldpeak", lambda r: r["cp"] * r["oldpeak"]),
+    "log_chol": ("natural log of chol", lambda r: math.log(r["chol"])),
+    "missing_values": ("nulls in ca and thal", lambda r: (r["ca"] is None) + (r["thal"] is None)),
+    "log_thalach_chol": ("natural log of thalach * chol", lambda r: math.log(r["thalach"] * r["chol"])),
+    "log_thalach_chol (2)": ("log(thalach + 1) / log(chol + 1)", lambda r: math.log(r["thalach"] + 1) / math.log(r["chol"] + 1)),
+    "thalach_chol_diff": ("thalach - chol", lambda r: r["thalach"] - r["chol"]),
+    "age_trestbps_effect": ("age * trestbps", lambda r: r["age"] * r["trestbps"]),
+    "chol_risk_ratio": ("chol / risk_score", lambda r: r["chol"] / r["risk_score"]),
+    "chol_risk_ratio (2)": ("chol / (risk_score + 1)", lambda r: r["chol"] / (r["risk_score"] + 1)),
+}
+
+
+def rest_evidence(claim, d, n):
+    """Measurements for the few claims outside the sample that are about values, not columns."""
+    if claim in ("CLM-0025", "CLM-0027"):
+        v = [x for x in d["arr_delay"] if x is not None]
+        return f"{n:,} rows. arr_delay is missing in {n - len(v)} rows. Range {min(v):g} to {max(v):g}; {sum(x < -100 or x > 300 for x in v)} values are below -100 or above 300."
+    if claim == "CLM-0026":
+        return f"{n:,} rows, {n - len(set(zip(*d.values())))} exact repeats of another row."
+    if claim in ("CLM-0029", "CLM-0062"):
+        v = d["fl_date" if claim == "CLM-0029" else "date"]
+        return f"{'fl_date' if claim == 'CLM-0029' else 'date'} runs from {min(v)} to {max(v)}, {len(set(v)):,} distinct dates."
+    if claim == "CLM-0032":
+        pairs = [(a, b) for a, b in zip(d["dep_delay"], d["arr_delay"]) if a is not None and b is not None]
+        kept = [(a, b) for a, b in pairs if -100 <= b <= 300]
+        return f"Correlation of dep_delay and arr_delay: {pearson(pairs):.3f} over {len(pairs):,} rows, {pearson(kept):.3f} over the {len(kept):,} rows with arr_delay from -100 to 300. The card analysed 100,000 rows; the shipped file has {n:,}."
+    if claim == "CLM-0094":
+        return f"filing_date is missing in {sum(x is None for x in d['filing_date'])} of {n:,} rows (both monthly files together)."
+    return ""
+
+
+def pearson(pairs):
+    k = len(pairs)
+    mx, my = sum(a for a, _ in pairs) / k, sum(b for _, b in pairs) / k
+    sxy = sum((a - mx) * (b - my) for a, b in pairs)
+    return sxy / math.sqrt(sum((a - mx) ** 2 for a, _ in pairs) * sum((b - my) ** 2 for _, b in pairs))
+
+
+def sample_evidence(claim):
+    c = CLAIMS[claim]
+    slug = c["dataset"].replace("/", "__")
+    splits = sorted(x.name for x in (RAW / slug).iterdir() if x.is_dir())
+    parts = [load(slug, x) for x in splits]
+    d = {k: [v for p in parts for v in p[0][k]] for k in parts[0][0]}
+    n, schema = len(next(iter(d.values()))), parts[0][2]
+    if c["claim_type"] == "row count":
+        return f"{n:,} rows in the local copy ({', '.join(splits)})."
+    special = rest_evidence(claim, d, n)
+    if special:
+        return special
+    if c["claim_type"] != "column presence/types":
+        about = f"The local copy has {n:,} rows and these columns: {', '.join(d)}."
+        if claim == "CLM-0056":
+            about += f" {sum(y >= 2021 for y in d['Year']):,} rows have Year 2021 or later. No column says which rows were extrapolated."
+        return "The quote is about the card, its source or how the data was made, not about a value in the table. " + about
+    names = [x.strip() for x in c["referenced_column"].split(";") if x.strip()]
+    if not names:
+        return f"The local copy has {len(d)} columns: {', '.join(d)}."
+    out = []
+    for name in names:
+        if name not in d:
+            out.append(f"There is no column {name}. Columns: {', '.join(d)}.")
+            continue
+        v = [x for x in d[name] if x is not None]
+        text = f"{name} is present, stored as {schema.field(name).type}, {n - len(v)} missing of {n:,}. "
+        if isinstance(v[0], str):
+            k = Counter(v)
+            text += f"{len(k):,} distinct values" + (f": {counts(v)}." if len(k) <= 8 else f", e.g. {', '.join(repr(x) for x in list(k)[:3])}.")
+        else:
+            text += f"Range {min(v):g} to {max(v):g}, {len(set(v)):,} distinct values."
+        tries = [HEART_FORMULAS[k] for k in (name, f"{name} (2)") if k in HEART_FORMULAS]
+        for label, fn in tries if slug.startswith("nezahatkorkmaz") else []:
+            rows = [{k: d[k][i] for k in d} for i in range(n)]
+            bad = sum(r[name] is None or abs(r[name] - fn(r)) > 1e-6 for r in rows)
+            text += f" Recomputed as {label}: {bad} of {n} rows differ."
+        if name == "avg_chol_by_age_group":
+            g = defaultdict(list)
+            for a, x in zip(d["age_group"], d["chol"]):
+                g[a].append(x)
+            bad = sum(a is not None and (x is None or abs(x - sum(g[a]) / len(g[a])) > 1e-6) for a, x in zip(d["age_group"], d[name]))
+            text += f" Recomputed as the mean chol of each age_group: {bad} of {n - d['age_group'].count(None)} rows with an age_group differ."
+        out.append(text)
+    return " ".join(out)
+
+
 def item(kind, claim, **more):
     c = CLAIMS[claim]
     ds = c["dataset"]
@@ -303,6 +407,7 @@ def main():
     assert not set(EXTRA) & set(QUEUE)
     items = [item("flagged", c, evidence=EV[c], scopes=SCOPES.get(c, []), why="") for c in QUEUE]
     items += [item("extra", c, evidence=EV[c], scopes=SCOPES.get(c, []), why=EXTRA[c]) for c in sorted(EXTRA)]
+    items += [item("sample", c, evidence=sample_evidence(c), scopes=[], why="") for c in draw_sample()]
     tokens = {"int", "int64", "float", "float64", "string", "integer", "enum", "date", "datetime"}
     col = [r for r in CLAIMS.values() if r["claim_type"] == "column presence/types"]
     typed = sum(r["expected_value"].strip().lower() in tokens for r in col)
@@ -311,9 +416,13 @@ def main():
         prose = sum(x["expected_value"].strip().lower() not in tokens for x in same)
         items.append(item("correction", r["claim_id"], item_id=r["correction_id"], scopes=[], why=r["reason"],
                           evidence=f"Of {len(col)} column claims in the register, {typed} have a type such as 'float64' as expected_value and {len(col) - typed} have descriptive text. In this dataset, {prose} of {len(same)} column claims have descriptive text."))
+    # Needed only if the blind check finds more than one wrong label.
+    named = {i["claim_id"] for i in items if i["kind"] != "correction"}
+    items += [item("rest", c, evidence=sample_evidence(c), scopes=[], why="") for c in sorted(set(CLAIMS) - named)]
     (HERE / "review-items.json").write_text(json.dumps(items, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     data = json.dumps(items, ensure_ascii=False).replace("</", "<\\/")
     html = (HERE / "review.template.html").read_text(encoding="utf-8").replace("/*ITEMS*/[]", data)
+    html = html.replace("/*SECOND*/[]", json.dumps(draw_second(items)))
     (HERE / "review.html").write_text(html, encoding="utf-8", newline="\n")
     print(Counter(i["kind"] for i in items))
 

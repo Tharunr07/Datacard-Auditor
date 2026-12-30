@@ -1,0 +1,270 @@
+item_id,kind,claim_id,decision,scope_used,notes,reviewer,decided_at,scope_rule,seen_checker_output
+CLM-0001,flagged,CLM-0001,CANNOT_VERIFY,,AGI is not shipped and the CPS-to-column mapping is not stated; age/fnlwgt/hours bounds are consistent with the filter.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0002,flagged,CLM-0002,CANNOT_VERIFY,,1994 is a source collection year; no date or year column exists to check it against.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0003,flagged,CLM-0003,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0005,flagged,CLM-0005,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0007,flagged,CLM-0007,CONFIRMED,,"Shipped row 35 has 0.1 in the fourth feature, exactly the error the quote flags relative to Fisher's 0.2.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0008,flagged,CLM-0008,CONFIRMED,,"Shipped row 38 differs from the quoted values in the second and third features, exactly as the quote states.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0014,flagged,CLM-0014,CONTRADICTED,,"Continent counts are near 1,000 each, but ecosystem_group counts range from 420 (wetland) to 2,107 (grassland_savanna), not balanced.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0015,flagged,CLM-0015,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0016,flagged,CLM-0016,CONFIRMED,,Burn rows take 0/1/2; neg controls carry -1 with severity3_label_name 'not_applicable'.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0017,flagged,CLM-0017,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0018,flagged,CLM-0018,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0019,flagged,CLM-0019,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0020,flagged,CLM-0020,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0021,flagged,CLM-0021,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0028,flagged,CLM-0028,CONTRADICTED,,cancelled == 0 means not cancelled; the 122 cancelled=1 rows are the ones with missing arr_delay.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0030,flagged,CLM-0030,CONTRADICTED,,"Florida ranks 17 of 52 by mean arr_delay (9.6), or 8 of 52 after the card's filter; West Virginia is highest.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0031,flagged,CLM-0031,CONTRADICTED,,"AA (16.2), F9 (15.9) and OH (13.6) have higher mean arr_delay than B6 (11.4) and NK (8.5).",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0036,flagged,CLM-0036,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0037,flagged,CLM-0037,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0038,flagged,CLM-0038,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0039,flagged,CLM-0039,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0040,flagged,CLM-0040,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0041,flagged,CLM-0041,CONFIRMED,,Observed non-missing values are 0..3; 4 rows carry '?' as a missing sentinel.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0042,flagged,CLM-0042,CONFIRMED,,"Observed non-missing values are 3, 6, 7; 2 rows carry '?' as a missing sentinel.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0043,flagged,CLM-0043,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0048,flagged,CLM-0048,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0049,flagged,CLM-0049,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0050,flagged,CLM-0050,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0054,flagged,CLM-0054,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0055,flagged,CLM-0055,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0061,flagged,CLM-0061,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0064,flagged,CLM-0064,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0068,flagged,CLM-0068,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0069,flagged,CLM-0069,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0070,flagged,CLM-0070,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0071,flagged,CLM-0071,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0074,flagged,CLM-0074,CANNOT_VERIFY,,Stock JSON payload was not downloaded locally.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0075,flagged,CLM-0075,CANNOT_VERIFY,,Stock JSON payload was not downloaded locally.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0076,flagged,CLM-0076,CANNOT_VERIFY,,Stock JSON payload was not downloaded locally.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0077,flagged,CLM-0077,CANNOT_VERIFY,,Stock JSON payload was not downloaded locally.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0078,flagged,CLM-0078,CANNOT_VERIFY,,Stock JSON payload was not downloaded locally.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0079,flagged,CLM-0079,CANNOT_VERIFY,,Stock JSON payload was not downloaded locally.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0080,flagged,CLM-0080,CANNOT_VERIFY,,Snapshot timestamp; no local data to check.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0081,flagged,CLM-0081,CANNOT_VERIFY,,Stock JSON payload was not downloaded locally.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0083,flagged,CLM-0083,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0084,flagged,CLM-0084,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0089,flagged,CLM-0089,CONFIRMED,August snapshot,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0090,flagged,CLM-0090,CONFIRMED,August snapshot,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0092,flagged,CLM-0092,CONFIRMED,August snapshot,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0093,flagged,CLM-0093,CONFIRMED,August snapshot,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0095,flagged,CLM-0095,CONFIRMED,August snapshot,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0096,flagged,CLM-0096,CONFIRMED,August snapshot,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0097,flagged,CLM-0097,CONFIRMED,August snapshot,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0098,flagged,CLM-0098,CONFIRMED,August snapshot,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0101,flagged,CLM-0101,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0102,flagged,CLM-0102,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0104,flagged,CLM-0104,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0107,flagged,CLM-0107,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0108,flagged,CLM-0108,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0109,flagged,CLM-0109,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0110,flagged,CLM-0110,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0111,flagged,CLM-0111,CONFIRMED,,Observed non-null values are 0..3; 4 rows are null.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0112,flagged,CLM-0112,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0113,flagged,CLM-0113,CONFIRMED,,Three documented categories present; 1 row is null.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0114,flagged,CLM-0114,CONTRADICTED,,"age_group also contains '70s' (10 rows), beyond the four documented categories; 1 row is null.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0117,flagged,CLM-0117,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0118,flagged,CLM-0118,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0119,flagged,CLM-0119,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0123,flagged,CLM-0123,CANNOT_VERIFY,named files,The named private train/test files are absent from the pinned revision; diabetes.csv has 768 rows in one train split.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0138,flagged,CLM-0138,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0139,flagged,CLM-0139,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0140,flagged,CLM-0140,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0141,flagged,CLM-0141,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0142,flagged,CLM-0142,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0143,flagged,CLM-0143,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0144,flagged,CLM-0144,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0145,flagged,CLM-0145,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0146,flagged,CLM-0146,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0147,flagged,CLM-0147,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0148,flagged,CLM-0148,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0159,flagged,CLM-0159,CONFIRMED,both splits,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0160,flagged,CLM-0160,CONFIRMED,both splits,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0161,flagged,CLM-0161,CONFIRMED,both splits,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0162,flagged,CLM-0162,CONFIRMED,both splits,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0163,flagged,CLM-0163,CONFIRMED,both splits,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0164,flagged,CLM-0164,CONFIRMED,both splits,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0010,extra,CLM-0010,CONFIRMED,named split,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0011,extra,CLM-0011,CONFIRMED,named split,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0046,extra,CLM-0046,CONFIRMED,named split,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0047,extra,CLM-0047,CONFIRMED,named split,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0051,extra,CLM-0051,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0059,extra,CLM-0059,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0060,extra,CLM-0060,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0063,extra,CLM-0063,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0072,extra,CLM-0072,AMBIGUOUS,named file,"All 76,100 rows have all six pollutants and a non-blank india_aqi, so the <3 pollutants rule is consistent but never exercised.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0088,extra,CLM-0088,CONFIRMED,August snapshot,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0122,extra,CLM-0122,CANNOT_VERIFY,named files,The named mock files are absent from the pinned revision; diabetes.csv is the only data file.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0179,extra,CLM-0179,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0180,extra,CLM-0180,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0181,extra,CLM-0181,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0182,extra,CLM-0182,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0183,extra,CLM-0183,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0184,extra,CLM-0184,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0185,extra,CLM-0185,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0186,extra,CLM-0186,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0187,extra,CLM-0187,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0188,extra,CLM-0188,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0189,extra,CLM-0189,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0190,extra,CLM-0190,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0191,extra,CLM-0191,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0192,extra,CLM-0192,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0193,extra,CLM-0193,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0194,extra,CLM-0194,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0195,extra,CLM-0195,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0196,extra,CLM-0196,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0197,extra,CLM-0197,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0198,extra,CLM-0198,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0199,extra,CLM-0199,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0200,extra,CLM-0200,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0201,extra,CLM-0201,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0202,extra,CLM-0202,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0203,extra,CLM-0203,CONFIRMED,named file,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0220,extra,CLM-0220,CONFIRMED,,"filing_date holds ISO-8601 dates stored as timestamp[s], with 0 missing; CSV itself carries no types.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0222,extra,CLM-0222,CONFIRMED,,"All 33,305 values are ISO-8601 datetimes with +00:00 offset; CSV stores them as strings.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0022,sample,CLM-0022,CANNOT_VERIFY,,Card metadata/license quote; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0024,sample,CLM-0024,CONFIRMED,,"Local copy has 35 columns as stated (though 10,000 rows rather than the card's 100,000).",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0056,sample,CLM-0056,CANNOT_VERIFY,,Provenance of synthetic extrapolation cannot be settled from the table; no column flags extrapolated rows.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0057,sample,CLM-0057,CANNOT_VERIFY,,Gap-filling/imputation provenance cannot be settled from the table.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0058,sample,CLM-0058,CONFIRMED,,"weather_daily.csv has 123,450 rows.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0085,sample,CLM-0085,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0087,sample,CLM-0087,CANNOT_VERIFY,,Card license quote; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0116,sample,CLM-0116,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0120,sample,CLM-0120,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0124,sample,CLM-0124,CANNOT_VERIFY,,Provenance pointer to Kaggle; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0125,sample,CLM-0125,CANNOT_VERIFY,,Card YAML metadata quote; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0128,sample,CLM-0128,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0136,sample,CLM-0136,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0152,sample,CLM-0152,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0165,sample,CLM-0165,CONFIRMED,,date is present with ISO local-date strings (stored as large_string); timezone convention not verifiable from values.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0167,sample,CLM-0167,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0205,sample,CLM-0205,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0211,sample,CLM-0211,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0216,sample,CLM-0216,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0218,sample,CLM-0218,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0221,sample,CLM-0221,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0224,sample,CLM-0224,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0225,sample,CLM-0225,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0231,sample,CLM-0231,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0233,sample,CLM-0233,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0234,sample,CLM-0234,CONFIRMED,,"referee is a string column; 42 of 200 values are missing, which the type claim does not exclude.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0240,sample,CLM-0240,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0243,sample,CLM-0243,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0244,sample,CLM-0244,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0246,sample,CLM-0246,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0251,sample,CLM-0251,CONFIRMED,,cholesterol_level is a string column with the three documented values; 1 row is missing.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0253,sample,CLM-0253,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0254,sample,CLM-0254,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0255,sample,CLM-0255,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0261,sample,CLM-0261,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0263,sample,CLM-0263,CONTRADICTED,,"Values match log(thalach + 1) / log(chol + 1), not log(thalach * chol): 303 of 303 rows differ from the documented formula.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0265,sample,CLM-0265,CONFIRMED,,Matches mean chol per age_group on all 302 rows with an age_group; 1 row lacks age_group.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0266,sample,CLM-0266,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0270,sample,CLM-0270,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0271,sample,CLM-0271,CONTRADICTED,,"Values match chol / (risk_score + 1), not chol / risk_score: 303 of 303 rows differ from the documented ratio.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0001,correction,CLM-0146,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0002,correction,CLM-0170,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0003,correction,CLM-0178,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0004,correction,CLM-0192,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0005,correction,CLM-0193,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0006,correction,CLM-0196,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0007,correction,CLM-0238,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0008,correction,CLM-0242,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0009,correction,CLM-0246,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0010,correction,CLM-0248,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CAND-0011,correction,CLM-0249,KEEP_ORIGINAL,,"expected_value matches the card's prose description; 103 of 147 column claims use descriptive text, so changing only these would alter semantics.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0004,rest,CLM-0004,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0006,rest,CLM-0006,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0009,rest,CLM-0009,CANNOT_VERIFY,,Linear separability is a model-geometry property not settled by table values.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0023,rest,CLM-0023,CONTRADICTED,,"Shipped local copy has 10,000 rows, not the stated 100,000.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0025,rest,CLM-0025,CONTRADICTED,,arr_delay is missing in 164 rows.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0026,rest,CLM-0026,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0027,rest,CLM-0027,CONTRADICTED,,"51 arr_delay values fall outside -100..300 (range -78 to 2,014).",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0029,rest,CLM-0029,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0032,rest,CLM-0032,CANNOT_VERIFY,,"Card's 100,000-row sample is unavailable; local 10,000 rows give 0.966 (0.931 within the -100..300 filter).",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0033,rest,CLM-0033,CANNOT_VERIFY,,Card license quote; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0034,rest,CLM-0034,CANNOT_VERIFY,,Card license quote; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0035,rest,CLM-0035,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0044,rest,CLM-0044,CANNOT_VERIFY,,Card template provenance; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0045,rest,CLM-0045,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0062,rest,CLM-0062,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0073,rest,CLM-0073,CANNOT_VERIFY,,Upstream provisionality guarantee cannot be settled from the local table.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0086,rest,CLM-0086,CANNOT_VERIFY,,Provenance pointer to UCI; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0094,rest,CLM-0094,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0099,rest,CLM-0099,CANNOT_VERIFY,,Extraction method disclosure; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0115,rest,CLM-0115,CANNOT_VERIFY,,Hosting format disclosure; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0121,rest,CLM-0121,CANNOT_VERIFY,,Provenance pointer to Kaggle; no table value can settle it.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0126,rest,CLM-0126,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0127,rest,CLM-0127,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0129,rest,CLM-0129,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0130,rest,CLM-0130,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0131,rest,CLM-0131,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0132,rest,CLM-0132,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0133,rest,CLM-0133,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0134,rest,CLM-0134,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0135,rest,CLM-0135,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0137,rest,CLM-0137,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0149,rest,CLM-0149,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0150,rest,CLM-0150,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0151,rest,CLM-0151,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0153,rest,CLM-0153,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0154,rest,CLM-0154,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0155,rest,CLM-0155,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0156,rest,CLM-0156,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0157,rest,CLM-0157,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0158,rest,CLM-0158,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0166,rest,CLM-0166,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0168,rest,CLM-0168,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0169,rest,CLM-0169,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0170,rest,CLM-0170,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0171,rest,CLM-0171,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0172,rest,CLM-0172,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0173,rest,CLM-0173,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0174,rest,CLM-0174,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0175,rest,CLM-0175,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0176,rest,CLM-0176,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0177,rest,CLM-0177,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0178,rest,CLM-0178,CONFIRMED,,weather_code is present as int64 with 13 distinct codes from 0 to 75; illustrative '95+' description only.,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0204,rest,CLM-0204,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0206,rest,CLM-0206,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0207,rest,CLM-0207,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0208,rest,CLM-0208,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0209,rest,CLM-0209,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0210,rest,CLM-0210,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0212,rest,CLM-0212,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0213,rest,CLM-0213,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0214,rest,CLM-0214,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0215,rest,CLM-0215,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0217,rest,CLM-0217,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0219,rest,CLM-0219,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0223,rest,CLM-0223,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0226,rest,CLM-0226,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0227,rest,CLM-0227,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0228,rest,CLM-0228,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0229,rest,CLM-0229,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0230,rest,CLM-0230,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0232,rest,CLM-0232,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0235,rest,CLM-0235,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0236,rest,CLM-0236,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0237,rest,CLM-0237,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0238,rest,CLM-0238,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0239,rest,CLM-0239,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0241,rest,CLM-0241,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0242,rest,CLM-0242,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0245,rest,CLM-0245,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0247,rest,CLM-0247,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0248,rest,CLM-0248,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0249,rest,CLM-0249,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0250,rest,CLM-0250,CONTRADICTED,,"age_group also contains '70s' (10 rows), beyond the four documented categories; 1 row is missing.",opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0252,rest,CLM-0252,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0256,rest,CLM-0256,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0257,rest,CLM-0257,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0258,rest,CLM-0258,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0259,rest,CLM-0259,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0260,rest,CLM-0260,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0262,rest,CLM-0262,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0264,rest,CLM-0264,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0267,rest,CLM-0267,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0268,rest,CLM-0268,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no
+CLM-0269,rest,CLM-0269,CONFIRMED,,,opencode-agent,2026-12-28T08:29:01Z,claim,no

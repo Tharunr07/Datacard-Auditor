@@ -4,12 +4,46 @@ Status: **waiting for a human reviewer.** No decision here has been made by a pe
 
 ## How to review
 
+**What is needed now is the blind check of 40 claims, about an hour.** The project owner chose this shorter route on 2026-12-28; the [evaluation protocol](../../../docs/evaluation-protocol-priority-6.md) explains what it can and cannot show.
+
 1. Open `review.html` in a browser. It works offline.
-2. Fill in your name, whether you had already seen checker results, and the scope rule.
-3. Work through the three lists: 86 flagged claims, 38 unflagged claims with a scope or script problem, and 11 correction candidates.
-4. Select **Export CSV** and save the file in `decisions/`. Use **Resume from CSV** to continue on another machine.
+2. Under **Setup**, fill in your name and whether you had already seen checker results.
+3. Judge the 40 claims. Keys 1 to 4 choose a verdict and move to the next claim.
+4. Select **Export CSV** and save the file in `decisions/`. To continue on another machine, load that file under **Setup**.
 
 Leave `ai-proposals.csv`, the provisional annotations and all checker results closed until you have exported.
+
+The full review has 175 items: 86 flagged claims, 38 with a scope or script problem, 11 correction candidates and the same 40. Open `review.html?full` to see every list. Decisions already made carry over.
+
+## The blind check
+
+The other 134 labels came from the same script, and nobody has checked them. 40 were drawn at random (seed 20261228) for a blind check, as the [evaluation protocol](../../../docs/evaluation-protocol-priority-6.md) asks. After exporting, run:
+
+```
+python evaluation/benchmark/human-review-v1.1/check_decisions.py evaluation/benchmark/human-review-v1.1/decisions/<your file>.csv
+```
+
+It shows what is left. When all 40 are decided it reports how many differ from the provisional labels. If more than one differs, the other 94 need a review too: open `review.html?rest`, which adds them as a fifth list.
+
+## The second reviewer
+
+The evaluation design asks a second person to judge 30 claims without seeing the first review. They were drawn at random (seed 20261229). The second person opens `review.html?second` in their own browser and exports a CSV. Then compare the two files:
+
+```
+python evaluation/benchmark/human-review-v1.1/check_decisions.py <first>.csv --second <second>.csv
+```
+
+It reports the agreement, Cohen's kappa and the claims to discuss.
+
+## After the review
+
+```
+python evaluation/benchmark/human-review-v1.1/make_reviewed_version.py evaluation/benchmark/human-review-v1.1/decisions/<your file>.csv
+```
+
+For the short route, add `--short`. It needs only the 40, and writes `evaluation/benchmark/v1.2-short/` with the 134 claims they speak for.
+
+Without it, this writes a new benchmark version to `evaluation/benchmark/v1.2-reviewed/`, which the evaluation command accepts. It stops and lists what is missing if anything is undecided, or if the blind check says more labels need a review. To apply a correction, its note needs a line such as `New value: string`. Labels nobody judged one by one are marked as accepted after the blind check.
 
 ## The scope question
 
@@ -42,8 +76,10 @@ Three more unflagged claims are listed for other reasons: 0051 (the script looke
 | `review.html` | The page the reviewer uses. Built from `review.template.html`. |
 | `review-items.json` | The same claims and measurements as data. |
 | `build_review_pack.py` | Recomputes the measurements and rebuilds both files. Reads no checker code or output. |
+| `check_decisions.py` | Checks an exported file, scores the blind check and compares two reviewers. Changes no label. |
+| `make_reviewed_version.py` | Turns a finished review into a new benchmark version. |
 | `claim-scopes.csv` | Proposed file, split or rows for each claim that does not use the whole table. For the evaluation command; not part of the review. |
-| `ai-proposals.csv` | AI-generated suggestions, for comparison after the review. Not a human review. |
+| `ai-proposals.csv` | AI-generated suggestions for the first three lists, for comparison after the review. Not a human review. |
 | `decisions/` | One exported CSV per human reviewer. |
 
 Nothing in `../v1.1-corrected/` or `pilot/` is changed by this review. Accepted decisions should go into a new benchmark version.

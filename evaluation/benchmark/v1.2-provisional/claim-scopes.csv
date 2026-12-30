@@ -1,0 +1,10 @@
+claim_id,scope
+CLM-0094,where:collected_at>=2026-09-01
+CLM-0099,where:collected_at>=2026-09-01
+CLM-0214,where:collected_at>=2026-09-01
+CLM-0215,where:collected_at>=2026-09-01
+CLM-0216,where:collected_at>=2026-09-01
+CLM-0217,where:collected_at>=2026-09-01
+CLM-0218,where:collected_at>=2026-09-01
+CLM-0219,where:collected_at>=2026-09-01
+CLM-0221,where:collected_at>=2026-09-01

@@ -1,0 +1,40 @@
+{
+  "benchmark_version": "v1.2-provisional",
+  "based_on": "v1.1-corrected",
+  "label_status": "provisional",
+  "review": {
+    "human_labels": 0,
+    "script_labels": 134,
+    "scope_rule": "claim",
+    "excluded_claims": 124,
+    "ai_opinion": {
+      "tool": "opencode-agent",
+      "claims": 134,
+      "agreement": 0.9776119402985075,
+      "kappa": 0.9162848812994587
+    }
+  },
+  "second_review": "not recorded",
+  "files": {
+    "claims_corrected": {
+      "path": "evaluation/benchmark/v1.2-provisional/claims.csv",
+      "sha256": "d2fb680e0d5e3a2c26339a43515a7164b5cae37b8d9860e57f1485e3d693f6f6"
+    },
+    "expected_verdicts": {
+      "path": "evaluation/benchmark/v1.2-provisional/expected-verdicts.csv",
+      "sha256": "e2050671e5760e97246cb008bf2e4e429ce1e90b2864772a9e0588146064c830"
+    },
+    "claim_scopes": {
+      "path": "evaluation/benchmark/v1.2-provisional/claim-scopes.csv",
+      "sha256": "d825a8d45b98a469f6786663e64f4977ae3fe8bab206b0862c518854b7bd18a8"
+    },
+    "corrections": {
+      "path": "evaluation/benchmark/v1.2-provisional/corrections.csv",
+      "sha256": "32f0ceb726c85ff547cf4be80c974c2994acdedea8f878e58ebd718446d0eb92"
+    },
+    "excluded": {
+      "path": "evaluation/benchmark/v1.2-provisional/excluded.csv",
+      "sha256": "2d6c03593de56f7e25a1a2aedaaf445afcde16107ac957b2a455411c79a25699"
+    }
+  }
+}
